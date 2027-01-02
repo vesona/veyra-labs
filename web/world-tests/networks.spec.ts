@@ -5,14 +5,14 @@ import { jobs, verdict } from '../src/networks/jobs'
 import { newSession, type as line, type Session } from '../src/networks/session'
 
 const job = (id: string) => jobs.find((j) => j.id === id)!
-/** Each block of lines starts with the device's name and a colon. Routers are put in configuration mode, and saved at the end. */
+/** Each block of lines starts with the device's name and a colon. Routers and switches are put in configuration mode, and saved at the end. */
 function typed(id: string, text: string, round = 0, save = true) {
   let session: Session = newSession(job(id).start(round), job(id).at)
   const out: string[] = [], enter = (one: string) => { const next = line(session, one); session = next.session; out.push(`${session.at}> ${one}`, ...next.out) }
-  const leave = () => { if (session.world.nodes[session.at].kind === 'router') { enter('end'); if (save) enter('write memory') } }
+  const leave = () => { if (session.world.nodes[session.at].kind !== 'host') { enter('end'); if (save) enter('write memory') } }
   for (const one of text.trim().split('\n').map((l) => l.trim()).filter(Boolean)) {
     const at = /^(\w+):$/.exec(one)?.[1]
-    if (at) { leave(); session = { ...session, at }; if (session.world.nodes[at].kind === 'router') enter('configure terminal') } else enter(one)
+    if (at) { leave(); session = { ...session, at }; if (session.world.nodes[at].kind !== 'host') enter('configure terminal') } else enter(one)
   }
   leave()
   const failed = job(id).tasks.filter((t) => !t.ok(session.world)).map((t) => t.name)
@@ -20,7 +20,7 @@ function typed(id: string, text: string, round = 0, save = true) {
 }
 function solves(id: string, text: string, round = 0) {
   const result = typed(id, text, round)
-  expect(result.out).not.toMatch(/^%(?! OSPF: R)|\^$|command not found/m)
+  expect(result.out).not.toMatch(/^%(?! OSPF: R| Access VLAN does not exist)|\^$|command not found/m)
   expect(result.failed, result.out).toEqual([])
   return result
 }
@@ -224,4 +224,44 @@ test('providers: half-right answers are refused', () => {
   falls('providers', all({ clear: '' }), [/leaves through/, /arrives through/, /own network/])
   falls('providers', all({ fix: `${p.fix}\nnetwork 192.0.2.0 mask 255.255.255.128` }), [/own network/, /saved/])
   falls('providers', all({ prefer: `${p.prefer}\nip prefix-list NONE deny 0.0.0.0/0 le 32\nrouter bgp 64496\nneighbor 198.51.100.1 prefix-list NONE out` }), [/provider can fail/, /saved/])
+})
+
+/* VLANs and trunks. */
+
+const floorsRound = [{ studio: 10, accounts: 20, servers: 30, block: '10.44' }, { studio: 110, accounts: 120, servers: 130, block: '172.20' }, { studio: 15, accounts: 25, servers: 99, block: '192.168' }]
+const moveIn = (round: number) => {
+  const v = floorsRound[round]
+  return {
+    repair: [`sw2:\ninterface g0/3\nswitchport access vlan ${v.studio}`, `sw1:\ninterface g0/2\nswitchport trunk allowed vlan add ${v.studio}`, `r1:\ninterface g0/0.${v.studio}\nencapsulation dot1q ${v.studio}`][round],
+    down: `sw1:\nvlan ${v.accounts}\nname ACCOUNTS\ninterface g0/4\nswitchport mode access\nswitchport access vlan ${v.accounts}\ninterface range g0/1 - 2\nswitchport trunk allowed vlan add ${v.accounts}`,
+    up: `sw2:\nvlan ${v.accounts}\ninterface g0/4\nswitchport access vlan ${v.accounts}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.accounts}`,
+    route: `r1:\ninterface g0/0.${v.accounts}\nencapsulation dot1q ${v.accounts}\nip address ${v.block}.${v.accounts}.1 255.255.255.0`,
+    // The same network carried without a tag instead: the native VLAN, on every trunk, with its gateway on the port itself.
+    native: `r1:\ninterface g0/0\nip address ${v.block}.${v.accounts}.1 255.255.255.0\nsw1:\ninterface range g0/1 - 2\nswitchport trunk native vlan ${v.accounts}\nsw2:\ninterface g0/1\nswitchport trunk native vlan ${v.accounts}`,
+    tagged: `r1:\ninterface g0/0.${v.accounts}\nencapsulation dot1q ${v.accounts} native\nip address ${v.block}.${v.accounts}.1 255.255.255.0\nsw1:\ninterface range g0/1 - 2\nswitchport trunk native vlan ${v.accounts}\nsw2:\ninterface g0/1\nswitchport trunk native vlan ${v.accounts}`,
+  }
+}
+test('VLANs: four ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    const m = moveIn(round), v = floorsRound[round]
+    solves('floors', joined(m.repair, m.down, m.up, m.route), round)
+    solves('floors', joined(m.repair, m.down, m.up, m.native), round)
+    solves('floors', joined(m.repair, m.down, m.up, m.tagged), round)
+    // A list written out in full, and other numbers for the subinterface.
+    solves('floors', joined(m.repair, m.down.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts},${v.servers}`), m.up.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts}`), m.route.replace(`g0/0.${v.accounts}`, 'g0/0.7')), round)
+  }
+})
+test('VLANs: half-right answers are refused', () => {
+  const m = moveIn(0), all = (change: Partial<typeof m>) => { const p = { ...m, ...change }; return joined(p.repair, p.down, p.up, p.route) }
+  const noAccounts = [/Accounts works/, /reach each other/, /saved/]
+  falls('floors', all({ repair: '' }), [/Studio works/, /reach each other/, /saved/])
+  falls('floors', all({ route: '' }), [/Accounts works/, /reach each other/, /saved/])
+  // Without "add" the new list takes the place of the old one.
+  falls('floors', all({ down: m.down.replace('allowed vlan add', 'allowed vlan') }), [/Studio works/, /Accounts works/, /reach each other/, /saved/])
+  falls('floors', all({ up: m.up.split('\ninterface g0/1')[0] }), noAccounts)
+  falls('floors', all({ down: m.down.split('\ninterface range')[0] }), noAccounts)
+  falls('floors', all({ down: `${m.down}\nswitchport trunk allowed vlan all` }), [/links carry/, /saved/])
+  // A desk port left as a trunk gets the PC online, and lets it choose its network.
+  falls('floors', all({ up: `${m.up}\ninterface g0/4\nswitchport mode trunk\nswitchport trunk native vlan 20` }), [/port gives no other/, /saved/])
+  falls('floors', all({}), [/saved/], 0, false)
 })

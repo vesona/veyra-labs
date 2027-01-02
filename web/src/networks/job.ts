@@ -2,7 +2,8 @@
 import type { Listed } from './catalog'
 import { typeAt, type Mode } from './ios'
 import { net, numberOf, textOf } from './ip'
-import { emptyConfig, router, type Host, type Router, type Service, type Wire, type World } from './model'
+import { emptyConfig, router, switchAt, type Host, type Router, type Service, type Switch, type SwitchPort, type Wire, type World } from './model'
+import { typeAtSwitch, type SwitchMode } from './switchIos'
 import { attempt, carry, memory, reaches, tcp, type Flow } from './packets'
 import { view } from './routes'
 
@@ -43,6 +44,11 @@ export const box = (name: string, ports: string[], at: Place, more: Partial<Rout
 }
 export const pc = (name: string, role: string, address: string, gateway: string, at: Place, serves: Service[] = [], more: Partial<Host> = {}): Host =>
   ({ kind: 'host', name, role, ...at, ...net(address), gateway: numberOf(gateway)!, serves, ...more })
+export const sw = (name: string, ports: string[], at: Place): Switch => {
+  const port = (): SwitchPort => ({ vlan: 1, native: 1, up: true })
+  const running = { hostname: name, vlans: { 1: 'default' }, ports: Object.fromEntries(ports.map((p) => [`GigabitEthernet${p}`, port()])) }
+  return { kind: 'switch', name, ...at, running, startup: structuredClone(running) }
+}
 export const on = (port: number, what: string, proto: 'tcp' | 'udp' = 'tcp'): Service => ({ proto, port, what })
 /** `router/0/1` is that router's port, and a name alone is a computer. */
 export const wire = (id: string, name: string, ends: string, more: Partial<Wire> = {}): Wire =>
@@ -61,6 +67,19 @@ export function configured(w: World, id: string, text: string): World {
   const r = router(world, id)
   world = { ...world, nodes: { ...world.nodes, [id]: { ...r, look: router(w, id).look, startup: structuredClone(r.running), applied: undefined } } }
   return world
+}
+
+/** The same for a switch. */
+export function configuredSwitch(w: World, id: string, text: string): World {
+  let world = w, mode: SwitchMode = { at: 'config' }
+  for (const line of text.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const next = typeAtSwitch(world, id, mode, line)
+    if (next.out.some((l) => l.startsWith('%') || l.includes('^'))) throw new Error(`${id}: ${line}\n${next.out.join('\n')}`)
+    world = next.w
+    mode = next.mode
+  }
+  const s = switchAt(world, id)
+  return { ...world, nodes: { ...world.nodes, [id]: { ...s, startup: structuredClone(s.running) } } }
 }
 
 // Looking at the result.

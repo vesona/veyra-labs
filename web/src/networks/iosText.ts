@@ -10,6 +10,7 @@ export function ifaceText(name: string, i: Iface): string[] {
   const t = i.tunnel
   return [`interface ${name}`,
     ...some(i.about, ` description ${i.about}`),
+    ...some(i.encap, ` encapsulation dot1Q ${i.encap?.vlan}${i.encap?.native ? ' native' : ''}`),
     i.ip === undefined ? ' no ip address' : ` ip address ${textOf(i.ip)} ${textOf(maskOf(i.length!))}`,
     ...some(i.in, ` ip access-group ${i.in} in`), ...some(i.out, ` ip access-group ${i.out} out`),
     ...some(i.mtu, ` ip mtu ${i.mtu}`), ...some(i.nat, ` ip nat ${i.nat}`),

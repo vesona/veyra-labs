@@ -22,7 +22,7 @@ export default function NetworksPage() {
 }
 
 const greeting = (n: Node) => n.kind === 'host' ? [`This is ${n.name}. Try from here what it can reach. man lists the commands.`]
-  : [n.look ? `You may look around on ${n.name}, but change nothing.` : `You are signed in to ${n.name} as its administrator.`, 'A question mark lists what can come next, also in the middle of a line.']
+  : [n.kind === 'router' && n.look ? `You may look around on ${n.name}, but change nothing.` : `You are signed in to ${n.name} as its administrator.`, 'A question mark lists what can come next, also in the middle of a line.']
 
 function Desk({ job }: { job: Job }) {
   const [first] = useState(() => load(job))
@@ -35,7 +35,7 @@ function Desk({ job }: { job: Job }) {
   const { world, at } = session, now = useMemo(() => work(world), [world])
 
   const keep = (next: World) => save(job, { round, world: next })
-  const device = world.nodes[at], router = device.kind === 'router'
+  const device = world.nodes[at], router = device.kind !== 'host'
   const send = (line: string) => {
     const next = typeLine(session, line)
     setSession(next.session)
@@ -82,7 +82,7 @@ function Desk({ job }: { job: Job }) {
           <Machine name={device.name} aside={
             <label className="flex items-center gap-3 text-sm"><span className="shrink-0 font-semibold">Window of</span>
               <span className="w-64 min-w-0"><select value={at} onChange={(e) => setSession({ ...session, at: e.target.value, begun: undefined })}>
-                {Object.entries(world.nodes).filter(([, n]) => opens(n)).map(([id, n]) => <option key={id} value={id}>{n.name}{n.kind === 'host' ? `, ${n.role}` : ', router'}</option>)}
+                {Object.entries(world.nodes).filter(([, n]) => opens(n)).map(([id, n]) => <option key={id} value={id}>{n.name}{n.kind === 'host' ? `, ${n.role}` : `, ${n.kind}`}</option>)}
               </select></span>
             </label>}>
               <Computer key={`${round} ${at}`} book={router ? 'networks-router' : 'networks-computer'} more={manualFor(session)} completes={completesFor(session)} prompt={prompt(session)} raw={session.begun !== undefined} lines={lines[at] ?? greeting(device)} send={send} />

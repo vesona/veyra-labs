@@ -4,8 +4,8 @@
   "title": "Switches and VLANs",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 30,
-  "summary": "A switch joins the machines in one network. VLANs split one switch into several, and trunks carry them between switches.",
+  "minutes": 45,
+  "summary": "A switch joins the machines in one network. VLANs split it into several, trunks carry them between switches, and a router joins them again. Read them and set them up.",
   "after": [
     "network-services"
   ],
@@ -50,15 +50,47 @@
       ]
     },
     {
+      "title": "The switch's command line",
+      "text": [
+        "A **managed switch** is one you can set up. On Cisco switches you type commands at a **prompt**, the text before your cursor. Its end tells you where you are, and that decides which commands work.",
+        "A change works at once, and only in the switch's memory. After a restart, the switch loads what was last **saved**."
+      ],
+      "list": [
+        "- `SW1#`: look at things. Commands that begin with `show` print information\n- `configure terminal`: start changing the configuration\n- `interface gi0/3`: choose one port to change. `gi0/3` is short for `GigabitEthernet0/3`\n- `end`: go straight back to `SW1#`\n- `write memory`: save, so that a restart keeps the changes\n- `?`: list what can be typed next"
+      ],
+      "steps": [
+        {
+          "name": "Naming a port, then saving",
+          "see": "The prompt changes with each step. A `description` is a note on the port for whoever reads it next.",
+          "output": "SW1# configure terminal\nEnter configuration commands, one per line.  End with CNTL/Z.\nSW1(config)# interface gi0/3\nSW1(config-if)# description Reception PC\nSW1(config-if)# end\nSW1# write memory\nBuilding configuration...\n[OK]"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Someone changed a port an hour ago and it works. Tonight the building loses power. What do you check or do first?",
+          "answer": "Save the configuration, with `write memory`.",
+          "working": [
+            "The change is only in memory until it is saved.",
+            "After the restart the switch would load the old settings."
+          ]
+        }
+      ]
+    },
+    {
       "title": "VLANs and access ports",
       "text": [
         "A **VLAN** (virtual LAN) is a separate network inside a switch. Broadcasts stay inside it. Traffic from one VLAN to another has to be routed, by a router or by a switch that can route.",
         "A port for a computer, a printer or a server is normally an **access port**. It belongs to one VLAN, and the device does not need to know about VLANs at all."
       ],
       "list": [
-        "- `show vlan brief`: on a Cisco switch, each VLAN and its access ports\n- A device in the wrong VLAN has a working link light and still cannot reach its neighbors"
+        "- `vlan 40`, then `name SALES`: create VLAN 40 and say what it is for\n- `switchport mode access`: make the chosen port an access port\n- `switchport access vlan 40`: put it in VLAN 40\n- `interface range gi0/5 - 8`: choose several ports at once\n- `show vlan brief`: each VLAN and its access ports\n- A device in the wrong VLAN has a working link light and still cannot reach its neighbors"
       ],
       "steps": [
+        {
+          "name": "Creating a VLAN and putting a port in it",
+          "see": "`name` is optional, and saves the next person a guess.",
+          "output": "SW1(config)# vlan 40\nSW1(config-vlan)# name SALES\nSW1(config-vlan)# interface gi0/5\nSW1(config-if)# switchport mode access\nSW1(config-if)# switchport access vlan 40"
+        },
         {
           "name": "show vlan brief",
           "see": "Three VLANs with their names and ports. A port stands in exactly one of them.",
@@ -77,6 +109,13 @@
             "The link works, so the cable is fine.",
             "The port's VLAN decides which network the PC is in."
           ]
+        },
+        {
+          "task": "Write the commands that put ports `Gi0/6` to `Gi0/9` into a new VLAN 50, named PRINTERS. Start at `SW1(config)#`.",
+          "answer": "- `vlan 50`\n- `name PRINTERS`\n- `interface range gi0/6 - 9`\n- `switchport mode access`\n- `switchport access vlan 50`",
+          "working": [
+            "Create and name the VLAN, choose the ports, then set each one's mode and VLAN."
+          ]
         }
       ]
     },
@@ -87,9 +126,14 @@
         "With **802.1Q**, the usual standard, each frame on a trunk is **tagged**: marked with its VLAN number. One VLAN, the **native VLAN**, crosses without a tag. It must be the same at both ends."
       ],
       "list": [
-        "- **Allowed VLANs**: the list of VLANs the trunk carries. On Cisco switches all are allowed until someone narrows the list\n- `show interfaces trunk`: each trunk and what it allows\n- If a VLAN works on each switch but not between them, check the trunk at both ends"
+        "- `switchport mode trunk`: make the chosen port a trunk. Set it at both ends\n- **Allowed VLANs**: what the trunk carries. On Cisco switches, all of them until someone narrows the list\n- `switchport trunk allowed vlan 10,20`: the list becomes exactly 10 and 20\n- `switchport trunk allowed vlan add 30`: 30 joins the list that is there\n- `switchport trunk native vlan 99`: the VLAN that crosses without a tag\n- `show interfaces trunk`: each trunk, its native VLAN and what it allows"
       ],
       "steps": [
+        {
+          "name": "Setting up a trunk",
+          "see": "The same belongs on the port at the other end of the cable.",
+          "output": "SW1(config)# interface gi0/24\nSW1(config-if)# switchport mode trunk\nSW1(config-if)# switchport trunk allowed vlan 10,20"
+        },
         {
           "name": "show interfaces trunk",
           "see": "Port `Gi0/24` is a trunk. It carries VLANs 10 and 20 and no others.",
@@ -107,6 +151,52 @@
           "working": [
             "The trunk carries only 10 and 20.",
             "Add 40 at both ends."
+          ]
+        },
+        {
+          "task": "A trunk allows VLANs 10 and 20. VLAN 60 has to cross it too. Write one command for the port that does it without disturbing 10 and 20.",
+          "answer": "`switchport trunk allowed vlan add 60`",
+          "working": [
+            "Without `add`, the new list replaces the old one, and 10 and 20 stop crossing."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Routing between VLANs",
+      "text": [
+        "Each VLAN is a network of its own, with its own range of addresses. To get from one to another, a device sends to its **gateway**, the router's address in its VLAN.",
+        "A router needs one address in each VLAN. With one cable to a trunk port, it splits that port into **subinterfaces**: one per VLAN, each taking the frames with one tag. This is called **router-on-a-stick**."
+      ],
+      "list": [
+        "- `interface g0/0.40`: a subinterface of port `g0/0`. Using the VLAN number after the dot is a habit, not a rule\n- `encapsulation dot1q 40`: take the frames tagged 40. This comes before the address\n- `ip address 10.5.40.1 255.255.255.0`: the gateway of VLAN 40\n- `no shutdown`, on `g0/0` itself: a router's ports start switched off\n- `show ip interface brief`: each interface, its address and whether it is up"
+      ],
+      "steps": [
+        {
+          "name": "Gateways for two VLANs on one cable",
+          "see": "The port itself has no address. Each subinterface has one.",
+          "output": "R1(config)# interface g0/0\nR1(config-if)# no shutdown\nR1(config-if)# interface g0/0.40\nR1(config-subif)# encapsulation dot1q 40\nR1(config-subif)# ip address 10.5.40.1 255.255.255.0\nR1(config-subif)# interface g0/0.50\nR1(config-subif)# encapsulation dot1q 50\nR1(config-subif)# ip address 10.5.50.1 255.255.255.0"
+        },
+        {
+          "name": "show ip interface brief",
+          "see": "The finished router. Status `up` and protocol `up` mean that the interface works.",
+          "output": "Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     unassigned      YES unset  up                    up\nGigabitEthernet0/0.40  10.5.40.1       YES manual up                    up\nGigabitEthernet0/0.50  10.5.50.1       YES manual up                    up"
+        }
+      ],
+      "goals": [
+        {
+          "task": "With the router above, which gateway does a PC at `10.5.50.23` use?",
+          "answer": "`10.5.50.1`.",
+          "working": [
+            "The gateway is the router's address in the PC's own network."
+          ]
+        },
+        {
+          "task": "The same router must also serve VLAN 70, with the gateway `10.5.70.1`. Write the commands, starting at `R1(config)#`.",
+          "answer": "- `interface g0/0.70`\n- `encapsulation dot1q 70`\n- `ip address 10.5.70.1 255.255.255.0`",
+          "working": [
+            "The subinterface learns its VLAN first, then gets the address.",
+            "The switch port toward the router must also carry VLAN 70."
           ]
         }
       ]
@@ -158,6 +248,13 @@
           "answer": "- which VLAN the phone's port is in\n- whether the trunks on the way carry the phones' VLAN",
           "working": [
             "Start at the device and work outwards."
+          ]
+        },
+        {
+          "task": "A new VLAN is needed for cameras on two switches, joined by a trunk, with one router for all VLANs. List everything that has to change for a camera to reach a server in another VLAN.",
+          "answer": "- the VLAN on both switches\n- the cameras' ports as access ports in it\n- the VLAN allowed on both ends of the trunk, and on the link to the router\n- a gateway for it on the router\n- all three devices saved",
+          "working": [
+            "Follow a frame from the camera to the server, and back."
           ]
         }
       ]
@@ -211,8 +308,35 @@
       ],
       "why": "Frames have no hop limit, so a loop never drains.",
       "hint": "What stops a frame that goes round? Part 4."
+    },
+    {
+      "id": "allowed-add",
+      "prompt": "A trunk carries VLANs 10, 20 and 30. An admin types `switchport trunk allowed vlan 40` on it. What happens?",
+      "answer": "The trunk now carries only VLAN 40",
+      "wrong": [
+        "VLAN 40 joins the other three",
+        "Nothing until VLAN 40 has a name",
+        "The port turns into an access port"
+      ],
+      "why": "Without `add`, the list is replaced.",
+      "hint": "Compare the two ways of giving a list. Part on trunks."
+    },
+    {
+      "id": "between",
+      "prompt": "Two PCs on one switch are in VLANs 10 and 20. Their ports work. What lets them reach each other?",
+      "answer": "A router with an address in each VLAN",
+      "wrong": [
+        "A second cable between the two ports",
+        "Giving both ports the same description",
+        "A trunk port on each of the two PCs"
+      ],
+      "why": "A VLAN is a separate network, so traffic between two has to be routed.",
+      "hint": "What is a VLAN, seen from the other one?"
     }
   ],
   "builder": true,
-  "practice": []
+  "practice": [],
+  "jobs": [
+    "networks-floors"
+  ]
 }

@@ -4,8 +4,8 @@ Practice networks are plain data in the browser (`web/src/networks`). A job is a
 
 **Add**
 
-1. The job in a file of its own that `jobs.ts` lists, and its name in `catalog.ts`. Write the start as router
-   configuration (`configured`), and give it at least three rounds with other addresses and other mistakes.
+1. The job in a file of its own that `jobs.ts` lists, and its name in `catalog.ts`. Write the start as router and switch
+   configuration (`configured`, `configuredSwitch`), and give it at least three rounds with other addresses and other mistakes.
 2. Its line in `src/VeyraLabs.Api/Learning/PlaceJobs.cs` (`networks-<id>`) and in `PlaceJobTests.cs`.
 3. In `web/world-tests/networks.spec.ts`: two ways that solve every round, and each half-right way with the checks that refuse it.
 4. A line in `sources/networks.json` for each fact that the job depends on.
@@ -17,7 +17,10 @@ Practice networks are plain data in the browser (`web/src/networks`). A job is a
 | `model.ts`, `wiring.ts` | Routers, computers and cables, and which interfaces work |
 | `packets.ts`, `lists.ts`, `nat.ts` | One packet and its answer, router by router (`attempt`, `reaches`) |
 | `routes.ts`, `ospf.ts`, `bgp.ts`, `tunnels.ts` | What each router knows, worked out from the settings (`view`) and never stored |
+| `vlans.ts` | Switches: where a frame gets to, by access ports, trunks and native VLAN |
 | `grammar.ts`, `ios.ts`, `aces.ts` | The router’s command line. A command is one line in a table |
+| `switchIos.ts`, `switchShow.ts` | The switch’s command line and what it prints |
+| `cli.ts` | What the two command lines share |
 | `show.ts`, `iosText.ts` | What show commands print, and the configuration as text |
 | `pc.ts`, `session.ts` | The computers’ command line, and the window for every device |
 | `job.ts` | What jobs share: building a network, and asking what reaches what |

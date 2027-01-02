@@ -2,6 +2,7 @@
 export type Listed = { id: string; title: string; about: string; level: 3 | 4 }
 
 export const catalog: Listed[] = [
+  { id: 'floors', title: 'Accounts moves in', about: 'Give a department its own VLAN across two switches, route it, and find what somebody broke.', level: 3 },
   { id: 'rules', title: 'Four changes before Monday', about: 'Change the access lists of a busy router without stopping anybody’s work.', level: 3 },
   { id: 'publish', title: 'One address for everything', about: 'Bring a farm online behind a single public address, with its shop reachable and the rest hidden.', level: 3 },
   { id: 'tunnel', title: 'A private way to the branch', about: 'Join two offices with an encrypted tunnel, from a sheet that both sides agreed on.', level: 4 },

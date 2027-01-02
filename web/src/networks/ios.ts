@@ -4,6 +4,7 @@
  */
 import { addLine, kindOf, lineText, readLine } from './aces'
 import { policiesOf } from './bgp'
+import { caret, joinNumber, piped, split, unread } from './cli'
 import { ask, endings, ifaceName, read, type Form } from './grammar'
 import { configText, ifaceText } from './iosText'
 import { baseOf, lengthOf, numberOf, rangeOf, textOf, within } from './ip'
@@ -11,6 +12,7 @@ import { chooseId, restart, router, type Iface, type List, type MapEntry, type N
 import { neighboursOf } from './ospf'
 import { attempt, carry, memory, PING, sourceOf, type Attempt } from './packets'
 import { view } from './routes'
+import { parentOf } from './vlans'
 import * as show from './show'
 
 export type Mode =
@@ -150,11 +152,14 @@ const onTunnel = (does: (t: NonNullable<Iface['tunnel']>, given: string[], s: C)
 const ifaceForms: F[] = [
   setIface('ip address A.B.C.D MASK', 'Gives the interface its address', (i, [a, m], s) => {
     const length = mask(m), at = ip(a), name = named(s)
+    if (name.includes('.') && !i.encap) return ['% Configuring IP routing on a LAN subinterface is only allowed if that', 'subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q,', 'or ISL vLAN.']
     if (length < 31 && (at === baseOf(at, length) || at === (baseOf(at, length) | ~(0xffffffff << (32 - length))) >>> 0)) return [`Bad mask /${length} for address ${a}`]
     const clash = Object.entries(s.c.ifaces).find(([n, o]) => n !== name && o.ip !== undefined && (within(at, baseOf(o.ip, o.length!), o.length!) || within(o.ip, baseOf(at, length), length)))
     if (clash) return [`% ${textOf(baseOf(at, length))} overlaps with ${clash[0]}`]
     Object.assign(i, { ip: at, length })
   }, (i) => { delete i.ip; delete i.length }),
+  setIface('encapsulation dot1q <1-4094>', 'Takes the frames of one VLAN, by their 802.1Q tag', (i, [n], s) => encapsulate(s, i, Number(n)), (i) => { delete i.encap }),
+  setIface('encapsulation dot1q <1-4094> native', 'The same for the VLAN that has no tag', (i, [n], s) => encapsulate(s, i, Number(n), true), (i) => { delete i.encap }),
   setIface('shutdown', 'Switches the interface off', (i) => { i.up = false }, (i) => { i.up = true }),
   setIface('description LINE', 'Says what the interface is for', (i, [t]) => { i.about = t }, (i) => { delete i.about }),
   setIface('ip access-group WORD in|out', 'Puts an access list on what comes in or goes out', (i, [n, way]) => { i[way as 'in' | 'out'] = n }, (i, [n, way]) => { if (way) delete i[way as 'in' | 'out']; else for (const w of ['in', 'out'] as const) if (i[w] === n) delete i[w] }),
@@ -177,6 +182,14 @@ const ifaceForms: F[] = [
   setIface('tunnel mode gre ip', 'GRE', onTunnel((t) => { delete t.ipsec })),
   setIface('tunnel protection ipsec profile WORD', 'Encrypts the tunnel', onTunnel((t, [n]) => { t.profile = n }), onTunnel((t) => { delete t.profile })),
 ]
+
+function encapsulate(s: C, i: Iface, vlan: number, native?: boolean) {
+  const name = named(s)
+  if (!name.includes('.')) return ['% Encapsulation is set on a subinterface, such as gi0/0.10.']
+  const taken = Object.entries(s.c.ifaces).find(([n, o]) => n !== name && parentOf(n) === parentOf(name) && o.encap?.vlan === vlan)
+  if (taken) return [`% VLAN ${vlan} is already used by ${taken[0]}.`]
+  i.encap = { vlan, ...(native ? { native } : {}) }
+}
 
 const newOspf = (process: number): NonNullable<RouterConfig['ospf']> => ({ process, networks: [], quiet: false, passive: [], reference: 100, redistribute: [] })
 const ospfForms: F[] = [
@@ -331,11 +344,14 @@ const config: F[] = [
   cmd('interface IFACE', 'Chooses an interface to configure', (s, [n]) => {
     const name = ifaceName(n)!
     if (!s.c.ifaces[name]) {
-      if (!name.startsWith('Loopback') && !name.startsWith('Tunnel')) return [`% Invalid interface. This router has ${Object.keys(s.c.ifaces).filter((x) => x.startsWith('Gig')).join(', ')}.`]
+      const sub = name.includes('.') && !!s.c.ifaces[parentOf(name)]
+      if (!sub && !name.startsWith('Loopback') && !name.startsWith('Tunnel')) return [`% Invalid interface. This router has ${Object.keys(s.c.ifaces).filter((x) => x.startsWith('Gig') && !x.includes('.')).join(', ')}.`]
       s.c.ifaces[name] = { up: true, ...(name.startsWith('Tunnel') ? { tunnel: {} } : {}) }
+      // A router lists a subinterface right after its port.
+      if (sub) s.c.ifaces = s.r.running.ifaces = Object.fromEntries(Object.entries(s.c.ifaces).sort(([a], [b]) => (a.startsWith('Gig') && b.startsWith('Gig') ? a.localeCompare(b, 'en', { numeric: true }) : 0)))
     }
     s.mode = { at: 'if', name }
-  }, (s, [n]) => { const name = ifaceName(n ?? '') ?? ''; if (name.startsWith('Gig')) return ['% Physical interfaces cannot be removed.']; return drop(s.c.ifaces, name, '% Invalid interface') }),
+  }, (s, [n]) => { const name = ifaceName(n ?? '') ?? ''; if (name.startsWith('Gig') && !name.includes('.')) return ['% Physical interfaces cannot be removed.']; return drop(s.c.ifaces, name, '% Invalid interface') }),
   cmd('hostname WORD', 'Names the router', (s, [n]) => { s.c.hostname = n.slice(0, 20) }),
   routeForm(' A.B.C.D', 'A route by hand: the network, and the next router', ([a]) => [{ via: ip(a) }]), routeForm(' A.B.C.D <1-255>', 'With a distance: a higher one is used only when nothing better is left', ([a, d]) => [{ via: ip(a) }, Number(d)]),
   routeForm(' IFACE', 'Out of an interface, or to null0 to drop it', ([i]) => [{ iface: ifaceName(i) }]), routeForm(' IFACE <1-255>', '', ([i, d]) => [{ iface: ifaceName(i) }, Number(d)]),
@@ -416,12 +432,8 @@ function inList(s: C, words: string[]): string[] | void | 'other' {
 
 /** One line typed at a router. The world given is left as it was. */
 export function typeAt(before: World, id: string, mode: Mode, asTyped: string): { w: World; mode: Mode; out: string[] } {
-  // An interface can be written with a space before its number.
-  const line = asTyped.replace(/^((?!\s*desc).*\b(?:int\w*|source|passive-interface|update-source)\s+(?:gi?|gig[a-z]*|tu?|tun[a-z]*|lo|loop[a-z]*))\s+(\d)/i, '$1$2')
-  const now = router(before, id), prompt = routerPrompt(now, mode), look = !!now.look
-  const [typed, ...pipes] = line.split('|'), words = typed.trim().split(/\s+/).filter(Boolean), first = words[0]?.toLowerCase()
-  // "a|b" in a path pattern is not a filter, and only show commands have those.
-  const filterable = !!first && (first.startsWith('sh') || first.startsWith('do')), said = filterable || !pipes.length ? words : line.trim().split(/\s+/)
+  const line = joinNumber(asTyped), now = router(before, id), prompt = routerPrompt(now, mode), look = !!now.look
+  const { first, said, pipes } = split(line)
   const same = (out: string[] = [], next: Mode = mode) => ({ w: before, mode: next, out })
   if (!said.length || said[0].startsWith('!')) return same()
   const table = look ? looks : forms[mode.at], outer = mode.at === 'exec' || mode.at === 'config' ? [] : config
@@ -438,7 +450,6 @@ export function typeAt(before: World, id: string, mode: Mode, asTyped: string): 
   } else if (first === 'exit' || first === 'end') return same()
 
   const w = structuredClone(before), r = router(w, id), s: C = { w, id, r, c: r.running, mode, at: { w: before, id } }
-  const caret = (at: number) => { let from = 0; const text = line.trimStart(); for (let i = 0; i < at; i++) from = text.indexOf(said[i], from) + said[i].length; return [`${' '.repeat(prompt.length + 1 + Math.max(from, text.indexOf(said[at] ?? '', from)))}^`, "% Invalid input detected at '^' marker."] }
   let out: string[] | void
   const inner = mode.at === 'acl' ? inList(s, said) : 'other'
   if (inner !== 'other') out = inner
@@ -446,23 +457,15 @@ export function typeAt(before: World, id: string, mode: Mode, asTyped: string): 
     let found = read(table, said)
     // From inside one part of the configuration, another part can be opened straight away.
     if (!found.ok && found.wrong === 'invalid' && outer.length) { const wider = read(outer, said); if (wider.ok || wider.wrong !== 'invalid' || wider.at > found.at) found = wider }
-    if (!found.ok) return same(found.wrong === 'invalid' ? caret(found.at) : [found.wrong === 'incomplete' ? '% Incomplete command.' : `% Ambiguous command:  "${line.trim()}"`])
+    if (!found.ok) return same(unread(found, line, said, prompt))
     out = (found.no ? found.form.undo! : found.form.does)(s, found.given)
   }
-  if (s.wrong !== undefined) return same(caret(said.length - s.wrong))
+  if (s.wrong !== undefined) return same(caret(line, said, prompt, said.length - s.wrong))
   out ??= []
-  for (const pipe of filterable ? pipes : []) {
-    const [how = '', ...rest] = pipe.trim().split(/\s+/), text = rest.join(' ')
-    let want: RegExp
-    try { want = new RegExp(text) } catch { return same(['% Malformed regular expression']) }
-    if ('include'.startsWith(how)) out = out.filter((l) => want.test(l))
-    else if ('exclude'.startsWith(how) && how.length > 1) out = out.filter((l) => !want.test(l))
-    else if ('begin'.startsWith(how)) out = out.slice(out.findIndex((l) => want.test(l)) >>> 0)
-    else if ('section'.startsWith(how)) { let inside = false; out = out.filter((l) => { if (!l.startsWith(' ')) inside = want.test(l); return inside }) }
-    else return same(['% Use | include, exclude, begin or section, and a text.'])
-  }
+  const shown = piped(out, pipes)
+  if ('wrong' in shown) return same([shown.wrong])
   settle(before, w, id)
-  return { w, mode: s.mode, out }
+  return { w, mode: s.mode, out: shown.out }
 }
 
 /** What a router does by itself once a line has changed something. */

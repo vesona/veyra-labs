@@ -10,7 +10,7 @@ import { judge, type Packet } from './lists'
 import { host, router, type Translation, type World } from './model'
 import { comingIn, extraAddresses, goingOut } from './nat'
 import { lookup, view, type Hop, type View } from './routes'
-import { heard, tunnelKey, wireAt, works } from './wiring'
+import { heard, tunnelKey, works } from './wiring'
 
 export type { Packet }
 /** What the routers remember while one conversation runs, and which list lines it met. */
@@ -64,7 +64,7 @@ export function carry(v: View, m: Memory, from: string, packet: Packet): Trip {
     const near = within(p.to, baseOf(start.ip, start.length), start.length), next = near ? p.to : start.gateway
     const there = owner(v, from, undefined, next, p.to)
     if (!there) return lost('nobody')
-    wires.push(wireAt(w, from)!.id)
+    wires.push(...there.wires)
     if (w.nodes[there.node].kind === 'host') return { arrived: there.node, p, wires, steps, sealed, tunnelled }
     node = there.node
     iface = there.iface
@@ -95,7 +95,7 @@ export function carry(v: View, m: Memory, from: string, packet: Packet): Trip {
       tunnelled = true
       m.hits.push({ router: node, key: `${way.iface} out` }, { router: there.node, key: `${there.iface} in` })
       sealed ||= !!t.encrypted
-    } else wires.push(wireAt(w, node, way.iface)!.id)
+    } else wires.push(...there.wires)
     if (w.nodes[there.node].kind === 'host') return { arrived: there.node, p, wires, steps, sealed, tunnelled }
     node = there.node
     iface = there.iface
@@ -118,7 +118,7 @@ export function sourceOf(v: View, node: string, to: number) {
   const n = v.w.nodes[node]
   if (n.kind === 'host') return n.ip
   const route = lookup(v.tables[node], to)
-  return route && n.running.ifaces[route.hops[0].iface]?.ip
+  return route && router(v.w, node).running.ifaces[route.hops[0].iface]?.ip
 }
 
 /** Whether somebody on the network may sign in to a router. */

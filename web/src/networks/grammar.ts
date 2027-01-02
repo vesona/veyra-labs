@@ -25,7 +25,7 @@ const VALUE: Record<string, { ok: (word: string) => boolean; says: string }> = {
 const KINDS = ['GigabitEthernet', 'Loopback', 'Tunnel', 'Null']
 /** gi0/0, g0/0, Lo0 and tunnel0 in full. */
 export function ifaceName(text: string): string | undefined {
-  const m = /^([a-z]+)(\d+(?:\/\d+)?)$/i.exec(text), kind = m && KINDS.find((k) => k.toLowerCase().startsWith(m[1].toLowerCase()))
+  const m = /^([a-z]+)(\d+(?:\/\d+(?:\.\d+)?)?)$/i.exec(text), kind = m && KINDS.find((k) => k.toLowerCase().startsWith(m[1].toLowerCase()))
   if (!m || !kind || (kind === 'GigabitEthernet') !== m[2].includes('/')) return
   return kind + m[2]
 }

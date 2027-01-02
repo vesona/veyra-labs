@@ -1,18 +1,25 @@
 /** One window for every device of a practice network: a router's command line, or a computer's. */
 import type { Command } from '../screens/manuals'
 import { completions, manual, routerPrompt, typeAt, type Mode } from './ios'
-import { router, type World } from './model'
+import { router, switchAt, type World } from './model'
+import { switchCompletions, switchManual, switchPrompt, typeAtSwitch, type SwitchMode } from './switchIos'
 import { pcPrompt, typeOnPc } from './pc'
 
-export type Session = { world: World; /** The device whose window is open. */ at: string; modes: Record<string, Mode>; begun?: string }
+export type Session = { world: World; /** The device whose window is open. */ at: string; modes: Record<string, Mode>; switchModes?: Record<string, SwitchMode>; begun?: string }
 export const newSession = (world: World, at: string): Session => ({ world, at, modes: {} })
 const modeOf = (s: Session): Mode => s.modes[s.at] ?? { at: 'exec' }
+const switchMode = (s: Session): SwitchMode => s.switchModes?.[s.at] ?? { at: 'exec' }
+const kind = (s: Session) => s.world.nodes[s.at].kind
 
-export const prompt = (s: Session) => (s.world.nodes[s.at].kind === 'router' ? routerPrompt(router(s.world, s.at), modeOf(s)) : s.begun === undefined ? pcPrompt(s.world, s.at) : '>')
+export const prompt = (s: Session) => (kind(s) === 'switch' ? switchPrompt(switchAt(s.world, s.at), switchMode(s)) : kind(s) === 'router' ? routerPrompt(router(s.world, s.at), modeOf(s)) : s.begun === undefined ? pcPrompt(s.world, s.at) : '>')
 
 /** One line as typed. The session given is left as it was. */
 export function type(s: Session, line: string): { session: Session; out: string[] } {
-  if (s.world.nodes[s.at].kind === 'router') {
+  if (kind(s) === 'switch') {
+    const { w, mode, out } = typeAtSwitch(s.world, s.at, switchMode(s), line)
+    return { session: { ...s, world: w, switchModes: { ...s.switchModes, [s.at]: mode } }, out }
+  }
+  if (kind(s) === 'router') {
     const { w, mode, out } = typeAt(s.world, s.at, modeOf(s), line)
     return { session: { ...s, world: w, modes: { ...s.modes, [s.at]: mode } }, out }
   }
@@ -21,10 +28,10 @@ export function type(s: Session, line: string): { session: Session; out: string[
 }
 
 /** What a learner can change: settings and cables. Counters and the last path are left out. */
-export const work = (w: World) => JSON.stringify([w.wires, Object.values(w.nodes).map((n) => n.kind === 'router' && [n.running, n.startup, n.ospfId, n.applied])])
+export const work = (w: World) => JSON.stringify([w.wires, Object.values(w.nodes).map((n) => n.kind !== 'host' && [n.running, n.startup, n.kind === 'router' && [n.ospfId, n.applied]])])
 
 /** What Tab offers. Only the routers complete lines themselves. */
-export const completesFor = (s: Session) => (s.world.nodes[s.at].kind === 'router' ? (line: string) => completions(router(s.world, s.at), modeOf(s), line) : undefined)
+export const completesFor = (s: Session) => (kind(s) === 'switch' ? (line: string) => switchCompletions(switchMode(s), line) : kind(s) === 'router' ? (line: string) => completions(router(s.world, s.at), modeOf(s), line) : undefined)
 
 const page = (use: string, does: string, example?: string): Command => ({ use, does, example })
 const onPc: Command[] = [
@@ -38,7 +45,8 @@ const onPc: Command[] = [
 ]
 const inEveryMode: Command[] = [page('exit', 'Goes back one level.'), page('end', 'Leaves configuration.'), page('do <command>', 'Runs a show command, or another from the first level, while you configure.'), page('no <command>', 'Takes a setting back.')]
 export const manualFor = (s: Session): Command[] => {
-  if (s.world.nodes[s.at].kind === 'host') return onPc
+  if (kind(s) === 'host') return onPc
+  if (kind(s) === 'switch') return [...switchManual(switchMode(s)), ...(switchMode(s).at === 'exec' ? [] : inEveryMode)]
   const mode = modeOf(s)
   return [...manual(router(s.world, s.at), mode), ...(mode.at === 'exec' ? [] : inEveryMode)]
 }

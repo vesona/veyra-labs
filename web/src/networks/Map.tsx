@@ -33,12 +33,14 @@ export default function Map({ world, at, open, cut }: { world: World; at: string
               <g key={l.id} className={cn('net-wire', used && 'net-used', l.cut && 'net-cut')}>
                 {l.ends.map((e) => <line key={`${e.node}${e.iface}`} x1={middle.x} y1={middle.y} x2={world.nodes[e.node].x} y2={world.nodes[e.node].y} />)}
                 {many && apart && <circle cx={middle.x} cy={middle.y} r="4" />}
-                {!l.line && apart && <text x={middle.x} y={middle.y + (far.y > start.y ? -8 : 16)} dx={side === 'start' ? 8 : side === 'end' ? -8 : 0} textAnchor={side}>{l.name}</text>}
+                {!l.line && l.name && apart && <text x={middle.x} y={middle.y + (far.y > start.y ? -8 : 16)} dx={side === 'start' ? 8 : side === 'end' ? -8 : 0} textAnchor={side}>{l.name}</text>}
               </g>
             )
           })}
-          {world.wires.flatMap((l) => l.ends.filter((e) => e.iface && !('theirs' in world.nodes[e.node] && world.nodes[e.node].theirs)).map((e) => {
-            const p = portAt(world.nodes[e.node], hub(world, l))
+          {world.wires.flatMap((l) => l.ends.filter((e) => e.iface && !theirs(world.nodes[e.node])).map((e) => {
+            const here = world.nodes[e.node], there = hub(world, l)
+            // A switch has many cables close together, so its labels stand further down them, where they have spread.
+            const p = here.kind === 'switch' && Math.abs(there.y - here.y) > 40 ? between(here, world.nodes[l.ends.find((x) => x.node !== e.node)!.node], 0.3) : portAt(here, there)
             return <text key={`${e.node}${e.iface}`} className="net-port" x={p.x} y={p.y + 4} textAnchor="middle">{shortName(e.iface!)}</text>
           }))}
         </svg>
@@ -53,10 +55,11 @@ export default function Map({ world, at, open, cut }: { world: World; at: string
 }
 
 /** Nobody signs in to a device that belongs to somebody else, unless it may be looked at. */
-export const opens = (n: Node) => n.kind === 'host' ? !n.theirs : !n.theirs || !!n.look
+const theirs = (n: Node) => n.kind !== 'switch' && !!n.theirs
+export const opens = (n: Node) => n.kind === 'switch' || !n.theirs || (n.kind === 'router' && !!n.look)
 
 function Device({ n, here, style, open }: { n: Node; here: boolean; style: { left: string; top: string }; open: () => void }) {
-  const inside = <><b>{n.name}</b><small>{n.kind === 'host' ? textOf(n.ip) : n.look ? 'You may look' : n.theirs ? 'Not ours' : 'Router'}</small></>, look = cn('net-device', n.kind === 'router' && 'net-router', here && 'net-here')
+  const inside = <><b>{n.name}</b><small>{n.kind === 'host' ? textOf(n.ip) : n.kind === 'switch' ? 'Switch' : n.look ? 'You may look' : n.theirs ? 'Not ours' : 'Router'}</small></>, look = cn('net-device', n.kind !== 'host' && 'net-router', here && 'net-here')
   if (!opens(n)) return <div className={cn(look, 'net-shut')} style={style}>{inside}{n.kind === 'host' && <span className="sr-only">, {n.role}</span>}</div>
   return <button type="button" className={look} style={style} aria-pressed={here} onClick={open} title={n.kind === 'host' ? n.role : undefined}>{inside}{n.kind === 'host' && <span className="sr-only">, {n.role}</span>}</button>
 }

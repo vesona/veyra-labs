@@ -2,6 +2,7 @@
  * The practice networks: routers, the computers behind them, and the cables between them. Everything is plain data, so
  * it can be saved and compared. What reaches what is worked out from it in packets.ts and never stored.
  */
+import type { Port } from '../site/model'
 import type { Range } from './ip'
 
 /** `Gi0/0` is written out in full, as a router keeps it. */
@@ -13,6 +14,8 @@ export type Iface = {
   mtu?: number
   ospf?: { process: number; area: number }; cost?: number; hello?: number; dead?: number; point?: boolean
   tunnel?: Tunnel
+  /** On a subinterface: the VLAN whose frames it takes. `native` frames carry no tag. */
+  encap?: { vlan: number; native?: boolean }
 }
 export type Tunnel = { source?: string; to?: number; ipsec?: boolean; profile?: string }
 
@@ -97,7 +100,14 @@ export type Router = Placed & {
 }
 export type Service = { proto: 'tcp' | 'udp'; port: number; what: string }
 export type Host = Placed & { kind: 'host'; ip: number; length: number; gateway: number; serves: Service[]; /** Who it asks for the address behind a name. */ dns?: number; /** What it is, in a word or two. */ role: string; theirs?: boolean }
-export type Node = Router | Host
+/**
+ * One port of a switch, with the settings the warehouse and builder switches have and what a trunk adds.
+ * No `mode` means nobody has set one: the port is an access port unless the far switch asks for a trunk.
+ */
+export type SwitchPort = Pick<Port, 'vlan' | 'up' | 'name'> & { mode?: Port['mode']; /** The VLAN that crosses a trunk without a tag. */ native: number; /** What a trunk carries. Left out, every VLAN. */ allowed?: number[] }
+export type SwitchConfig = { hostname: string; vlans: Record<number, string>; ports: Record<string, SwitchPort> }
+export type Switch = Placed & { kind: 'switch'; running: SwitchConfig; startup: SwitchConfig }
+export type Node = Router | Host | Switch
 
 /** A cable, or a switch with everything on it. Whatever is on one wire hears everything else on it. */
 export type Wire = {
@@ -113,6 +123,7 @@ export type World = { nodes: Record<string, Node>; wires: Wire[]; names: Record<
 
 export const router = (w: World, id: string) => w.nodes[id] as Router
 export const host = (w: World, id: string) => w.nodes[id] as Host
+export const switchAt = (w: World, id: string) => w.nodes[id] as Switch
 export const routers = (w: World) => Object.keys(w.nodes).filter((id) => w.nodes[id].kind === 'router')
 
 export const emptyConfig = (hostname: string): RouterConfig => ({
@@ -124,9 +135,9 @@ export const cut = (w: World, wire: string, silent?: boolean): World =>
   ({ ...w, wires: w.wires.map((l) => (l.id === wire ? { ...l, cut: true, ...(silent === undefined ? {} : { silent }) } : l)) })
 export const mend = (w: World, wire: string): World => ({ ...w, wires: w.wires.map((l) => (l.id === wire ? { ...l, cut: false } : l)) })
 
-/** Every router after a power cut: it starts with what was saved. */
+/** Every router and switch after a power cut: it starts with what was saved. */
 export function restarted(w: World): World {
-  const nodes = Object.fromEntries(Object.entries(w.nodes).map(([id, n]) => [id, n.kind === 'router' ? restart(n) : n]))
+  const nodes = Object.fromEntries(Object.entries(w.nodes).map(([id, n]) => [id, n.kind === 'router' ? restart(n) : n.kind === 'switch' ? { ...n, running: structuredClone(n.startup) } : n]))
   return { ...w, nodes }
 }
 export function restart(r: Router): Router {

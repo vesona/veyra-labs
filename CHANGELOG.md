@@ -54,6 +54,8 @@
 - Warnings through the whole app say what happens and where to change it.
 - A problem about the whole VM always asks before it changes the VM, also on a VM with containers.
 - Tasks on real machines no longer show a time to aim for.
+- Starting a real machine no longer waits five minutes and then fails when VMware was closed, and the page says so when a
+  machine is off.
 - In the practice terminals, `NAME=value command` sets the variable for that one command.
 - In a scripting task, an older copy of the script can no longer replace what you just typed.
 

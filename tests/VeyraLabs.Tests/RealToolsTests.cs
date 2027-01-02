@@ -236,7 +236,13 @@ public sealed class RealToolsTests : IDisposable
         Assert.Single(segments);
         Assert.Contains(_machines.Commands, c => c.EndsWith("systemctl poweroff"));
 
+        // They were shut down for the snapshot. That is said, instead of that they have no address.
+        Assert.True((await real.SoftwareAsync(Id, CancellationToken.None)).Off);
+        var off = await Assert.ThrowsAnyAsync<LabException>(() => real.CheckAsync(Id, "tools-jobs", CancellationToken.None));
+        Assert.Equal("servera is off. Start it first.", off.Message);
+
         await real.PowerOnAsync(Id, false, CancellationToken.None);
+        Assert.False((await real.SoftwareAsync(Id, CancellationToken.None)).Off);
         Assert.Equal(["nogui", "gui"], _machines.Starts.TakeLast(2));
 
         // Machines that are on need no more room.

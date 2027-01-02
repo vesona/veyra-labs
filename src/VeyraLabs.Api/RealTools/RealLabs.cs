@@ -334,14 +334,18 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         return View(id);
     });
 
+    /// <summary>The machine to work on is off. Only noticed for one the app made.</summary>
+    private sealed class OffException(string machine) : LabException($"{machine} is off. Start it first.", 409);
+
     private async Task<(ISshConnection, string Address)> WorkAsync(RealExercise exercise, IRealKit kit, RealState state, CancellationToken cancel)
     {
         // A machine the app made may have a new address after each start; its host key shows it is the same one.
         var at = state.Address;
         if (state.Vmx.Length > 0)
         {
-            var index = Array.FindIndex(exercise.Machines, m => m.Name == kit.WorkOn);
-            at = (await vmrun.AddressAsync(state.Vmx[index], Private, cancel)).ToString();
+            var vmx = state.Vmx[Array.FindIndex(exercise.Machines, m => m.Name == kit.WorkOn)];
+            if (!await labs.IsRunningAsync(vmx, cancel)) throw new OffException(kit.WorkOn);
+            at = (await vmrun.AddressAsync(vmx, Private, cancel)).ToString();
         }
         return (await ssh.ConnectAsync(new(at, 22, kit.User, keyPath, state.Fingerprint), cancel), at);
     }
@@ -350,9 +354,13 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
     public async Task<SoftwareReport> SoftwareAsync(string id, CancellationToken cancel)
     {
         var (exercise, kit, state) = Ready(id);
-        var (machine, address) = await WorkAsync(exercise, kit, state, cancel);
-        using var connection = machine;
-        return await LookAsync(exercise, kit, connection, address, cancel);
+        try
+        {
+            var (machine, address) = await WorkAsync(exercise, kit, state, cancel);
+            using var connection = machine;
+            return await LookAsync(exercise, kit, connection, address, cancel);
+        }
+        catch (OffException) { return new([], false, "", "", Off: true); }
     }
 
     /// <summary>Installs what the machine lacks. It runs on the machine by itself: ask <see cref="SoftwareAsync"/> how far it is.</summary>

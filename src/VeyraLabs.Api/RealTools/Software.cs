@@ -36,7 +36,8 @@ public sealed record SoftwareLine(GuestSoftware Program, bool Have, string Versi
 /// <param name="Installing">The app is installing on the machine now.</param>
 /// <param name="Problem">The end of the log of an installation that failed, or empty.</param>
 /// <param name="SignIn">The command that signs in to the machine from this computer.</param>
-public sealed record SoftwareReport(SoftwareLine[] Lines, bool Installing, string Problem, string SignIn);
+/// <param name="Off">The machine is off, so nothing else is known.</param>
+public sealed record SoftwareReport(SoftwareLine[] Lines, bool Installing, string Problem, string SignIn, bool Off = false);
 
 /// <summary>
 /// The scripts that look for and install a machine's programs. The installation runs as a service of its own, so

@@ -1,5 +1,5 @@
 import { Check, Loader2, X } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
 import ConfirmButton from '../components/ConfirmButton'
@@ -27,12 +27,14 @@ type View = {
   software: Program[]
 }
 type Program = { id: string; name: string; why: string; downloadMb: number; diskMb: number; memoryMb: number; from: string; install: string[] }
-type Software = { lines: { program: Program; have: boolean; version: string }[]; installing: boolean; problem: string; signIn: string }
+type Software = { lines: { program: Program; have: boolean; version: string }[]; installing: boolean; problem: string; signIn: string; off: boolean }
 type Result = { text: string; checks: { label: string; passed: boolean }[]; passed: boolean }
 
 const gb = (mb: number) => `${+(mb / 1024).toFixed(1)} GB`
 const size = (mb: number) => mb < 1000 ? `${mb} MB` : gb(mb)
 const sizes = (p: Program) => `download ${size(p.downloadMb)}, ${size(p.diskMb)} on disk${p.memoryMb ? `, about ${size(p.memoryMb)} of memory while it runs` : ''}`
+/** How long a machine that was started may take to answer, before its silence is reported. */
+const startingMs = 3 * 60_000
 const disks = (m: Machine) => `${m.disksGb.length === 1 ? 'disk' : 'disks'} of ${m.disksGb.join(', ')} GB`
 
 /** An exercise on real tools (RealTools): what it needs, this computer against it, the setup, and its tasks. */
@@ -233,7 +235,18 @@ function Tasks({ data, url, busy, run }: Part) {
   const [overLimits, setOverLimits] = useState('')
   // Null until the machine has answered. An exercise that needs no programs is ready at once.
   const [software, setSoftware] = useState<Software | null>(null)
-  const ready = !data.software.length || !!software?.lines.every((l) => l.have)
+  const ready = !data.software.length || (!!software && !software.off && software.lines.every((l) => l.have))
+  // From a start until the machine answers.
+  const [starting, setStarting] = useState(false)
+  useEffect(() => {
+    if (!starting) return
+    const enough = setTimeout(() => setStarting(false), startingMs)
+    return () => clearTimeout(enough)
+  }, [starting])
+  const found = useCallback((report: Software) => {
+    setSoftware(report)
+    if (!report.off) setStarting(false)
+  }, [])
   const areas = [...new Set(data.tasks.map((t) => t.area))]
   const done = data.tasks.filter((t) => t.passed).length
   const one = data.exercise.machines.length === 1
@@ -241,11 +254,14 @@ function Tasks({ data, url, busy, run }: Part) {
 
   const power = (overrideLimits: boolean) => run('power', async () => {
     setOverLimits('')
-    await post(`${url}/power`, { overrideLimits }).catch((e: Error) => {
+    await post(`${url}/power`, { overrideLimits }).then(() => setStarting(true), (e: Error) => {
       if (e.cause !== overLimit) throw e
       setOverLimits(e.message)
     })
   })
+  const startButton = (
+    <Button variant="secondary" disabled={!!busy} onClick={() => void power(false)}><Spinner on={busy === 'power'} /> {one ? 'Start the machine' : 'Start the machines'}</Button>
+  )
   const start = (task: Task) => run(`start ${task.id}`, async () => {
     const started = await post<Result>(`${url}/tasks/${task.id}/start`)
     setText((t) => ({ ...t, [task.id]: started.text }))
@@ -264,7 +280,7 @@ function Tasks({ data, url, busy, run }: Part) {
         </p>
         {data.made && data.machines.map((m) => <code key={m} className="mt-1 block text-sm break-all text-muted">{m}</code>)}
         {data.exercise.signIn && <p className="mt-1 text-sm text-muted">{data.exercise.signIn}</p>}
-        {software && (
+        {software && !software.off && (
           <div className="mt-2 text-sm text-muted">
             <p>Or sign in from a terminal on this computer, where you can copy and paste:</p>
             <p className="mt-1 flex items-start gap-1">
@@ -273,7 +289,7 @@ function Tasks({ data, url, busy, run }: Part) {
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          {data.made && <Button variant="secondary" disabled={!!busy} onClick={() => void power(false)}><Spinner on={busy === 'power'} /> {one ? 'Start the machine' : 'Start the machines'}</Button>}
+          {data.made && startButton}
           {data.tasks.some((t) => t.restart) && (
             <ConfirmButton title={`Restart ${data.workOn}?`} confirm="Restart" description="Work that is not saved on it is lost, as with any restart."
               action={() => run('restart', () => post(`${url}/restart`))}>Restart {data.workOn}</ConfirmButton>
@@ -291,7 +307,7 @@ function Tasks({ data, url, busy, run }: Part) {
         </Modal>
       </Section>
 
-      {data.software.length > 0 && <Programs data={data} url={url} busy={busy} run={run} software={software} found={setSoftware} />}
+      {data.software.length > 0 && <Programs data={data} url={url} busy={busy} run={run} software={software} found={found} starting={starting} startButton={startButton} />}
 
       <Section title="Tasks" aside={<p>{done} of {data.tasks.length} passed</p>}>
         <p className="mb-3 text-muted">Do one at a time. Starting a task clears what earlier ones built.</p>
@@ -316,7 +332,7 @@ function Tasks({ data, url, busy, run }: Part) {
                         </ConfirmButton>
                         <Button size="sm" variant="secondary" disabled={!!busy || !ready} onClick={() => void check(task)}><Spinner on={busy === `check ${task.id}`} /> Check my work</Button>
                       </div>
-                      {!ready && <p className="text-sm text-muted">First the software above has to be on {data.workOn}.</p>}
+                      {!ready && <p className="text-sm text-muted">{software?.off ? `Start ${data.workOn} first.` : `First the software above has to be on ${data.workOn}.`}</p>}
                       {task.restart && <p className="text-sm text-muted">This one must survive a restart. Restart {data.workOn} before you check it.</p>}
                       {text[task.id] && <pre className="overflow-x-auto bg-sunk p-3 font-mono text-sm whitespace-pre-wrap">{text[task.id]}</pre>}
                       {results[task.id] && <Outcome result={results[task.id]} />}
@@ -333,19 +349,22 @@ function Tasks({ data, url, busy, run }: Part) {
 }
 
 /** What the machine to work on must have: what it has, what is missing and what that costs, and both ways to add it. */
-function Programs({ data, url, busy, run, software, found }: Part & { software: Software | null; found: (report: Software) => void }) {
+function Programs({ data, url, busy, run, software, found, starting, startButton }: Part & {
+  software: Software | null; found: (report: Software) => void; starting: boolean; startButton: ReactNode
+}) {
   const [asking, setAsking] = useState(false)
   const [trouble, setTrouble] = useState('')
   const look = useCallback(() => get<Software>(`${url}/software`).then(
     (report) => { setTrouble(''); found(report) },
     (e: Error) => setTrouble(e.message)), [url, found])
   useEffect(() => { void look() }, [look])
-  // While it installs, ask again every few seconds, also when no answer came: the machine may be restarting.
+  // While it starts or installs, ask again every few seconds, also when no answer came: the machine may be restarting.
+  const waiting = starting || !!software?.installing
   useEffect(() => {
-    if (!software?.installing) return
+    if (!waiting) return
     const timer = setInterval(() => void look(), 5000)
     return () => clearInterval(timer)
-  }, [software?.installing, look])
+  }, [waiting, look])
 
   const missing = software?.lines.filter((l) => !l.have).map((l) => l.program) ?? []
   const total = (field: 'downloadMb' | 'diskMb' | 'memoryMb') => missing.reduce((sum, p) => sum + p[field], 0)
@@ -356,8 +375,14 @@ function Programs({ data, url, busy, run, software, found }: Part & { software: 
 
   return (
     <Section title={`Software on ${data.workOn}`} aside={<Button variant="ghost" size="sm" onClick={() => void look()}>Check again</Button>}>
-      {trouble && <Note tone="warn">{software?.installing ? `${data.workOn} does not answer just now. It may be restarting. ` : ''}{trouble}</Note>}
-      {!software && !trouble && <p role="status" className="flex items-center gap-2 text-muted"><Spinner on /> Asking {data.workOn}.</p>}
+      {starting && <p role="status" className="flex items-center gap-2 text-muted"><Spinner on /> {data.workOn} is starting.</p>}
+      {software?.off && !starting && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p>{data.workOn} is off. Start it to see its software.</p>{startButton}
+        </div>
+      )}
+      {trouble && !starting && <Note tone="warn">{software?.installing ? `${data.workOn} does not answer just now. It may be restarting. ` : ''}{trouble}</Note>}
+      {!software && !trouble && !starting && <p role="status" className="flex items-center gap-2 text-muted"><Spinner on /> Asking {data.workOn}.</p>}
       <ul className="space-y-2">
         {software?.lines.map(({ program, have, version }) => (
           <li key={program.id} className="flex gap-2">

@@ -216,7 +216,7 @@ function Setup({ data, url, busy, run, reload }: Part & { reload: () => void }) 
             <VmRoom memory={pc.memoryShort} disk={pc.diskShort} onChanged={reload} />
           </Note>
         )}
-        <PrivacyLink about="vms" className="mt-3">{one ? 'The machine can reach the internet, and its passwords are' : 'The machines can reach the internet, and their passwords are'} publicly known. Use {them} for practice only.</PrivacyLink>
+        <PrivacyLink about="vms" className="mt-3">{one ? 'The machine can reach the internet, and its password is' : 'The machines can reach the internet, and their passwords are'} publicly known. Use {them} for practice only.</PrivacyLink>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setAsking(false)}>Cancel</Button>
           <Button variant={pc.warning ? 'danger' : 'primary'} onClick={create}>{pc.warning ? `Make ${them} anyway` : download ? 'Download and make' : `Make ${them}`}</Button>

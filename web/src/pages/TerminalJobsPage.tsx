@@ -11,7 +11,7 @@ import { terminalJobs } from '../lib/terminalJobs'
 
 const parts = {
   cloud: { title: 'Cloud', about: 'A simulated AWS account, with its command line. No sign-up and no bill.' },
-  networks: { title: 'Network', about: 'Simulated routers with a command line like Cisco’s, across several sites.' },
+  networks: { title: 'Network', about: 'Simulated routers, switches and firewalls, with a command line like Cisco’s.' },
   security: { title: 'Security', about: 'Close weaknesses in simulated Ubuntu servers, and stop false mail.' },
 }
 

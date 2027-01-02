@@ -49,7 +49,7 @@ export default function StoragePage() {
   }
 
   const rows = (items: Item[], label: string) => (
-    <ul className="mt-3 divide-y divide-line border-t border-line empty:hidden" aria-label={label}>
+    <ul className="mt-3 divide-y divide-line border-t border-line first:mt-0 first:border-t-0 empty:hidden" aria-label={label}>
       {items.map((item) => (
         <li key={item.id} className="py-3">
           <Line value={item.folder ? size(item.bytes) : ''} name={

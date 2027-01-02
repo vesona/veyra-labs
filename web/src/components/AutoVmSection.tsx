@@ -2,7 +2,6 @@ import { Loader2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { post, request, useApi } from '../lib/api'
-import { Hint } from './disclosure'
 import ConfirmButton from './ConfirmButton'
 import FolderButtons from './FolderButtons'
 import { useAiReady } from '../lib/models'
@@ -187,11 +186,10 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
               The app also takes one snapshot of the new VM, the baseline, so Restore can put it back. The VM takes about 4 GB at first (an estimate).
               {' '}With the snapshot it can grow to about {chosen ? `${chosen.diskGb + 4} GB` : 'its disk size plus 4 GB'} at most.
             </p>
+            <PrivacyLink about="vms">The VM is on NAT while Ubuntu installs its packages, then on Host-only. The app keeps full administrator rights in it, so use it for practice only.</PrivacyLink>
             <Button type="submit" disabled={!!busy || !!data.blocker || (choice === OWN && (!ai.ready || !!data.modelBlocker))}>
               {busy === 'create' && <Loader2 size={16} className="animate-spin" />} Create VM
             </Button>
-            <PrivacyLink about="vms">The app keeps full administrator rights in the VM, so use it for practice only.</PrivacyLink>
-            <Hint about="the network it uses">The VM uses NAT while Ubuntu installs its packages. It then moves to Host-only, is registered and gets a snapshot.</Hint>
           </form>
         </div>
       )}

@@ -4,25 +4,33 @@ As of 2027-01-02. Update this when something here changes.
 
 ## Released
 
-0.6.8 is the latest (tag `v0.6.8`, Veyra 6aad211 in the download). It adds lessons that teach before they ask, a study plan
-from zero, a sixth mock exam, a mixed test, the bench and help that stays on missed tasks ([notes](release-notes-0.6.8.md)).
-Before it, 0.6.7 added a new look with two menus, a practice server beside most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice AWS account, networks across
-sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks on real machines
-([notes](release-notes-0.6.7.md)), 0.6.6 the RHCSA track, seven Windows Server jobs and four network
-incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update now", and
-0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)). The app has 95 tickets, 201 RHCSA tasks (23 of them on
-real machines) and six mock exams, 21 build projects, 26 scripting tasks, 13 terminal jobs, 11 jobs on a simulated Windows Server,
-168 lessons, over 900 questions, 33 investigations and six 3D places. Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are
-listed under unfinished work.
+0.6.9 is the latest (tag `v0.6.9`, Veyra 6aad211 in the download). It adds log searches and alert rules in KQL, jobs
+that attack a server and then defend it, switches and a zone firewall, two more AWS jobs, real routers, real Docker and
+Podman, a job ad page, and a clear view of what the app stores, sends and uses ([notes](release-notes-0.6.9.md)). Before
+it, 0.6.8 added lessons that teach before they ask, a study plan from zero, a sixth mock exam, a mixed test, the bench
+and help that stays on missed tasks ([notes](release-notes-0.6.8.md)), 0.6.7 a new look with two menus, a practice
+server beside most Linux lessons, containers with Compose and PostgreSQL, a team's Git server with pipelines, a practice
+AWS account, networks across sites, server security, SQL and Python tasks, more jobs in the 3D places, and RHCSA tasks
+on real machines ([notes](release-notes-0.6.7.md)), 0.6.6 the RHCSA track, seven Windows Server jobs and four network
+incidents, 0.6.5 data format jobs, two support calls and touch, 0.6.4 change records, controller support and "Update
+now", and 0.6.3 a clearer start ([CHANGELOG.md](../CHANGELOG.md)).
 
-Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an open
-task with its files stayed. A 0.6.7 data folder with 170 open problems was opened in 0.6.8 on Linux (01-01): every saved server stayed the
-same. 0.6.7 can't read those open problems afterward.
+The app has 95 tickets, 201 RHCSA tasks (23 of them on real machines) and six mock exams, 21 build projects, 26
+scripting tasks, 20 terminal jobs (8 on networks, 6 on security, 6 in the cloud), six log searches, three alert rules,
+11 jobs on a simulated Windows Server, two exercises on real routers and containers, 174 lessons, over 900 questions, 33
+investigations and six 3D places.
 
-## Coming in 0.6.9 (not pushed)
+Sections below that say "not pushed" or "not released" and date from before 12-31 are in 0.6.7, unless they are listed
+under unfinished work.
 
-With it there are 174 lessons, 20 terminal jobs (8 on networks, 6 on security, 6 in the cloud), 25 tasks on real machines (23 RHCSA,
-1 on routers, 1 on containers), six log searches and three alert rules. Everything else counts as in 0.6.8. For whoever works on it next:
+Progress from 0.6.6 was opened in 0.6.7 and again in 0.6.6 on Linux (12-31): work, XP, answers, lessons, settings and an
+open task with its files stayed. A 0.6.7 data folder with 170 open problems was opened in 0.6.8 on Linux (01-01): every
+saved server stayed the same. 0.6.7 can't read those open problems afterward. The same folder was opened in 0.6.9 and
+again in 0.6.8 (01-02): work, open problems and skills stayed, and 0.6.8 leaves out what it does not know.
+
+## What 0.6.9 added
+
+What it holds for a user is in [CHANGELOG.md](../CHANGELOG.md). For whoever works on it next:
 
 - **Log search** (`Logs`, [behaviour](behaviour/log-search.md)) reads a part of KQL. Compared with Microsoft's emulator, not with
   Sentinel.

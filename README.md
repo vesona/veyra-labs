@@ -109,6 +109,11 @@ session, and see what it changes.
 
 ![An alert queue beside the log records of one company](docs/media/soc.jpg)
 
+Under **Log search** you search sign-in records in a part of KQL, the language of Microsoft Sentinel, and write the rules that
+raise an alert. In two jobs you attack a practice server of your own first, then find your traces and close the way in.
+
+![A search in KQL, with the records it found below](docs/media/log-search.jpg)
+
 **Network operations** is a shift on a company's network. Keep its two sites working, or make one planned change after
 hours.
 
@@ -143,12 +148,12 @@ In Settings you choose a theme or make your own, and which tabs show. The [guide
 
 ## Start in a few minutes
 
-Veyra Labs 0.6.8 is an early pre-release. You need no account, virtual machine or cloud service to start.
+Veyra Labs 0.6.9 is an early pre-release. You need no account, virtual machine or cloud service to start.
 
-1. **Windows:** download `VeyraLabs-0.6.8-win-x64.zip` from the
-   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.8), unzip it and double-click
+1. **Windows:** download `VeyraLabs-0.6.9-win-x64.zip` from the
+   [latest release](https://github.com/vesona/veyra-labs/releases/tag/v0.6.9), unzip it and double-click
    `Start Veyra Labs.cmd`.
-   **Linux (x64, preview):** download `VeyraLabs-0.6.8-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
+   **Linux (x64, preview):** download `VeyraLabs-0.6.9-linux-x64.tar.gz`, unpack it, run `./VeyraLabs.Api` and open
    <http://localhost:5180>. The page asks once for a code and says which file holds it. The interface has been tried on Ubuntu-based systems. The 3D places are untested on a real
    Linux PC.
 2. New to Linux? **Today** shows your first step. Otherwise open **Problems** and take a ticket, or open **Places** and pick
@@ -164,7 +169,7 @@ The places are simulations with simplified networks. The built-in servers imitat
 Rocky Linux 10, and know a limited set of commands; type `help` in the terminal. The simulated Windows Server and PC know
 the PowerShell commands that their jobs and lessons use, and are not Windows. Tickets have been run on real VMs with
 Ubuntu Server, Rocky Linux and Windows Server 2025. [What is simulated](docs/what-is-simulated.md) goes
-through it piece by piece, and the [release notes](docs/release-notes-0.6.8.md) say what was checked and what was not.
+through it piece by piece, and the [release notes](docs/release-notes-0.6.9.md) say what was checked and what was not.
 
 ## Before you use it
 

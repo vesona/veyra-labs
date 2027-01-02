@@ -50,6 +50,7 @@ Settings, Storage: **Export progress** on one copy, **Import progress** on the o
 
 Import only adds. What is already there stays, except that a finished job in a place replaces a started one. A damaged file imports nothing.
 A file made by 0.6.8 or later that holds time away, work done with the timer off or lessons marked as done does not open in 0.6.7 or earlier.
+One made by 0.6.9 that holds a job new in 0.6.9 does not open in 0.6.8.
 Real machine passes are kept in the data folder and are not in the file either.
 
 ## Deleting

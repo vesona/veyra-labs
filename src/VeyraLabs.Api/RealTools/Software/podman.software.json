@@ -1,7 +1,7 @@
 {
   "id": "podman",
   "name": "Podman",
-  "why": "Runs containers without a daemon, under your own account.",
+  "why": "Runs containers under your own account, with no service behind it.",
   "downloadMb": 30,
   "diskMb": 90,
   "memoryMb": 0,

@@ -1,6 +1,6 @@
 # What's new
 
-## 0.6.9 (not released)
+## 0.6.9 (2027-01-02, pre-release)
 
 **Search logs, and write the rules that raise an alert**
 - Security has a new tab, Log search. You search sign-in records in a part of KQL, the language of Microsoft Sentinel:

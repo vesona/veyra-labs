@@ -101,7 +101,7 @@
         "Ending the mount with `:Z` gives the folder a label for that one container. Podman's containers are held back by SELinux here. Docker, as installed from Docker's repository, does not apply it unless set to."
       ],
       "list": [
-        "- `-v <folder>:<path-inside>`: mount a folder\n- `:Z`: relabel the folder for this container only. `:z` is for a folder that several containers share\n- `:ro`: the container may read it, not change it. Combine as `:ro,Z`\n- `ls -Z`: show SELinux labels\n- never use `:Z` on your whole home folder or a system folder, as other programs then lose access"
+        "- `-v <folder>:<path-inside>`: mount a folder\n- `:Z`: relabel the folder for this container only. `:z` is for a folder that several containers share\n- `:ro`: the container may read it, not change it. Combine as `:ro,Z`\n- `ls -Z`: show SELinux labels\n- Never use `:Z` on your whole home folder or a system folder, as other programs then lose access"
       ],
       "steps": [
         {

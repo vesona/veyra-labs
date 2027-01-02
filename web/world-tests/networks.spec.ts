@@ -265,3 +265,34 @@ test('VLANs: half-right answers are refused', () => {
   falls('floors', all({ up: `${m.up}\ninterface g0/4\nswitchport mode trunk\nswitchport trunk native vlan 20` }), [/port gives no other/, /saved/])
   falls('floors', all({}), [/saved/], 0, false)
 })
+
+/* The second cable. */
+
+const vlanOf = [10, 140, 35]
+const spare = (round: number, { bundle = ['active', 'active'], root = 'priority 4096', guard = 'switchport port-security mac-address sticky', extra = '' } = {}) => {
+  const vlan = vlanOf[round]
+  const desks = (ports: string) => `interface range ${ports}\nswitchport mode access\n${guard}\nswitchport port-security`
+  const pair = (mode: string) => `interface range g0/1 - 2\nchannel-group 1 mode ${mode}`
+  // The old address on Desk 2 has to go before the port learns the new computer.
+  const old = round === 0 ? 'interface g0/5\nno switchport port-security mac-address sticky 0200.4c00.00a7\nshutdown\nno shutdown\n' : ''
+  return `swa:\n${bundle[0] ? pair(bundle[0]) : ''}\n${old}${desks('g0/4 - 5')}\ncore:\n${bundle[1] ? pair(bundle[1]) : ''}\nspanning-tree vlan 1,${vlan} ${root}\nswb:\n${desks('g0/3 - 4')}\n${extra}`
+}
+
+test('the second cable: several ways, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    solves('spare', spare(round), round)
+    // A bundle without LACP, the root chosen by name, and another violation action.
+    solves('spare', spare(round, { bundle: ['on', 'on'], root: 'root primary', guard: 'switchport port-security violation restrict\nswitchport port-security mac-address sticky' }), round)
+    solves('spare', spare(round, { bundle: round === 1 ? ['passive', 'active'] : ['active', 'passive'] }), round)
+  }
+})
+test('the second cable: half-right answers are refused', () => {
+  falls('spare', spare(0, { bundle: ['', ''] }), [/work as one/, /saved/])
+  // Neither end asks, so the ports stay out of use and floor 1 has only the way over floor 2.
+  falls('spare', spare(0, { bundle: ['passive', 'passive'] }), [/work as one/, /straight/, /cable can fail/, /saved/])
+  falls('spare', spare(0, { root: 'priority 32768' }), [/straight/, /saved/])
+  falls('spare', spare(0, { guard: 'description desk' }), [/only its computer/, /saved/])
+  falls('spare', spare(0, { guard: 'switchport port-security maximum 2\nswitchport port-security mac-address sticky' }), [/only its computer/, /saved/])
+  falls('spare', spare(0, { extra: 'swb:\nno spanning-tree vlan 1,10' }), [/Loop protection/, /saved/])
+  falls('spare', spare(0), [/only its computer/, /saved/], 0, false)
+})

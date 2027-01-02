@@ -95,8 +95,9 @@ export function tree(w: World, vlan: number, groups = bundles(w)): Tree {
   const takes = ids.filter((id) => runsTree(switchAt(w, id), vlan))
   const root = [...takes].sort((a, b) => bridge(w, a, vlan).localeCompare(bridge(w, b, vlan)))[0]
   const cost: Record<string, number> = root ? { [root]: 0 } : {}
-  const between = all.filter((l) => l.ends.every((s) => takes.includes(s.node)))
-  for (let round = 0; round < takes.length; round++) {
+  // A switch with spanning tree off passes the others' messages on, so the tree is worked out across it as well.
+  const between = root ? all : []
+  for (let round = 0; round < ids.length; round++) {
     for (const { ends: [a, b] } of between) {
       for (const [near, far] of [[a, b], [b, a]]) if (far.node in cost && cost[far.node] + near.cost < (cost[near.node] ?? Infinity)) cost[near.node] = cost[far.node] + near.cost
     }
@@ -116,7 +117,9 @@ export function tree(w: World, vlan: number, groups = bundles(w)): Tree {
   const blocked = new Set<string>()
   for (const { ends: [a, b] } of between) {
     if (a.role === 'root' || b.role === 'root') continue
-    const loses = rank(a) < rank(b) ? b : a
+    // A switch that takes no part holds nothing back, so the other end has to. With neither, the circle stays.
+    const loses = (rank(a) < rank(b) ? [b, a] : [a, b]).find((s) => takes.includes(s.node))
+    if (!loses) continue
     loses.role = 'alternate'
     for (const port of loses.ports) blocked.add(`${loses.node}/${port}`)
   }

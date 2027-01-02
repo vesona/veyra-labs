@@ -61,7 +61,7 @@
     "cloud-basics": ["https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility", "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf", "https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview"],
     "backups": ["https://www.cisa.gov/audiences/small-and-medium-businesses/secure-your-business/back-up-business-data", "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html"],
     "network-services": ["https://datatracker.ietf.org/doc/html/rfc1918", "https://www.rfc-editor.org/rfc/rfc9110", "https://www.rfc-editor.org/rfc/rfc2131"],
-    "switching": ["https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-3/configuration_guide/vlan/b_173_vlan_9500_cg/configuring_vlan_trunks.html", "https://cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html", "https://docs.kernel.org/networking/bridge.html"],
+    "switching": ["https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-3/configuration_guide/vlan/b_173_vlan_9500_cg/configuring_vlan_trunks.html", "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/software/releases/15_2_7_e/configuration_guides/lyr2/b_1527e_layer2_c1000_cg/configuring_spanning_tree_protocol.html", "https://www.cisco.com/c/en/us/td/docs/Sanity_test/INC9625337/b_1710_sec_9300_cg1/m9_1710_sec_port_security_cg.html"],
     "keeping-systems-running": ["https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-40r4.pdf", "https://www.ncsc.gov.uk/collection/vulnerability-management/guidance/policy-update-by-default", "https://sre.google/sre-book/monitoring-distributed-systems/"],
     "containers": ["https://docs.docker.com/engine/network/port-publishing/", "https://manpages.ubuntu.com/manpages/resolute/man1/docker-run.1.html", "https://github.com/docker/docs/blob/main/content/manuals/engine/storage/bind-mounts.md"],
     "security-basics": ["https://pages.nist.gov/800-63-4/sp800-63b.html", "https://www.cisa.gov/stopransomware/ransomware-guide", "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"],
@@ -156,6 +156,8 @@
     "rhcsa-exam-habits": ["https://man7.org/linux/man-pages/man8/lvcreate.8.html"]
   },
   "titles": {
+    "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/software/releases/15_2_7_e/configuration_guides/lyr2/b_1527e_layer2_c1000_cg/configuring_spanning_tree_protocol.html": "Configuring Spanning Tree Protocol",
+    "https://www.cisco.com/c/en/us/td/docs/Sanity_test/INC9625337/b_1710_sec_9300_cg1/m9_1710_sec_port_security_cg.html": "Port security",
     "https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html": "setfacl(1)",
     "https://manpages.ubuntu.com/manpages/resolute/man1/getfacl.1.html": "getfacl(1)",
     "https://manpages.ubuntu.com/manpages/resolute/man5/acl.5.html": "acl(5)",
@@ -185,7 +187,6 @@
     "https://docs.docker.com/engine/network/port-publishing/": "Port publishing and mapping",
     "https://docs.docker.com/engine/storage/": "Storage",
     "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/": "What is a container?",
-    "https://docs.kernel.org/networking/bridge.html": "Ethernet Bridging",
     "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/install-consoles_and_logging_during_installation": "Consoles and logging during installation (RHEL 10)",
     "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/secure-granting_sudo_access_to_a_user": "Grant sudo access to a user (RHEL 10)",
     "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/secure-user_authorizations_in_sudoers": "User authorizations in sudoers (RHEL 10)",
@@ -462,7 +463,6 @@
     "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html": "systemd.exec",
     "https://www.gnu.org/software/bash/manual/bash.html": "Bash Reference Manual",
     "https://www.ibm.com/think/topics/hard-disk-drive-vs-solid-state-drive": "Hard disk drive vs. solid state drive",
-    "https://cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html": "InterVLAN routing with an external router",
     "https://www.ncsc.gov.uk/collection/vulnerability-management/guidance/policy-update-by-default": "Vulnerability management: update by default",
     "https://www.netfilter.org/projects/nftables/manpage.html": "nft manual page",
     "https://www.postgresql.org/docs/current/indexes-intro.html": "Indexes: introduction",

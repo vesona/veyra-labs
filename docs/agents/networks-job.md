@@ -18,6 +18,7 @@ Practice networks are plain data in the browser (`web/src/networks`). A job is a
 | `packets.ts`, `lists.ts`, `nat.ts` | One packet and its answer, router by router (`attempt`, `reaches`) |
 | `routes.ts`, `ospf.ts`, `bgp.ts`, `tunnels.ts` | What each router knows, worked out from the settings (`view`) and never stored |
 | `vlans.ts` | Switches: where a frame gets to, by access ports, trunks and native VLAN |
+| `layer2.ts`, `security.ts` | Bundles (EtherChannel), spanning tree, and port security |
 | `grammar.ts`, `ios.ts`, `aces.ts` | The router’s command line. A command is one line in a table |
 | `switchIos.ts`, `switchShow.ts` | The switch’s command line and what it prints |
 | `cli.ts` | What the two command lines share |

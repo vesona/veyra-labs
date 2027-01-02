@@ -4,8 +4,8 @@
   "title": "Switches and VLANs",
   "skill": "networking",
   "difficulty": 2,
-  "minutes": 45,
-  "summary": "A switch joins the machines in one network. VLANs split it into several, trunks carry them between switches, and a router joins them again. Read them and set them up.",
+  "minutes": 70,
+  "summary": "A switch joins the machines in one network. VLANs split it, trunks carry them, and a router joins them again. Bundles, spanning tree and port security keep it working and closed.",
   "after": [
     "network-services"
   ],
@@ -202,21 +202,122 @@
       ]
     },
     {
+      "title": "Two cables as one",
+      "text": [
+        "An **EtherChannel** makes several cables between the same two switches act as one link. It is used where one cable is too slow or must not be the only one. The single link is called a **port channel**.",
+        "The two ends can agree on it with **LACP**, the standard protocol for this. It checks the other end before the ports are used together. Set up both ends alike, and put the ports into the bundle a pair at a time."
+      ],
+      "list": [
+        "- `channel-group 1 mode active`: put the chosen ports in bundle 1, and ask the other end with LACP\n- `mode passive`: answer with LACP when asked, but never ask\n- `mode on`: bundle without asking. Both ends must then say `on`\n- `interface port-channel 1`: set up the trunk or VLAN of all member ports at once\n- `show etherchannel summary`: each bundle and its ports"
+      ],
+      "steps": [
+        {
+          "name": "Making a bundle of two trunks",
+          "see": "The other switch needs the same, with `active` or `passive`.",
+          "output": "SW1(config)# interface range gi0/7 - 8\nSW1(config-if-range)# channel-group 1 mode active\nCreating a port-channel interface Port-channel 1"
+        },
+        {
+          "name": "show etherchannel summary",
+          "see": "`SU` means a switching bundle that is in use. `P` means the port carries traffic in it, and `s` would mean suspended.",
+          "output": "Group  Port-channel  Protocol    Ports\n------+-------------+-----------+-----------------------------------------------\n1      Po1(SU)         LACP      Gi0/7(P)    Gi0/8(P)"
+        }
+      ],
+      "goals": [
+        {
+          "task": "One switch has its two ports set to `mode on`. The other has them set to `mode active`. Do they form a bundle?",
+          "answer": "No. A side set to on does not speak LACP, so the side that asks gets no answer.",
+          "working": [
+            "`on` goes only with `on`.",
+            "`active` needs `active` or `passive` at the other end."
+          ]
+        },
+        {
+          "task": "Two 1 Gbit/s cables are bundled. One of them is unplugged. What happens to the traffic?",
+          "answer": "It carries on over the cable that is left, at half the total speed.",
+          "working": [
+            "The bundle is one link with two members.",
+            "It stays up while one member works."
+          ]
+        }
+      ]
+    },
+    {
       "title": "Loops and spanning tree",
       "text": [
         "A second cable between two switches gives a spare path, and also a **loop**. A frame carries no count of how far it may go, so a broadcast in a loop circles and multiplies until the network stops working. That is a **broadcast storm**.",
-        "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over."
+        "**Spanning tree** (STP) prevents this by blocking enough links that only one path is active. If the active one fails, a blocked one takes over.",
+        "First the switches choose a **root bridge**: the one with the lowest priority, and among equals the lowest hardware address. Every other switch keeps its cheapest way to the root. Choose the root yourself, in the middle of the network."
       ],
       "list": [
-        "- With classic STP's default timers, a port waits about 30 seconds before it passes traffic\n- **PortFast** (Cisco) skips the wait. It is for ports that lead to end devices, not to other switches"
+        "- `show spanning-tree vlan 10`: who the root is, and each port's role and state\n- **Roles**: `Root` leads to the root, `Desg` leads away from it, `Altn` waits as a spare. `FWD` forwards, `BLK` blocks\n- `spanning-tree vlan 10 priority 4096`: the lowest priority wins. Steps of 4096, and 32768 until changed\n- `spanning-tree vlan 10 root primary`: the switch picks a priority low enough to win. `root secondary` makes it next in line\n- `spanning-tree portfast`: on a port for one computer, skip the wait before it forwards"
+      ],
+      "steps": [
+        {
+          "name": "Reading the ports of a switch",
+          "see": "`Gi0/1` leads to the root. `Gi0/2` is a spare and blocks. A bundle counts as one port, here named `Po` and its number.",
+          "output": "Interface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nGi0/1               Root FWD 4         128.1    P2p\nGi0/2               Altn BLK 4         128.2    P2p\nGi0/3               Desg FWD 4         128.3    P2p"
+        },
+        {
+          "name": "Choosing the root",
+          "see": "Each VLAN has a tree of its own, so name every VLAN that matters.",
+          "output": "SW1(config)# spanning-tree vlan 10,20 priority 4096"
+        }
       ],
       "goals": [
+        {
+          "task": "Three switches have priorities 32768, 8192 and 32768. Which is the root, and what decides between the other two when a link must be blocked?",
+          "answer": "The one with 8192 is the root. Between the other two, the cost to the root decides, and with equal costs the lower priority and address.",
+          "working": [
+            "The lowest number wins the election.",
+            "Then each switch compares ways to the root."
+          ]
+        },
         {
           "task": "Someone adds a second cable between two switches. Spanning tree is on. Can the switches now carry twice as much, and what is the second cable good for?",
           "answer": "No, they carry as much as before. The second cable takes over when the first one fails.",
           "working": [
             "Two paths at once would be a loop.",
             "So spanning tree blocks one of them until it is needed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Port security",
+      "text": [
+        "**Port security** lets a port accept only certain hardware addresses. It is used on ports that anyone can reach, such as a desk or a meeting room.",
+        "A port has to be an access or trunk port first. By default it takes one address. A **sticky** address is learned from what is plugged in and written into the configuration, so save to keep it. An address can be copied, so this is a first barrier and no proof of who is there."
+      ],
+      "list": [
+        "- `switchport port-security`: switch it on for the chosen port\n- `switchport port-security mac-address sticky`: remember what is learned, in the configuration\n- `switchport port-security maximum 2`: take two addresses, such as a phone and a computer\n- `switchport port-security violation restrict`: drop a stranger and count it. `protect` drops without counting. `shutdown`, the default, turns the port off\n- `shutdown`, then `no shutdown`: open a port again after it turned itself off, once the cause is gone\n- `show port-security interface gi0/5`: the settings, what was learned and the violations"
+      ],
+      "steps": [
+        {
+          "name": "Securing a desk port",
+          "see": "Switching it on last means the port is ready in one step.",
+          "output": "SW1(config)# interface gi0/5\nSW1(config-if)# switchport mode access\nSW1(config-if)# switchport port-security mac-address sticky\nSW1(config-if)# switchport port-security"
+        },
+        {
+          "name": "show port-security",
+          "see": "One address is allowed and one is there. Nobody else has tried.",
+          "output": "Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action\n                (Count)       (Count)          (Count)\n---------------------------------------------------------------------------\n      Gi0/5              1            1                  0         Shutdown\n---------------------------------------------------------------------------"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A desk has an IP phone with the computer plugged into the phone. With port security as it comes, what happens when both send?",
+          "answer": "The port takes the first address only. The second is a violation, so the port turns itself off.",
+          "working": [
+            "The default maximum is one.",
+            "Allow two on such a port."
+          ]
+        },
+        {
+          "task": "A port must keep working for its own computer while a stranger's frames are dropped and counted. Which violation mode is it?",
+          "answer": "`restrict`",
+          "working": [
+            "`shutdown` would cut off the rightful computer too.",
+            "`protect` drops but does not count."
           ]
         }
       ]
@@ -332,11 +433,36 @@
       ],
       "why": "A VLAN is a separate network, so traffic between two has to be routed.",
       "hint": "What is a VLAN, seen from the other one?"
+    },
+    {
+      "id": "lacp-pair",
+      "prompt": "Both ends of a pair of cables are set to `channel-group 1 mode passive`. What happens?",
+      "answer": "No bundle forms, because neither end asks",
+      "wrong": [
+        "A bundle forms at once",
+        "A bundle forms after thirty seconds",
+        "Only one of the cables joins the bundle"
+      ],
+      "why": "A passive port only answers. One end has to be active.",
+      "hint": "Who starts the talking? Part on two cables."
+    },
+    {
+      "id": "root",
+      "prompt": "All switches in a network keep the default priority. Which becomes the root bridge?",
+      "answer": "The one with the lowest hardware address",
+      "wrong": [
+        "The one that was switched on first",
+        "The one with the most cables",
+        "The one next to the router"
+      ],
+      "why": "With equal priorities, the address settles it, which may pick an old switch at the edge.",
+      "hint": "Something has to break the tie. Part on loops."
     }
   ],
   "builder": true,
   "practice": [],
   "jobs": [
-    "networks-floors"
+    "networks-floors",
+    "networks-spare"
   ]
 }

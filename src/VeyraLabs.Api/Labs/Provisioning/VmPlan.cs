@@ -34,19 +34,20 @@ public sealed record VmLimits(int MemoryKeepGb = 4, int MemoryKeepPercent = 15, 
     /// What a VM that takes <paramref name="vmMb"/> does to the memory limit, in words for the learner. Windows manages
     /// memory itself, so this says what the limit is and what would be left, and does not foretell trouble.
     /// </summary>
-    public string PastMemory(HostMemory memory, string what, long vmMb) =>
+    /// <param name="many">Whether <paramref name="what"/> names more than one machine.</param>
+    public string PastMemory(HostMemory memory, string what, long vmMb, bool many = false) =>
         $"{what} would go past your memory limit of {Gb(MemoryKeepMb(memory))} kept free. " +
         (memory.TotalMb * MemoryKeepPercent / 100 > MemoryKeepGb * 1024L
             ? $"The limit is {MemoryKeepPercent}% of this computer's {Gb(memory.TotalMb)}, so other programs keep room. "
             : $"The limit keeps at least {MemoryKeepGb} GB for your other programs. ") +
-        $"{Gb(memory.FreeMb)} is free now and the VM takes {Gb(vmMb)}, so {Gb(Math.Max(0, memory.FreeMb - vmMb))} would be left.";
+        $"{Gb(memory.FreeMb)} is free now and {(many ? "they take" : "it takes")} {Gb(vmMb)}, so {Gb(Math.Max(0, memory.FreeMb - vmMb))} would be left.";
 
-    public string PastDisk(HostDisk disk, string what, long fullMb) =>
+    public string PastDisk(HostDisk disk, string what, long fullMb, bool many = false) =>
         $"{what} would go past your disk limit of {Gb(DiskKeepMb(disk))} kept free. " +
         (disk.TotalMb * DiskKeepPercent / 100 > DiskKeepGb * 1024L
             ? $"The limit is {DiskKeepPercent}% of the drive's {Gb(disk.TotalMb)}. "
             : $"The limit keeps at least {DiskKeepGb} GB. ") +
-        $"{Gb(disk.FreeMb)} is free now, and once the VM's disk is full ({Gb(fullMb)}) {Gb(Math.Max(0, disk.FreeMb - fullMb))} would be left.";
+        $"{Gb(disk.FreeMb)} is free now, and once {(many ? "their disks are" : "its disk is")} full ({Gb(fullMb)}) {Gb(Math.Max(0, disk.FreeMb - fullMb))} would be left.";
 
     private static string Gb(long mb) => $"{mb / 1024.0:0.#} GB";
 

@@ -9,6 +9,7 @@
 
 KIT=$(cd "$(dirname "$0")" && pwd)
 HOME_DIR=${KIT%/kit}   # where what the learner works on is kept between runs
+export CLAB_VERSION_CHECK=disable   # Containerlab would ask GitHub for a newer version each time
 
 ok() { echo "ok  $1"; }
 no() { echo "NO  $1"; FAILED=1; }

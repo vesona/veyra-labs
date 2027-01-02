@@ -6,6 +6,7 @@ import ConfirmButton from '../components/ConfirmButton'
 import CopyButton from '../components/CopyButton'
 import { NeedsLabel } from '../components/Needs'
 import { Port } from '../components/Ports'
+import PrivacyLink from '../components/PrivacyLink'
 import VmRoom from '../components/VmRoom'
 import { Alert, Button, Field, KeepOptions, Loading, Modal, Note, Page, Section } from '../components/ui'
 import { get, overLimit, post, request, useApi } from '../lib/api'
@@ -20,7 +21,7 @@ type Exercise = {
 type Task = { id: string; title: string; area: string; restart: boolean; passed: boolean }
 type View = {
   exercise: Exercise; tasks: Task[]
-  pc: { lines: { label: string; ok: boolean; detail: string; link: string | null }[]; blocker: string; warning: string }
+  pc: { lines: { label: string; ok: boolean; detail: string; link: string | null }[]; blocker: string; warning: string; memoryShort: boolean; diskShort: boolean }
   setup: 'none' | 'building' | 'interrupted' | 'ready'
   made: boolean; machines: string[]; address: string; vmFolder: string; systemDiscHere: boolean; keyCommand: string; workOn: string
   software: Program[]
@@ -212,9 +213,10 @@ function Setup({ data, url, busy, run, reload }: Part & { reload: () => void }) 
         {pc.warning && (
           <Note as="div" tone="warn" className="text-sm">
             <p>{pc.warning}</p>
-            <VmRoom memory={pc.warning.includes('memory limit')} disk={pc.warning.includes('disk limit')} onChanged={reload} />
+            <VmRoom memory={pc.memoryShort} disk={pc.diskShort} onChanged={reload} />
           </Note>
         )}
+        <PrivacyLink about="vms" className="mt-3">{one ? 'The machine can reach the internet, and its passwords are' : 'The machines can reach the internet, and their passwords are'} publicly known. Use {them} for practice only.</PrivacyLink>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setAsking(false)}>Cancel</Button>
           <Button variant={pc.warning ? 'danger' : 'primary'} onClick={create}>{pc.warning ? `Make ${them} anyway` : download ? 'Download and make' : `Make ${them}`}</Button>
@@ -281,6 +283,7 @@ function Tasks({ data, url, busy, run }: Part) {
             action={() => run('forget', () => request(url, 'DELETE'))}>{one ? 'Forget the machine' : 'Forget the machines'}</ConfirmButton>
         </div>
         <Modal open={!!overLimits} onClose={() => setOverLimits('')} title={`Start ${them} anyway?`} description={overLimits}>
+          <div className="text-sm"><VmRoom memory disk={false} onChanged={() => setOverLimits('')} /></div>
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setOverLimits('')}>Cancel</Button>
             <Button variant="danger" onClick={() => void power(true)}>Start {them} anyway</Button>

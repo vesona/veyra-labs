@@ -7,6 +7,7 @@ import ConfirmButton from './ConfirmButton'
 import FolderButtons from './FolderButtons'
 import { useAiReady } from '../lib/models'
 import { ModelNeeded } from './ModelPicker'
+import PrivacyLink from './PrivacyLink'
 import VmRoom from './VmRoom'
 import { size, type VmDisk } from './VmSnapshots'
 import { PowerButton, VmNetwork, VmStateMark, type Vm } from './VmSwitch'
@@ -92,7 +93,7 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
         throw new Error('Veyra Labs stopped answering while making the VM. Check that it is running, then look for the VM in the list.')
       })
       const result = await response.json().catch(() => null)
-      // 428: a limit of the learner's would be broken, which only they can allow.
+      // 428: it would go past a limit of the learner's, which only they can allow.
       if (response.status === 428) return setWarning(result.error)
       if (!response.ok || !result) throw new Error(result?.error ?? 'The VM was not confirmed as made. Check the list of VMs before you try again.')
       setCreated(result as Created)
@@ -189,6 +190,7 @@ export default function AutoVmSection({ onCreated }: { onCreated: () => void }) 
             <Button type="submit" disabled={!!busy || !!data.blocker || (choice === OWN && (!ai.ready || !!data.modelBlocker))}>
               {busy === 'create' && <Loader2 size={16} className="animate-spin" />} Create VM
             </Button>
+            <PrivacyLink about="vms">The app keeps full administrator rights in the VM, so use it for practice only.</PrivacyLink>
             <Hint about="the network it uses">The VM uses NAT while Ubuntu installs its packages. It then moves to Host-only, is registered and gets a snapshot.</Hint>
           </form>
         </div>

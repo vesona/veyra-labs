@@ -52,8 +52,8 @@ export default function PrivacyPage() {
 
       <Section id="storage" title="What is stored, and where">
         <List>
-          <li><b>The data folder</b> holds your history, scores, what you wrote, AI chats, settings, registered VMs and the lab SSH key (the file the app signs in to VMs with). On Windows it is <code>%LOCALAPPDATA%\VeyraLabs</code>, on Linux <code>~/.local/share/VeyraLabs</code>. <Link className="link" to="/settings/advanced#data">See the exact path</Link>.</li>
-          <li><b>Your browser</b> keeps a sign-in cookie, your progress in the 3D places and other practice pages, and some display choices.</li>
+          <li><b>The data folder</b> holds your history, scores, what you wrote, AI chats, settings, registered VMs and the lab SSH key (the file the app signs in to VMs with). On Windows it is <code>%LOCALAPPDATA%\VeyraLabs</code>, on Linux <code>~/.local/share/VeyraLabs</code>. <Link className="link" to="/settings/storage#data">See the exact path</Link>.</li>
+          <li><b>Your browser</b> keeps a sign-in cookie, your progress in the 3D places and other practice pages, and some display choices. A job ad you paste stays in its tab until you close the tab.</li>
           <li><b>Encryption:</b> the saved work is not encrypted, so anyone who can read your files, or a backup of them, can read it. An AI key is encrypted for your Windows account; on other systems it is plain text. The lab SSH key has no passphrase.</li>
           <li><b>Other accounts on this computer</b> cannot open the app in their browser without a code from a file only your account can read.</li>
         </List>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
         <p className="mb-3 max-w-[72ch]">AI is optional. The app works without it.</p>
         <List>
           <li><b>An AI on this computer</b> (LM Studio, Unsloth and others): what you send stays on the computer. To find one, the app looks at the usual local ports (1234, 8888, 8000, 8080 and 11434).</li>
-          <li><b>An online service</b> is off until you choose it and agree. It then receives what you use with AI: your questions and writing, the problem's ticket, your hints and notes, and facts from the app.</li>
+          <li><b>An online service</b> is off until you choose it and agree. It then receives what you use with AI: your questions and writing, the problem's ticket, your hints and notes, a job ad you have it read, and facts from the app.</li>
           <li><b>A server on another computer</b> receives the same. Over plain <code>http</code> it travels unencrypted.</li>
           <li><b>Terminal text, app records, pictures you add and your screen</b> go to a server that is not on this computer only if you allow it. The app asks once for each server address. You can change the answer here, in Settings or in the lab partner.</li>
           <li>Whoever runs an online service handles what it receives under their own terms. Never type real passwords or private details.</li>
@@ -88,12 +88,13 @@ export default function PrivacyPage() {
           <li><b>Sign-in:</b> it signs in over SSH with its own key, as the user set up for it. That user has <b>full administrator rights</b> (root), and exercises break things on purpose.</li>
           <li><b>Before it connects</b> to a lab VM it checks that the VM is host-only (it cannot reach the internet or your home network), has no shared folders, and is the machine you registered.</li>
           <li><b>Host-only is not total isolation:</b> the VM can still reach services on your computer that listen on that network.</li>
-          <li><b>Snapshots</b> (saved states of a VM): it makes one clean baseline to go back to, and saves of unfinished problems. It deletes only its own saves, never the baseline or yours.</li>
+          <li><b>Snapshots</b> (saved states of a VM): it makes one clean baseline to go back to. A problem you save half done gets one too, which is removed when you finish it or give up. The app never deletes the baseline or a snapshot of yours.</li>
           <li><b>VMs the app makes for you</b> start from Ubuntu's official image, use NAT (internet through your computer) while they install, then move to host-only.</li>
-          <li><b>Rocky Linux exam practice machines</b> are different: they stay on NAT, so they can reach the internet, and their passwords are publicly known (<code>student</code>, and <code>redhat</code> for root).</li>
+          <li><b>Practice machines with Rocky Linux</b> (for the RHCSA tasks and for real routers) are different: they stay on NAT, so they can reach the internet, and their passwords are publicly known (<code>student</code>, and <code>redhat</code> for root on the RHCSA machines).</li>
+          <li><b>Extra software</b> that an exercise needs, such as Docker, is installed inside that machine when you press Install, not on your computer. It comes from its makers, at the addresses above.</li>
           <li>It does not delete your VMs. Forgetting one only removes it from the app.</li>
         </List>
-        <Code files={['src/VeyraLabs.Api/Labs/Vmware/VmwareLabs.cs', 'src/VeyraLabs.Api/Labs/Provisioning/Provisioner.cs', 'deploy/lab-vm-setup.sh', 'src/VeyraLabs.Api/RealTools/RealLabs.cs']} />
+        <Code files={['src/VeyraLabs.Api/Labs/Vmware/VmwareLabs.cs', 'src/VeyraLabs.Api/Labs/Provisioning/Provisioner.cs', 'deploy/lab-vm-setup.sh', 'src/VeyraLabs.Api/RealTools/RealLabs.cs', 'src/VeyraLabs.Api/RealTools/Software.cs']} />
       </Section>
 
       <Section id="scripts" title="Scripts on this computer">
@@ -108,7 +109,7 @@ export default function PrivacyPage() {
 
       <Section id="delete" title="Export or delete your data">
         <List>
-          <li><b>Export progress</b> saves your finished work as one file. It holds no keys. <Link className="link" to="/settings/advanced#data">Open Your data</Link>.</li>
+          <li><b>Export progress</b> saves your finished work as one file. It holds no keys. <Link className="link" to="/settings/storage#data">Open Your data</Link>.</li>
           <li><b>Delete data</b>, in the same place, removes the parts you tick. "Everything" leaves the lab SSH key unless you tick it too.</li>
           <li><b>To remove all of it:</b> close the app, delete the data folder and clear your browser's data for <code>localhost</code>. Delete VMs in VMware, and downloaded images in the folders shown under <Link className="link" to="/settings/storage">Storage</Link>.</li>
         </List>

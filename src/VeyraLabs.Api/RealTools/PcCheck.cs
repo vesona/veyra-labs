@@ -8,7 +8,9 @@ public sealed record PcLine(string Label, bool Ok, string Detail, string? Link =
 
 /// <param name="Blocker">Why the app cannot make the machines here, or empty.</param>
 /// <param name="Warning">A limit of the learner's that making them would go past, which they may allow. Empty when none.</param>
-public sealed record PcReport(PcLine[] Lines, string Blocker, string Warning);
+/// <param name="MemoryShort">Whether the warning is about memory.</param>
+/// <param name="DiskShort">Whether the warning is about disk space.</param>
+public sealed record PcReport(PcLine[] Lines, string Blocker, string Warning, bool MemoryShort = false, bool DiskShort = false);
 
 /// <summary>
 /// Checks the computer against what an exercise needs, before anything is downloaded or made. A new program is one
@@ -48,7 +50,10 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
         }
 
         var downloadMb = hasSystemDisc ? 0 : exercise.Download?.SizeMb ?? 0;
-        var memory = Memory(exercise.MemoryMb, limits);
+        var many = exercise.Machines.Length > 1;
+        var these = many ? "These machines" : "This machine";
+        var diskShort = false;
+        var memory = Memory(exercise.MemoryMb, limits, many);
         lines.AddRange(memory.Lines);
         if (memory.Blocker.Length > 0) blockers.Add(memory.Blocker);
         if (memory.Warning.Length > 0) warnings.Add(memory.Warning);
@@ -68,18 +73,21 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
             var full = exercise.DiskGb * 1024L + downloadMb;
             var within = disk.FreeMb - keep >= full;
             lines.Add(new("Free disk space", within,
-                $"{Gb(disk.FreeMb)} free. {(exercise.Machines.Length == 1 ? "The machine takes" : "The machines take")} about {Gb(atLeast - downloadMb)} at first and can grow to {exercise.DiskGb} GB."));
+                $"{Gb(disk.FreeMb)} free. {(many ? "The machines take" : "The machine takes")} about {Gb(atLeast - downloadMb)} at first and can grow to {exercise.DiskGb} GB."));
             if (disk.FreeMb < atLeast + VmPolicy.DiskFloorGb * 1024L)
                 blockers.Add($"Only {Gb(disk.FreeMb)} is free on the drive for new VMs. Free some space or choose another drive.");
             else if (!within)
-                warnings.Add($"These machines would go past your disk limit of {Gb(keep)} kept free. Once their disks are full, {Gb(Math.Max(0, disk.FreeMb - full))} would be left.");
+            {
+                diskShort = true;
+                warnings.Add(limits.PastDisk(disk, these, full, many));
+            }
         }
 
-        return new([.. lines], string.Join(' ', blockers), string.Join(' ', warnings));
+        return new([.. lines], string.Join(' ', blockers), string.Join(' ', warnings), memory.MemoryShort, diskShort);
     }
 
     /// <summary>Whether machines that use this much memory together may be started now.</summary>
-    public PcReport Memory(int neededMb, VmLimits limits)
+    public PcReport Memory(int neededMb, VmLimits limits, bool many)
     {
         try
         {
@@ -87,9 +95,9 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
             var keep = limits.MemoryKeepMb(memory);
             var fits = memory.FreeMb >= neededMb + VmPolicy.HostFloorMb;
             var within = memory.FreeMb - keep >= neededMb;
-            return new([new("Free memory", within, $"{Gb(memory.FreeMb)} free. The machines use {Gb(neededMb)} while they run.")],
-                fits ? "" : $"Only {Gb(memory.FreeMb)} of memory is free. The machines need {Gb(neededMb)} and {Gb(VmPolicy.HostFloorMb)} must be left over. Close some programs first.",
-                within ? "" : $"These machines would go past your memory limit of {Gb(keep)} kept free. {Gb(memory.FreeMb)} is free now and they take {Gb(neededMb)}, so {Gb(Math.Max(0, memory.FreeMb - neededMb))} would be left.");
+            return new([new("Free memory", within, $"{Gb(memory.FreeMb)} free. {(many ? "The machines use" : "The machine uses")} {Gb(neededMb)} while running.")],
+                fits ? "" : $"Only {Gb(memory.FreeMb)} of memory is free. {(many ? "The machines need" : "The machine needs")} {Gb(neededMb)} and {Gb(VmPolicy.HostFloorMb)} must be left over. Close some programs first.",
+                within ? "" : limits.PastMemory(memory, many ? "These machines" : "This machine", neededMb, many), MemoryShort: !within);
         }
         catch (LabException e) { return new([new("Free memory", false, e.Message)], e.Message, ""); }
     }

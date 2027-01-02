@@ -325,7 +325,7 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         }
         if (off.Count > 0)
         {
-            var room = pc.Memory(off.Sum(m => m.Machine.MemoryMb), settings.Settings().Limits!);
+            var room = pc.Memory(off.Sum(m => m.Machine.MemoryMb), settings.Settings().Limits!, off.Count > 1);
             if (room.Blocker.Length > 0) throw new LabException(room.Blocker, 409);
             if (!overrideLimits && room.Warning.Length > 0) throw new LabException(room.Warning, VmPolicy.LimitStatus);
         }

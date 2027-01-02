@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Text;
 
 namespace VeyraLabs.Api.Labs.Vmware;
 
@@ -126,6 +127,9 @@ public sealed class Vmrun(IConfiguration configuration) : IVmrun
 
     public bool Available => Executable is not null;
 
+    /// <summary>How long to keep listening once vmrun itself has ended.</summary>
+    private static readonly TimeSpan LastWords = TimeSpan.FromSeconds(2);
+
     public async Task<string> RunAsync(CancellationToken cancel, params string[] args)
     {
         var start = new ProcessStartInfo(Executable ?? throw new LabException("VMware Workstation's vmrun.exe was not found."))
@@ -140,16 +144,40 @@ public sealed class Vmrun(IConfiguration configuration) : IVmrun
         using var process = Process.Start(start)!;
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(5));
-        var output = process.StandardOutput.ReadToEndAsync(limit.Token);
-        var error = process.StandardError.ReadToEndAsync(limit.Token);
+        using var output = process.StandardOutput;
+        using var error = process.StandardError;
+        var said = new StringBuilder();
+        var complained = new StringBuilder();
+        var heard = Task.WhenAll(ListenAsync(output, said, limit.Token), ListenAsync(error, complained, limit.Token));
         try { await process.WaitForExitAsync(limit.Token); }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
             process.Kill();
             throw new LabException($"VMware did not finish \"{args[0]}\" within 5 minutes. Check the VM in VMware, then try again.");
         }
-        if (process.ExitCode != 0) throw new LabException($"VMware could not run \"{args[0]}\".{LabException.Said("It", $"{await output}\n{await error}".Trim())} Check the VM in VMware, then try again.");
-        return await output;
+        // A start can open VMware Workstation, which then holds on to vmrun's output until its window is closed. So do not
+        // wait for the end of the output: what vmrun had to say is there by now.
+        await Task.WhenAny(heard, Task.Delay(LastWords, cancel));
+        await limit.CancelAsync();
+        if (process.ExitCode != 0) throw new LabException($"VMware could not run \"{args[0]}\".{LabException.Said("It", $"{Text(said)}\n{Text(complained)}".Trim())} Check the VM in VMware, then try again.");
+        return Text(said);
+    }
+
+    /// <summary>Adds what is said to <paramref name="text"/> as it comes, until it ends or nobody waits for it any more.</summary>
+    private static async Task ListenAsync(StreamReader from, StringBuilder text, CancellationToken stop)
+    {
+        var part = new char[4096];
+        try
+        {
+            while (await from.ReadAsync(part.AsMemory(), stop) is > 0 and var read)
+                lock (text) text.Append(part, 0, read);
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private static string Text(StringBuilder text)
+    {
+        lock (text) return text.ToString();
     }
 }
 

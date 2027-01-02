@@ -48,6 +48,10 @@
 - You can go back to 0.6.8 with the same data. It leaves out what it does not know.
 - A progress file exported from 0.6.9 may not open in 0.6.8.
 
+**Known problem**
+- **Import progress** can refuse your whole progress file if you finished certain problems in 0.6.6 or 0.6.7, most of them about RHCSA.
+  Nothing in your data folder is lost, but do not delete your data and count on the import until 0.7.0, which will read the same file.
+
 **Known limits**
 - Log search knows a part of KQL, and its records are made up.
 - The switches, the firewall and the AWS account are simulations written from the makers' documentation.

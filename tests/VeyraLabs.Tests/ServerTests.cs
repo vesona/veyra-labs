@@ -63,7 +63,7 @@ public sealed class ServerTests
         Assert.Contains("\"enable_thinking\":false", server.Requests[^1].Body);
 
         var spent = Unsloth(true, Piece("""{"content":"","reasoning_content":"on and on"}""", "\"length\"") + "data: [DONE]\n\n");
-        var error = await Assert.ThrowsAsync<VeyraLabs.Api.LabException>(async () =>
+        var error = await Assert.ThrowsAsync<VeyraLabs.Api.Ai.ThoughtTooLongException>(async () =>
         {
             await foreach (var _ in new AiClient(spent).StreamAsync(Settings, "in-memory", [new("user", "hi")], default)) { }
         });

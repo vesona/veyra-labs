@@ -160,16 +160,23 @@ export function bash<S extends Shell>(host: Host<S>) {
     for (const [i, c] of pipe.entries()) {
       if (c.from) { const name = words(s, c.from)[0] ?? '', found = host.read(s, name); if (typeof found !== 'string') return { out: [`-bash: ${name}: ${found.wrong}`], failed: true }; input = found }
       if (c.body !== undefined) input = bodyOf(s, c)
-      // NAME=value on its own sets a variable. In front of a command it is not needed here.
-      const first = c.words[0]?.[0], set = first && !first.quoted && /^(\w+)=(.*)$/s.exec(first.text)
-      if (set && c.words.length === 1) {
-        const value = [{ ...first, text: set[2] }, ...c.words[0].slice(1)].map((p) => (p.literal ? p.text : filled(s, p.text))).join('')
-        s.vars[set[1]] = value
-        last = { out: [], failed: c.words[0].some((p) => p.text.startsWith('$(')) && s.vars['?'] !== '0' }
+      // NAME=value on its own sets a variable. In front of a command it counts for that command only.
+      const assigned = (w: Piece[]) => (w[0] && !w[0].quoted ? /^(\w+)=(.*)$/s.exec(w[0].text) : null)
+      let lead = 0
+      while (lead < c.words.length && assigned(c.words[lead])) lead++
+      const before: [string, string | undefined][] = []
+      for (const w of c.words.slice(0, lead)) {
+        const [, name, rest] = assigned(w)!
+        before.push([name, s.vars[name]])
+        s.vars[name] = [{ ...w[0], text: rest }, ...w.slice(1)].map((p) => (p.literal ? p.text : filled(s, p.text))).join('')
+      }
+      if (lead && lead === c.words.length) {
+        last = { out: [], failed: c.words.some((w) => w.some((p) => p.text.startsWith('$('))) && s.vars['?'] !== '0' }
         continue
       }
-      const all = c.words.flatMap((w) => words(s, w))
+      const all = c.words.slice(lead).flatMap((w) => words(s, w))
       last = all.length ? host.run(s, all, input) : { out: [] }
+      for (const [name, was] of before.reverse()) { if (was === undefined) delete s.vars[name]; else s.vars[name] = was }
       if (last.failed && c.quiet) last = { ...last, out: [] }
       const target = c.into && words(s, c.into.file)[0]
       // What a failed command says goes to the screen, not into the file or the pipe.

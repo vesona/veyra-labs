@@ -173,6 +173,26 @@
   "describe-alarms": {"op":"DescribeAlarms","params":{},"required":[],"others":["alarm-names","alarm-name-prefix","alarm-types","children-of-alarm-name","parents-of-alarm-name","state-value","action-prefix","max-records","next-token"]},
   "delete-alarms": {"op":"DeleteAlarms","params":{"AlarmNames":["list","string"]},"required":["AlarmNames"],"others":[]}
  },
+ "kms": {
+  "create-key": {"op":"CreateKey","params":{"Description":"string","Policy":"string"},"required":[],"others":["key-usage","customer-master-key-spec","key-spec","origin","custom-key-store-id","bypass-policy-lockout-safety-check","tags","multi-region","xks-key-id"]},
+  "list-keys": {"op":"ListKeys","params":{},"required":[],"others":["limit","marker","resource-owners"]},
+  "describe-key": {"op":"DescribeKey","params":{"KeyId":"string"},"required":["KeyId"],"others":["grant-tokens"]},
+  "create-alias": {"op":"CreateAlias","params":{"AliasName":"string","TargetKeyId":"string"},"required":["AliasName","TargetKeyId"],"others":[]},
+  "list-aliases": {"op":"ListAliases","params":{},"required":[],"others":["key-id","limit","marker"]},
+  "enable-key-rotation": {"op":"EnableKeyRotation","params":{"KeyId":"string","RotationPeriodInDays":"integer"},"required":["KeyId"],"others":[]},
+  "get-key-rotation-status": {"op":"GetKeyRotationStatus","params":{"KeyId":"string"},"required":["KeyId"],"others":[]},
+  "get-key-policy": {"op":"GetKeyPolicy","params":{"KeyId":"string","PolicyName":"string"},"required":["KeyId"],"others":[]},
+  "put-key-policy": {"op":"PutKeyPolicy","params":{"KeyId":"string","PolicyName":"string","Policy":"string"},"required":["KeyId","Policy"],"others":["bypass-policy-lockout-safety-check"]}
+ },
+ "secretsmanager": {
+  "create-secret": {"op":"CreateSecret","params":{"Name":"string","Description":"string","KmsKeyId":"string","SecretString":"string"},"required":["Name"],"others":["client-request-token","secret-binary","tags","add-replica-regions","force-overwrite-replica-secret","type","cross-account-primary-arn"]},
+  "get-secret-value": {"op":"GetSecretValue","params":{"SecretId":"string"},"required":["SecretId"],"others":["version-id","version-stage"]},
+  "put-secret-value": {"op":"PutSecretValue","params":{"SecretId":"string","SecretString":"string"},"required":["SecretId"],"others":["client-request-token","secret-binary","version-stages","rotation-token"]},
+  "update-secret": {"op":"UpdateSecret","params":{"SecretId":"string","Description":"string","KmsKeyId":"string","SecretString":"string"},"required":["SecretId"],"others":["client-request-token","secret-binary","type"]},
+  "describe-secret": {"op":"DescribeSecret","params":{"SecretId":"string"},"required":["SecretId"],"others":[]},
+  "list-secrets": {"op":"ListSecrets","params":{},"required":[],"others":["include-planned-deletion","max-results","next-token","filters","sort-order","sort-by"]},
+  "get-random-password": {"op":"GetRandomPassword","params":{"PasswordLength":"integer","ExcludeCharacters":"string","ExcludeNumbers":"boolean","ExcludePunctuation":"boolean"},"required":[],"others":["exclude-uppercase","exclude-lowercase","include-space","require-each-included-type"]}
+ },
  "sts": {
   "get-caller-identity": {"op":"GetCallerIdentity","params":{},"required":[],"others":[]}
  }

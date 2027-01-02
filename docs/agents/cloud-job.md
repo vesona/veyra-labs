@@ -17,6 +17,7 @@ The practice AWS account is plain data in the browser (`web/src/cloud`). A job i
 | `reach.ts`, `access.ts` | What reaches what, and who may do what. Jobs are graded with these |
 | `operations.ts` | `call(cloud, caller, service, operation, input)`: AWS's own operations with their JSON. It knows nothing of the command line, so another tool, such as one for infrastructure as code, can use it |
 | `ec2.ts`, `iam.ts`, `s3.ts`, `cloudfront.ts`, `cloudtrail.ts`, `alerting.ts` | The operations themselves. `alerting.ts` has EventBridge, SNS, CloudWatch Logs and alarms |
+| `vault.ts` | KMS keys, secrets and database passwords (`cloud.vault`), and who may use a key |
 | `watch.ts`, `patterns.ts` | Users, the history of changes and what carries an event to a mail. Only present in a job that uses them (`cloud.watch`) |
 | `cli.ts`, `output.ts`, `shapes.json` | The `aws` command. The shapes come from `tools/aws-shapes.py`: add a command there, run it, and write its operation |
 | `shell.ts`, `programs.ts` | The terminal, and `curl`, `nc`, `ssh` and the rest |

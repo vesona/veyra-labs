@@ -11,6 +11,7 @@ import { ec2 } from './ec2'
 import { iam } from './iam'
 import { ACCOUNT, REGION, roleArn, type Cloud } from './model'
 import { s3 } from './s3'
+import { kms, secretsmanager } from './vault'
 import { deliver, kept, record, whoIs } from './watch'
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined }
@@ -29,7 +30,7 @@ export type Context = { cloud: Cloud; caller: Caller; /** Stops the operation un
 export type Operation = {
   /** The name of the permission, where it is not the operation's own, and what it is asked for. */
   action?: string
-  resource?: (input: Input) => string
+  resource?: (input: Input, cloud: Cloud) => string
   run: (context: Context, input: Input) => Output
 }
 export type Service = Record<string, Operation>
@@ -41,7 +42,7 @@ const sts: Service = {
       : { UserId: 'AIDAEXAMPLEYOU000000', Account: ACCOUNT, Arn: `arn:aws:iam::${ACCOUNT}:user/you` },
   },
 }
-const services: Record<string, Service> = { ec2, iam, s3, cloudfront, sts, cloudtrail, events, sns, logs, cloudwatch }
+const services: Record<string, Service> = { ec2, iam, s3, cloudfront, sts, cloudtrail, events, sns, logs, cloudwatch, kms, secretsmanager }
 
 /** What the permission is asked for when the operation does not say. */
 const anything: Record<string, string> = { iam: `arn:aws:iam::${ACCOUNT}:*`, ec2: `arn:aws:ec2:${REGION}:${ACCOUNT}:*` }
@@ -58,10 +59,11 @@ export function call(cloud: Cloud, caller: Caller, service: string, name: string
     if (decision === 'allowed') return
     const why = decision === 'explicitDeny' ? 'with an explicit deny in a policy' : `because no identity-based policy allows the ${action} action`
     if (service === 'ec2') throw new AwsError('UnauthorizedOperation', `You are not authorized to perform this operation. User: ${nameOf(caller)} is not authorized to perform: ${action} on resource: ${resource} ${why}`)
+    if (service === 'kms' || service === 'secretsmanager') throw new AwsError('AccessDeniedException', `User: ${nameOf(caller)} is not authorized to perform: ${action} on resource: ${resource} ${why}`)
     throw new AwsError(service === 's3' ? name.startsWith('Head') ? '403' : 'AccessDenied' : 'AccessDenied', service === 's3' && name.startsWith('Head') ? 'Forbidden' : `User: ${nameOf(caller)} is not authorized to perform: ${action} on resource: ${resource.replace(/^\*$/, '*')} ${why}`)
   }
   // Anyone may ask who they are.
-  if (service !== 'sts') may(operation.action ?? `${service}:${name}`, operation.resource?.(input) ?? anything[service] ?? '*')
+  if (service !== 'sts') may(operation.action ?? `${service}:${name}`, operation.resource?.(input, cloud) ?? anything[service] ?? '*')
   // What is there to hear of the change is taken before it, so that a trail that is stopped or deleted still says so.
   const before = (cloud.watch?.trails ?? []).map((t) => ({ ...t }))
   const answer = operation.run({ cloud, caller, may }, input)

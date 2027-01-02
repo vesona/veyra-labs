@@ -2,7 +2,8 @@
 import { bad, lines, ok, read, textPrograms } from '../terminal/text'
 import { decide } from './access'
 import { aws as awsCommand } from './cli'
-import { call } from './operations'
+import { NotSimulated, call } from './operations'
+import { query } from './vault'
 import { REGION, distributionArn, imageOf, named, roleOf, subnetOf, type Instance } from './model'
 import { reach, type End } from './reach'
 import { OFFICE, execute, tidy, type Done, type Job, type Session } from './shell'
@@ -168,6 +169,29 @@ const dnf = (j: Job): Done => {
   return ok('Amazon Linux 2023 repository                     48 MB/s |  41 MB     00:00', 'Last metadata expiration check: 0:00:01 ago.', ...(what === 'check-update' || what === 'check-upgrade' || what === 'makecache' ? [] : ['Dependencies resolved.', 'Nothing to do.', 'Complete!']))
 }
 
+/** The client of PostgreSQL, as far as a script needs it: one statement, with the password from PGPASSWORD. */
+const psql = (j: Job): Done => {
+  const { given } = read(j.words, ['-h', '--host', '-U', '--username', '-d', '--dbname', '-c', '--command', '-p', '--port'])
+  const host = given['-h'] ?? given['--host'], user = given['-U'] ?? given['--username'] ?? (j.server ? 'ec2-user' : 'you'), sql = given['-c'] ?? given['--command']
+  if (!j.server) return bad('psql: command not found. The database is reached from the servers.')
+  if (!host) return bad('psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: No such file or directory')
+  const way = reach(j.session.desk.cloud, j.server, host, 5432), refused = (why: string) => bad(`psql: error: connection to server at "${host}", port 5432 failed: ${why}`)
+  if (!way.open) return refused('Connection timed out')
+  const users = way.server && way.answers ? j.session.desk.cloud.vault?.databases[way.server.id] : undefined
+  if (!users) return refused('Connection refused')
+  const password = j.session.vars.PGPASSWORD
+  if (!password) return refused('fe_sendauth: no password supplied')
+  if (users[user] !== password) return refused(`FATAL:  password authentication failed for user "${user}"`)
+  if (sql === undefined) return bad('An interactive psql is not simulated here. Give one statement with -c.')
+  try {
+    const out = query(users, user, sql, 7)
+    return { out, failed: out[0].startsWith('ERROR') }
+  } catch (error) {
+    if (error instanceof NotSimulated) return bad(`${error.message} is not simulated here.`)
+    throw error
+  }
+}
+
 const edit = (j: Job): Done => {
   const [path] = j.words.filter((w) => !w.startsWith('-'))
   if (!path) return bad('Name the file to open, such as nano policy.json.')
@@ -177,7 +201,7 @@ const edit = (j: Job): Done => {
 
 export const programs: Record<string, (j: Job) => Done> = {
   ...textPrograms<Job>((j, path) => j.files[tidy(path)] ?? { wrong: 'No such file or directory' }),
-  aws, curl, mail, nc, ncat: nc, ping, ssh, dnf, yum: dnf,
+  aws, curl, mail, psql, nc, ncat: nc, ping, ssh, dnf, yum: dnf,
   nano: edit, vi: edit, vim: edit,
   sudo: (j) => { const [name, ...words] = j.words; return name && Object.hasOwn(programs, name) ? programs[name]({ ...j, words }) : bad(`sudo: ${name ?? ''}: command not found`) },
   exit: (j) => { if (!j.session.at.length) return bad('This is your own laptop. There is nothing to sign out of.'); j.session.at.pop(); return ok('logout') },

@@ -45,6 +45,7 @@ public sealed class PlaceJobTests : IDisposable
     [InlineData("networks-spare", "linux")]
     [InlineData("networks-edge", "linux")]
     [InlineData("cloud-audit", "linux")]
+    [InlineData("cloud-secrets", "linux")]
     [InlineData("networks-rules", "linux")]
     [InlineData("networks-publish", "windows")]
     [InlineData("networks-tunnel", "rocky")]

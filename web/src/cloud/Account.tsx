@@ -16,6 +16,8 @@ export default function Account({ cloud }: { cloud: Cloud }) {
     ...(watch?.alarms ?? []).map((a): [string, string] => ['Alarm', a.name]),
     ...(watch?.rules ?? []).map((r): [string, string] => ['Rule', r.name]),
     ...(watch?.topics ?? []).map((t): [string, string] => ['Topic', t.name]),
+    ...(cloud.vault?.keys ?? []).map((k): [string, string] => ['Key', cloud.vault!.aliases.find((a) => a.key === k.id)?.name ?? k.id]),
+    ...(cloud.vault?.secrets ?? []).map((s): [string, string] => ['Secret', s.name]),
   ]
   const loose = cloud.internetGateways.filter((g) => !g.vpc), roles = cloud.roles
   if (!cloud.vpcs.length && !cloud.buckets.length && !roles.length && !loose.length) return <p className="text-sm text-muted">Nothing yet. What you make shows up here.</p>
@@ -61,8 +63,8 @@ export default function Account({ cloud }: { cloud: Cloud }) {
         </section>
       )}
       {!!records.length && (
-        <section aria-label="Records and alerts">
-          <h3 className="cloud-kind">Records and alerts</h3>
+        <section aria-label="Records, alerts, keys and secrets">
+          <h3 className="cloud-kind">{cloud.vault ? 'Keys and secrets' : 'Records and alerts'}</h3>
           <ul className="cloud-list">{records.map(([kind, name, more]) => <li key={`${kind} ${name}`}>{kind} <b>{name}</b> {more && <span className="cloud-ip">{more}</span>}</li>)}</ul>
         </section>
       )}

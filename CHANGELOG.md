@@ -5,6 +5,8 @@
 **Cloud**
 - A new job, "Nobody can say who did it": read the account's history, shut an intruder out, then set up a record and
   alerts. A lesson goes with it, "Who changed what in AWS".
+- A new job, "The password in the script": move a database password into Secrets Manager under your own key. A lesson
+  goes with it, "Keys and secrets in AWS".
 
 ## 0.6.8 (2027-01-01, pre-release)
 

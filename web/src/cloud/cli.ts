@@ -196,7 +196,8 @@ function help(service?: string, command?: string): string[] {
   }
   if (service === 's3') return ['aws s3 commands that are simulated here:', '', '    ls [s3://bucket[/prefix]] [--recursive]', '    cp <file or s3://...> <file or s3://...>', '    rm s3://bucket/key [--recursive]', '    mb s3://bucket', '    rb s3://bucket [--force]']
   if (service && commands[service]) return [`aws ${service} commands that are simulated here:`, '', ...Object.keys(commands[service]).map((c) => `    ${c}`), ...(service === 'ec2' ? ['    wait <instance-running | nat-gateway-available | ...>'] : []), '', `aws ${service} <command> help lists its options.`]
-  return ['aws <service> <command> [options]', '', 'Services that are simulated here:', '', '    ec2          networks and servers', '    iam          users, roles and policies', '    s3, s3api    storage', '    cloudfront   the content network, read only', '    cloudtrail   the record of changes', '    events       EventBridge rules', '    sns          topics that send messages', '    logs         log groups and metric filters', '    cloudwatch   alarms', '    sts          who you are', '', 'aws ec2 help lists the commands of a service. aws ec2 create-vpc help lists the options of one.', 'Add --query to pick values from an answer, and --output text or table to change how it is shown.']
+  return ['aws <service> <command> [options]', '', 'Services that are simulated here:', '', '    ec2          networks and servers', '    iam          users, roles and policies', '    s3, s3api    storage', '    cloudfront   the content network, read only', '    cloudtrail   the record of changes', '    events       EventBridge rules', '    sns          topics that send messages', '    logs         log groups and metric filters', '    cloudwatch   alarms', '    kms          encryption keys', '    secretsmanager  secrets',
+    '    sts          who you are', '', 'aws ec2 help lists the commands of a service. aws ec2 create-vpc help lists the options of one.', 'Add --query to pick values from an answer, and --output text or table to change how it is shown.']
 }
 
 function print(answer: unknown, command: string, query: string | undefined, output: string): string[] {
@@ -238,7 +239,7 @@ export function aws(seat: Seat, words: string[]): Printed {
     if (service === 's3') return storage(seat, command, rest, Object.fromEntries(given))
     const known = commands[service]
     if (!known) {
-      const real = ['rds', 'lambda', 'ecs', 'eks', 'cloudformation', 'route53', 'ssm', 'elbv2', 'autoscaling', 'dynamodb', 'sqs', 'config', 'guardduty', 'securityhub', 'secretsmanager', 'kms', 'ce', 'budgets', 'organizations', 's3control', 'acm', 'apigateway', 'ecr']
+      const real = ['rds', 'lambda', 'ecs', 'eks', 'cloudformation', 'route53', 'ssm', 'elbv2', 'autoscaling', 'dynamodb', 'sqs', 'config', 'guardduty', 'securityhub', 'ce', 'budgets', 'organizations', 's3control', 'acm', 'apigateway', 'ecr']
       if (real.includes(service)) throw new NotSimulated(`aws ${service}`)
       misuse(`aws: error: argument command: Found invalid choice '${service}'${near(service, Object.keys(commands)).length ? `, maybe you meant:\n\n  * ${near(service, Object.keys(commands)).join('\n  * ')}` : ''}`)
     }

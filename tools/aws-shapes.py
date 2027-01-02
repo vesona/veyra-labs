@@ -185,11 +185,32 @@ PutMetricAlarm: AlarmName AlarmDescription ActionsEnabled AlarmActions MetricNam
 DescribeAlarms:
 DeleteAlarms: AlarmNames
 """
+KMS = """
+CreateKey: Description Policy
+ListKeys:
+DescribeKey: KeyId
+CreateAlias: AliasName TargetKeyId
+ListAliases:
+EnableKeyRotation: KeyId RotationPeriodInDays
+GetKeyRotationStatus: KeyId
+GetKeyPolicy: KeyId PolicyName
+PutKeyPolicy: KeyId PolicyName Policy
+"""
+SECRETSMANAGER = """
+CreateSecret: Name Description KmsKeyId SecretString
+GetSecretValue: SecretId
+PutSecretValue: SecretId SecretString
+UpdateSecret: SecretId Description KmsKeyId SecretString
+DescribeSecret: SecretId
+ListSecrets:
+GetRandomPassword: PasswordLength ExcludeCharacters ExcludeNumbers ExcludePunctuation
+"""
 STS = """
 GetCallerIdentity:
 """
 OPERATIONS = {"ec2": EC2, "iam": IAM, "s3api": S3, "cloudfront": CLOUDFRONT,
-              "cloudtrail": CLOUDTRAIL, "events": EVENTS, "sns": SNS, "logs": LOGS, "cloudwatch": CLOUDWATCH, "sts": STS}
+              "cloudtrail": CLOUDTRAIL, "events": EVENTS, "sns": SNS, "logs": LOGS, "cloudwatch": CLOUDWATCH,
+              "kms": KMS, "secretsmanager": SECRETSMANAGER, "sts": STS}
 FILE_IN = {"s3api": "s3"}
 
 

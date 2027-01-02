@@ -399,3 +399,81 @@ aws iam update-access-key --access-key-id AKIAT8KD3MWQ6LHB2RVE --status Inactive
 aws events put-rule --name x --event-pattern '{"detail": {"eventName": "StopLogging"}}'`).out
   for (const code of ['InsufficientS3BucketPolicyException', 'S3BucketDoesNotExistException', 'TrailNotFoundException', 'NoSuchEntity', 'InvalidEventPatternException']) expect(said).toContain(code)
 })
+
+/* The password in the script. */
+
+const role_ = (resources: { secret?: string; key?: string } = {}) => `cat > read.json <<'EOF'
+{ "Version": "2012-10-17", "Statement": [
+  { "Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": "${resources.secret ?? 'arn:aws:secretsmanager:eu-west-2:111122223333:secret:orders-db-??????'}" },
+  { "Effect": "Allow", "Action": "kms:Decrypt", "Resource": "${resources.key ?? '*'}" } ] }
+EOF
+aws iam put-role-policy --role-name orders-app --policy-name read --policy-document file://read.json`
+const store = (o: { length?: number; key?: boolean } = {}) => `KEY=$(aws kms create-key --query KeyMetadata.KeyId --output text)
+aws kms enable-key-rotation --key-id $KEY
+NEW=$(aws secretsmanager get-random-password --password-length ${o.length ?? 32} --exclude-punctuation --query RandomPassword --output text)
+aws secretsmanager create-secret --name orders-db --secret-string $NEW ${o.key === false ? '' : '--kms-key-id $KEY'}`
+const shut = 'aws iam delete-role-policy --role-name marketing-site --policy-name newsletter'
+/** On the server: teach the database the new password, and make the script ask for it. */
+function onServer(from: Session, o: { keepOld?: boolean; change?: boolean } = {}) {
+  const password = from.vars.NEW, server = named(from.desk.cloud, 'orders')!, db = named(from.desk.cloud, 'orders-db')!.privateIp
+  const inside = typed('secrets', `ssh ec2-user@${server.publicIp}
+${o.change === false ? '' : `PGPASSWORD=Tandem-2021-fx psql -h ${db} -U orders -d shop -c "ALTER USER orders PASSWORD '${password}'"`}
+cat > waiting-orders.sh <<'EOF'
+#!/bin/bash
+set -e
+export PGPASSWORD=$(aws secretsmanager get-secret-value --secret-id orders-db --query SecretString --output text)
+psql -h ${db} -U orders -d shop -c "SELECT count(*) FROM orders WHERE state = 'waiting';"
+EOF
+${o.keepOld ? '' : 'rm waiting-orders.sh.old'}
+exit
+aws s3 rm s3://fernside-releases/orders/settings.txt`, 0, from)
+  return inside
+}
+const moved = (o: Parameters<typeof store>[0] & Parameters<typeof onServer>[1] & { policy?: string; shut?: boolean } = {}) => {
+  const first = typed('secrets', [store(o), o.policy ?? role_(), ...(o.shut === false ? [] : [shut])].join('\n'))
+  expect(first.out).not.toMatch(wrong)
+  return onServer(first.session, o)
+}
+
+test('secrets: moved, renewed and closed', () => {
+  const done = moved()
+  expect(done.out).not.toMatch(wrong)
+  expect(done.failed).toEqual([])
+  const seen = typed('secrets', `ssh ec2-user@${named(done.session.desk.cloud, 'orders')!.publicIp}
+./waiting-orders.sh
+aws secretsmanager get-secret-value --secret-id payroll-bank-token
+aws secretsmanager list-secrets`, 0, done.session)
+  expect(seen.out).toContain('     7')
+  expect(seen.out).toContain('AccessDeniedException')
+})
+test('secrets: a key policy in place of touching the other role', () => {
+  const first = typed('secrets', `${store()}\n${role_()}
+cat > key.json <<EOF
+{ "Version": "2012-10-17", "Statement": [
+  { "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::111122223333:user/you" }, "Action": "kms:*", "Resource": "*" },
+  { "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::111122223333:role/orders-app" }, "Action": "kms:Decrypt", "Resource": "*" } ] }
+EOF
+aws kms put-key-policy --key-id $KEY --policy-name default --policy file://key.json`)
+  expect(first.out).not.toMatch(wrong)
+  expect(onServer(first.session).failed).toEqual([])
+})
+test('secrets: half-right ways', () => {
+  const only = (result: { failed: string[] }, ...names: RegExp[]) => {
+    for (const name of names) expect(result.failed.some((f) => name.test(f)), `${name}: ${result.failed.join(' | ')}`).toBe(true)
+    expect(result.failed.length, result.failed.join(' | ')).toBe(names.length)
+  }
+  only(moved({ shut: false }), /No other role/)
+  only(moved({ keepOld: true }), /No password lies/)
+  only(moved({ length: 12 }), /new, long password/)
+  // The secret changed and the database did not: neither the script nor the checks that need the password pass.
+  expect(moved({ change: false }).failed).toContain('The script on orders still prints the count')
+  only(moved({ key: false }), /under your own key/, /renews itself/)
+  only(moved({ policy: role_({ secret: '*' }) }), /no more than it needs/)
+  // The ARN without the six characters that AWS adds.
+  only(moved({ policy: role_({ secret: 'arn:aws:secretsmanager:eu-west-2:111122223333:secret:orders-db' }) }), /still prints the count/)
+})
+test('secrets: a key policy that would lock you out is refused', () => {
+  const said = typed('secrets', `KEY=$(aws kms create-key --query KeyMetadata.KeyId --output text)
+aws kms put-key-policy --key-id $KEY --policy-name default --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/orders-app"},"Action":"kms:*","Resource":"*"}]}'`).out
+  expect(said).toContain('MalformedPolicyDocumentException')
+})

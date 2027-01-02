@@ -2,6 +2,10 @@
   "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "job/cloud-secrets", "claim": "A new key's policy lets the account decide through IAM; without that, IAM policies do not count for a key. A policy that would lock its author out is refused", "how": "read", "source": "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html"},
+    {"for": "job/cloud-secrets", "claim": "Rotation is off until enabled, runs every 365 days by default, and keeps the key's id", "how": "read", "source": "https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html"},
+    {"for": "job/cloud-secrets", "claim": "Reading a secret under a customer managed key needs GetSecretValue and kms:Decrypt; AWS adds six characters to the ARN", "how": "read", "source": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/auth-and-access_iam-policies.html"},
+    {"for": "job/cloud-secrets", "claim": "The database in the job understands only the statements the job needs", "how": "worked out", "source": null},
     {"for": "job/cloud-audit", "claim": "From the command line a trail records one region, has no log file validation and does not run until logging is started", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail-by-using-the-aws-cli-create-trail.html"},
     {"for": "job/cloud-audit", "claim": "The bucket policy CloudTrail needs, and the AWS:SourceArn condition", "how": "read", "source": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html"},
     {"for": "job/cloud-audit", "claim": "EventBridge needs a running trail to receive API calls, and hears read-only calls only when the rule asks", "how": "read", "source": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail.html"},

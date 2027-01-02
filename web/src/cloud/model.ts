@@ -6,6 +6,7 @@
  * Simplified on purpose: IPv4 only, one network card a server, no peering, endpoints, load balancers or organisations.
  */
 import { address, network } from './addresses'
+import type { Vault } from './vault'
 import type { Watch } from './watch'
 
 export const REGION = 'eu-west-2'
@@ -54,6 +55,8 @@ export type Cloud = {
   buckets: Bucket[]; distributions: Distribution[]
   /** Users, the history of changes, trails and alerts (watch.ts). */
   watch?: Watch
+  /** KMS keys, secrets and database passwords (vault.ts). */
+  vault?: Vault
 }
 
 /** What a server started from an image runs, and what the programs on it need. */

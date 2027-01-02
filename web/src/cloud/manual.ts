@@ -16,6 +16,7 @@ export const manual: Command[] = [
   page('ping <address>', 'Tries whether a server answers at all, over ICMP. Many networks drop it.'),
   page('ssh ec2-user@<address>', 'Signs in to a server with the office key. -J ec2-user@<jump-host> goes by way of another server, and -A lends it your key.', 'ssh -J ec2-user@198.51.100.7 ec2-user@10.0.2.15'),
   page('mail <number>', 'Lists the mail of security@fernside.example, or opens one message.', 'mail 1'),
+  page('psql -h <address> -U <user> -d <database> -c <statement>', 'On a server: runs one statement on a PostgreSQL database. The password is taken from PGPASSWORD.', "PGPASSWORD=$SECRET psql -h 10.0.0.5 -U app -d shop -c 'SELECT 1'"),
   page('exit', 'Signs out of a server.'),
   page('sudo dnf check-update', 'On a server: asks the software sources on the internet for updates. It changes nothing.'),
   page('nano <file>', 'Opens a file in an editor. A new name makes a new file.', 'nano policy.json'),

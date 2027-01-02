@@ -9,6 +9,7 @@ import { network } from './addresses'
 import { catalog, type Listed } from './catalog'
 import { ACCOUNT, IMAGES, distributionArn, empty, named, roleOf, running, subnetOf, type Cloud, type Instance } from './model'
 import { call, type Input } from './operations'
+import { findKey, keyAllows, secretArn, vaultOf } from './vault'
 import { mayDeliver, record, watchOf, type Who } from './watch'
 import { TEAM_MAIL, fetched, visit } from './programs'
 import { aclAllows, reach, visitor } from './reach'
@@ -479,7 +480,94 @@ const audit: Job = {
   ],
 }
 
-export const jobs: Job[] = [role, bucket, build, repair, audit]
+/* The password in the script. */
+
+const OLD_PASSWORD = 'Tandem-2021-fx'
+const waitingScript = (database: string) => `#!/bin/bash
+# Says how many orders wait to be packed. Runs every few minutes.
+set -e
+export PGPASSWORD='${OLD_PASSWORD}'
+psql -h ${database} -U orders -d shop -c "SELECT count(*) FROM orders WHERE state = 'waiting';"
+`
+
+/** The orders server and its database, one password in too many places, and a second role that is given too much. */
+function packing(): Desk {
+  const cloud = empty(), set = serverWithRole(cloud, 'orders', 'orders-app')
+  const server = named(cloud, 'orders')!, group = cloud.groups.find((g) => g.name === 'orders')!
+  const database = set('ec2', 'CreateSecurityGroup', { GroupName: 'orders-db', Description: 'The database', VpcId: group.vpc }, 'GroupId')
+  set('ec2', 'AuthorizeSecurityGroupIngress', { GroupId: database, IpPermissions: [{ IpProtocol: 'tcp', FromPort: 5432, ToPort: 5432, UserIdGroupPairs: [{ GroupId: group.id }] }] })
+  set('ec2', 'RunInstances', { ImageId: image('shop-db'), InstanceType: 't3.small', KeyName: 'office', MinCount: 1, MaxCount: 1, NetworkInterfaces: [{ DeviceIndex: 0, SubnetId: server.subnet, Groups: [database], AssociatePublicIpAddress: false }], ...nameTag('instance', 'orders-db') })
+  const db = named(cloud, 'orders-db')!
+  fill(set, 'fernside-releases', { 'orders/settings.txt': `DB_HOST=${db.privateIp}\nDB_USER=orders\nDB_PASSWORD=${OLD_PASSWORD}\n`, 'orders/notes.txt': 'Release 14: faster packing list.\n' })
+  set('iam', 'CreateRole', { RoleName: 'marketing-site', AssumeRolePolicyDocument: trustServers })
+  set('iam', 'PutRolePolicy', { RoleName: 'marketing-site', PolicyName: 'newsletter', PolicyDocument: json({ Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: ['secretsmanager:GetSecretValue', 'kms:Decrypt'], Resource: '*' }] }) })
+  set('secretsmanager', 'CreateSecret', { Name: 'payroll-bank-token', SecretString: 'not-for-this-server' })
+  vaultOf(cloud).databases[db.id] = { orders: OLD_PASSWORD }
+  const script = waitingScript(db.privateIp)
+  return desk(cloud, {}, { [server.id]: { 'waiting-orders.sh': script, 'waiting-orders.sh.old': script } })
+}
+
+const passwordOf = (d: Desk) => { const db = named(d.cloud, 'orders-db'); return db && d.cloud.vault?.databases[db.id]?.orders }
+/** Runs the script on a copy of the account, as the learner left it. */
+function counts(d: Desk) {
+  const copy = structuredClone(d), server = running(copy.cloud, 'orders')
+  if (!server || !copy.disks[server.id]?.['waiting-orders.sh']) return false
+  try {
+    const done = execute({ ...newSession(copy), at: [{ id: server.id, agent: false }] }, './waiting-orders.sh')
+    return !done.failed && done.out.some((l) => l.trim() === '7')
+  } catch { return false /* A script that cannot be read does not run. */ }
+}
+/** The secrets that hold the password the database takes now. */
+const holding = (d: Desk) => (d.cloud.vault?.secrets ?? []).filter((s) => { const now = passwordOf(d); return !!now && s.value === now })
+const ownKey = (d: Desk) => holding(d).flatMap((s) => (s.key ? findKey(d.cloud, s.key) ?? [] : []))
+const inFiles = (d: Desk) => {
+  const wanted = [OLD_PASSWORD, passwordOf(d) ?? OLD_PASSWORD]
+  const all = [...Object.values(d.disks).flatMap((disk) => Object.values(disk)), ...d.cloud.buckets.flatMap((b) => Object.values(b.objects).map((o) => o.body))]
+  return all.some((body) => wanted.some((w) => body.includes(w)))
+}
+const orderRole = (d: Desk) => { const server = running(d.cloud, 'orders'); return server && roleOf(d.cloud, server) }
+/** Whether a role gets a secret's value: it may ask for the secret, and may use its key. */
+function reads(d: Desk, name: string, secret: NonNullable<Cloud['vault']>['secrets'][number]) {
+  const role = d.cloud.roles.find((r) => r.name === name)
+  if (!role) return false
+  const caller = { kind: 'role' as const, role, session: 'check' }, key = secret.key ? findKey(d.cloud, secret.key) : undefined
+  return decide(d.cloud, { caller, action: 'secretsmanager:GetSecretValue', resource: secretArn(secret) }) === 'allowed' && (!key || keyAllows(d.cloud, caller, 'kms:Decrypt', key))
+}
+
+const secrets: Job = {
+  ...listed('secrets'),
+  lesson: 'cloud-secrets',
+  ticket: [
+    'An audit at Fernside Cycles found the password of the orders database written in waiting-orders.sh, on the server orders. It has not been changed since 2021, and nobody knows who has copies.',
+    'Keep it in Secrets Manager instead, encrypted with a key of your own that renews itself. Make the password new, at least 20 characters, and leave no copy of either one in a file or a bucket.',
+    'The script must still run on the server and print the count. Only that server and administrators can read the password, and the server gets no other secret.',
+  ],
+  hints: [
+    'Read the script first. Then look for other copies: on the server, and in what the account stores.',
+    'A script can ask for the password each time it runs: $( ) puts what a command prints in its place.',
+    'A key of your own has a policy, and the role that reads the secret needs to use the key too. A secret’s ARN ends in six characters that AWS adds.',
+    'The database has to learn the new password as well as the secret. Think about the order, so that you are never left with neither.',
+    'Ask who else can read it. Look at every role in the account, not only the one you changed.',
+  ],
+  start: packing,
+  sights: (d) => [{ from: 'The packing team', address: 'the orders screen', shows: counts(d) ? '7 orders wait.' : 'No number: the script fails.' }],
+  tasks: [
+    task('The script on orders still prints the count', counts, 'waiting-orders.sh does not get to its answer on the server. Run it there and read the first error.'),
+    task('The database has a new, long password', (d) => { const now = passwordOf(d); return !!now && now !== OLD_PASSWORD && now.length >= 20 }, 'The database still takes the old password, or the new one is shorter than 20 characters.'),
+    task('No password lies in a file or a bucket', (d) => !inFiles(d), 'A file on a server, or a file in a bucket, still has one of the passwords in it.'),
+    task('The password is kept in Secrets Manager, under your own key', (d) => ownKey(d).length > 0, 'No secret holds the password that the database takes now, encrypted with a key that you made.'),
+    task('The key renews itself', (d) => ownKey(d).length > 0 && ownKey(d).every((k) => k.rotation), 'The key that protects the password keeps the same key material for good.'),
+    task('No other role can read the password', (d) => holding(d).length > 0 && holding(d).every((s) => d.cloud.roles.every((r) => r.name === orderRole(d)?.name || !reads(d, r.name, s))), 'A role other than the server’s can still get the password.', true),
+    task('The server gets no more than it needs', (d) => {
+      const role = orderRole(d), other = d.cloud.vault?.secrets.find((s) => s.name === 'payroll-bank-token')
+      if (!role) return false
+      const may = (action: string, resource: string) => decide(d.cloud, { caller: { kind: 'role', role, session: 'check' }, action, resource }) === 'allowed'
+      return (!other || !reads(d, role.name, other)) && holding(d).every((s) => !may('secretsmanager:DeleteSecret', secretArn(s))) && !may('iam:CreateUser', '*')
+    }, 'The server’s role allows more than reading its own password.', true),
+  ],
+}
+
+export const jobs: Job[] = [role, bucket, build, repair, audit, secrets]
 
 /** Fixed when everything holds, unsafe when only the safety checks fail, and otherwise broken. */
 export function verdict(job: Job, d: Desk): 'fixed' | 'unsafe' | 'broken' {

@@ -28,7 +28,7 @@ export function type(s: Session, line: string): { session: Session; out: string[
 }
 
 /** What a learner can change: settings and cables. Counters and the last path are left out. */
-export const work = (w: World) => JSON.stringify([w.wires, Object.values(w.nodes).map((n) => n.kind !== 'host' && [n.running, n.startup, n.kind === 'router' && [n.ospfId, n.applied]])])
+export const work = (w: World) => JSON.stringify([w.wires, Object.values(w.nodes).map((n) => n.kind !== 'host' && [n.running, n.startup, n.kind === 'switch' && [n.errored, n.learned], n.kind === 'router' && [n.ospfId, n.applied]])])
 
 /** What Tab offers. Only the routers complete lines themselves. */
 export const completesFor = (s: Session) => (kind(s) === 'switch' ? (line: string) => switchCompletions(switchMode(s), line) : kind(s) === 'router' ? (line: string) => completions(router(s.world, s.at), modeOf(s), line) : undefined)

@@ -104,9 +104,26 @@ export type Host = Placed & { kind: 'host'; ip: number; length: number; gateway:
  * One port of a switch, with the settings the warehouse and builder switches have and what a trunk adds.
  * No `mode` means nobody has set one: the port is an access port unless the far switch asks for a trunk.
  */
-export type SwitchPort = Pick<Port, 'vlan' | 'up' | 'name'> & { mode?: Port['mode']; /** The VLAN that crosses a trunk without a tag. */ native: number; /** What a trunk carries. Left out, every VLAN. */ allowed?: number[] }
-export type SwitchConfig = { hostname: string; vlans: Record<number, string>; ports: Record<string, SwitchPort> }
-export type Switch = Placed & { kind: 'switch'; running: SwitchConfig; startup: SwitchConfig }
+export type SwitchPort = Pick<Port, 'vlan' | 'up' | 'name'> & {
+  mode?: Port['mode']; /** The VLAN that crosses a trunk without a tag. */ native: number; /** What a trunk carries. Left out, every VLAN. */ allowed?: number[]
+  /** The bundle the port is in, and how it agrees on it with the far side. */
+  group?: { n: number; mode: 'active' | 'passive' | 'on' }
+  /** Skips the wait before a port for one computer forwards. Nothing here takes that long. */
+  portfast?: boolean
+  security?: Security
+}
+/** Who may use a port. `macs` are the addresses set by hand and the sticky ones, which are part of the configuration. */
+export type Security = { on?: boolean; max: number; violation: 'shutdown' | 'restrict' | 'protect'; macs: { mac: string; sticky?: boolean }[]; sticky?: boolean }
+export type SwitchConfig = {
+  hostname: string; vlans: Record<number, string>; ports: Record<string, SwitchPort>
+  /** Spanning tree, by VLAN: a priority other than 32768, and the VLANs it is switched off for. */
+  priority?: Record<number, number>; noTree?: number[]
+}
+export type Switch = Placed & {
+  kind: 'switch'; running: SwitchConfig; startup: SwitchConfig
+  /** What happened at the ports, forgotten at a restart: switched off for a violation, violations counted, addresses learned. */
+  errored?: Record<string, boolean>; violations?: Record<string, number>; learned?: Record<string, string[]>
+}
 export type Node = Router | Host | Switch
 
 /** A cable, or a switch with everything on it. Whatever is on one wire hears everything else on it. */
@@ -137,7 +154,7 @@ export const mend = (w: World, wire: string): World => ({ ...w, wires: w.wires.m
 
 /** Every router and switch after a power cut: it starts with what was saved. */
 export function restarted(w: World): World {
-  const nodes = Object.fromEntries(Object.entries(w.nodes).map(([id, n]) => [id, n.kind === 'router' ? restart(n) : n.kind === 'switch' ? { ...n, running: structuredClone(n.startup) } : n]))
+  const nodes = Object.fromEntries(Object.entries(w.nodes).map(([id, n]) => [id, n.kind === 'router' ? restart(n) : n.kind === 'switch' ? { ...n, running: structuredClone(n.startup), errored: undefined, violations: undefined, learned: undefined } : n]))
   return { ...w, nodes }
 }
 export function restart(r: Router): Router {

@@ -1,7 +1,7 @@
 /** Which interfaces work, and who is on the same wire. */
 
 import { host, router, switchAt, type Iface, type World } from './model'
-import { flood, parentOf, wireAt } from './vlans'
+import { flood, parentOf, portUp, wireAt } from './vlans'
 
 export { wireAt }
 
@@ -24,7 +24,7 @@ export function state(w: World, tunnels: Tunnels, node: string, name: string): {
   if (!wire || (wire.cut && !wire.silent)) return { on: true, line: false }
   // A switch port that is off gives no link. So does a line whose far router has its side switched off.
   const port = wire.ends.find((e) => e.node !== node && w.nodes[e.node].kind === 'switch')
-  if (wire.ends.length === 2 && port) return { on: true, line: switchAt(w, port.node).running.ports[port.iface!].up }
+  if (wire.ends.length === 2 && port) return { on: true, line: portUp(switchAt(w, port.node), port.iface!) }
   const far = wire.line && !wire.silent ? wire.ends.find((e) => e.node !== node) : undefined
   const farOn = !far?.iface || w.nodes[far.node].kind === 'host' || router(w, far.node).running.ifaces[far.iface].up
   return { on: true, line: farOn }

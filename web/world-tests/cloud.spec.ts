@@ -286,6 +286,8 @@ test('the terminal reads a line as Bash does', () => {
   expect(say('echo "it\nis"')).toBe('it\nis')
   expect(say('| wc')).toContain('syntax error')
   expect(say('X=1; cat <<EOF\nv $X\nEOF')).toBe('v 1')
+  // The value in front counts for what the command does, not for its own words, and is gone after it.
+  expect(say('X=1; X=2 echo $X; echo $X')).toBe('1\n1')
 })
 
 /* Nobody can say who did it. */

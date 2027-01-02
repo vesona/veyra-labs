@@ -164,6 +164,8 @@ export function bash<S extends Shell>(host: Host<S>) {
       const assigned = (w: Piece[]) => (w[0] && !w[0].quoted ? /^(\w+)=(.*)$/s.exec(w[0].text) : null)
       let lead = 0
       while (lead < c.words.length && assigned(c.words[lead])) lead++
+      // As in Bash, the command's own words are filled in first: NAME=new echo $NAME prints the old value.
+      const all = c.words.slice(lead).flatMap((w) => words(s, w))
       const before: [string, string | undefined][] = []
       for (const w of c.words.slice(0, lead)) {
         const [, name, rest] = assigned(w)!
@@ -174,7 +176,6 @@ export function bash<S extends Shell>(host: Host<S>) {
         last = { out: [], failed: c.words.some((w) => w.some((p) => p.text.startsWith('$('))) && s.vars['?'] !== '0' }
         continue
       }
-      const all = c.words.slice(lead).flatMap((w) => words(s, w))
       last = all.length ? host.run(s, all, input) : { out: [] }
       for (const [name, was] of before.reverse()) { if (was === undefined) delete s.vars[name]; else s.vars[name] = was }
       if (last.failed && c.quiet) last = { ...last, out: [] }

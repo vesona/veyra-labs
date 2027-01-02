@@ -1,0 +1,13 @@
+{
+  "id": "podman",
+  "name": "Podman",
+  "why": "Runs containers without a daemon, under your own account.",
+  "downloadMb": 30,
+  "diskMb": 90,
+  "memoryMb": 0,
+  "from": "mirrors.rockylinux.org",
+  "check": "podman version --format '{{.Client.Version}}'",
+  "install": [
+    "dnf -y -q install podman"
+  ]
+}

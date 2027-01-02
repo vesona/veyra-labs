@@ -1,7 +1,7 @@
 {
   "id": "docker",
   "name": "Docker Engine",
-  "why": "Runs each router, the PC and the server as a small container. It may bring a newer system kernel, about 200 MB more, and then the machine restarts once.",
+  "why": "Runs containers for the exercise. It may bring a newer system kernel, about 200 MB more, and then the machine restarts once.",
   "downloadMb": 110,
   "diskMb": 400,
   "memoryMb": 150,

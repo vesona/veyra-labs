@@ -22,6 +22,8 @@ machine: a command may restart the machine, and it goes on afterwards, so each c
 `LinuxKit/run.sh` gives the form) and any files the task needs, and name the folder as the `kit` in the exercise. The
 machine is a plain Rocky server (`LinuxKit/ks.cfg`), and the folder is sent to it each time a task is started or checked.
 Copy `LinuxKit/routers`. A task file gives answers away.
+A task with `REBOOT=yes` counts only after a restart. A lesson typed on such a machine has `"machine": {"none": true}` and
+names the exercise in `real`: no test runs its lines, so copy its output from the real server.
 
 **Another system** (OPNsense, Windows) still needs a class that implements `IRealKit`.
 

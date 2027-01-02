@@ -296,7 +296,8 @@ public sealed partial class LessonTests : IDisposable
                 or "computer-hardware" or "virtual-machines" or "cloud-basics"
                 or "network-services" or "switching" or "keeping-systems-running" or "security-basics" or "macs" or "phones" or "hardware-faults" or "data-and-automation"
                 or "windows-updates-recovery" or "windows-cloud-accounts"
-                or "file-access-lists" or "open-file-limits" or "windows-pc-slow" or "windows-pc-repair")) Assert.True(lesson.Drills || lesson.LogSearch || lesson.Practice.Length + lesson.Investigations.Length + lesson.Jobs.Length > 0, lesson.Id);
+                or "file-access-lists" or "open-file-limits" or "windows-pc-slow" or "windows-pc-repair")) Assert.True(lesson.Drills || lesson.LogSearch || lesson.Practice.Length + lesson.Investigations.Length + lesson.Jobs.Length + lesson.Real.Length > 0, lesson.Id);
+            Assert.All(lesson.Real, id => Assert.Contains(VeyraLabs.Api.RealTools.RealExercise.All, e => e.Id == id));
             Assert.All(lesson.Investigations, id => Assert.NotNull(VeyraLabs.Api.Investigations.InvestigationKind.Find("veyra." + id)));
             Assert.All(lesson.Jobs, id => Assert.Contains(PlaceJobs.All, j => j.Id == id));
             Assert.All(lesson.Practice, id => Assert.NotNull(library.Find(id)));

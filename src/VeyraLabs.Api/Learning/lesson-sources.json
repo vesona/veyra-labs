@@ -82,6 +82,7 @@
     "sql-records": ["https://www.sqlite.org/lang_transaction.html", "https://www.sqlite.org/onefile.html", "https://www.sqlite.org/cli.html"],
     "container-images": ["https://github.com/moby/buildkit/blob/master/frontend/dockerfile/docs/reference.md", "https://github.com/docker/docs/blob/main/content/manuals/build/cache/_index.md", "https://github.com/docker/docs/blob/main/content/manuals/build/building/secrets.md"],
     "query-plans": ["https://sqlite.org/eqp.html", "https://github.com/postgres/postgres/blob/master/doc/src/sgml/perform.sgml"],
+    "docker-and-podman": ["https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/building_running_and_managing_containers/porting-containers-to-systemd-using-podman", "https://github.com/docker/docs/blob/main/content/manuals/engine/containers/start-containers-automatically.md", "https://github.com/docker/docs/blob/main/content/manuals/engine/install/linux-postinstall.md"],
     "container-compose": ["https://github.com/docker/docs/blob/main/content/manuals/compose/how-tos/networking.md", "https://github.com/docker/docs/blob/main/content/manuals/compose/how-tos/startup-order.md", "https://github.com/docker-library/postgres/blob/master/18/trixie/docker-entrypoint.sh"],
     "database-backups": ["https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/ref/psql-ref.sgml", "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/ref/pg_dump.sgml", "https://github.com/postgres/postgres/blob/REL_18_STABLE/doc/src/sgml/backup.sgml"],
     "deployment-pipelines": ["https://github.com/github/docs/blob/main/data/reusables/actions/jobs/section-using-jobs-in-a-workflow-needs.md", "https://github.com/github/docs/blob/main/data/reusables/actions/jobs/section-defining-outputs-for-jobs.md", "https://github.com/github/docs/blob/main/content/actions/reference/workflows-and-actions/expressions.md"],
@@ -166,6 +167,9 @@
     "rhcsa-exam-habits": ["https://man7.org/linux/man-pages/man8/lvcreate.8.html"]
   },
   "titles": {
+    "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/building_running_and_managing_containers/porting-containers-to-systemd-using-podman": "Porting containers to systemd using Podman",
+    "https://github.com/docker/docs/blob/main/content/manuals/engine/containers/start-containers-automatically.md": "Start containers automatically",
+    "https://github.com/docker/docs/blob/main/content/manuals/engine/install/linux-postinstall.md": "Linux post-installation steps",
     "https://www.cisco.com/c/dam/en/us/support/docs/security/ios-firewall/98628-zone-design-guide-01.pdf": "Zone-Based Policy Firewall design guide",
     "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/117721-technote-iosfirewall-00.html": "Zone-based firewall troubleshooting",
     "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/software/releases/15_2_7_e/configuration_guides/lyr2/b_1527e_layer2_c1000_cg/configuring_spanning_tree_protocol.html": "Configuring Spanning Tree Protocol",

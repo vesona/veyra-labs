@@ -1,0 +1,22 @@
+{
+  "id": "docker-podman",
+  "title": "Docker and Podman on a real server",
+  "summary": "The same containers with both tools, on one Linux server, where you can see how they differ. The task is checked on the machine itself.",
+  "os": "rocky",
+  "difficulty": 3,
+  "skills": ["Containers"],
+  "kit": "containers",
+  "tools": ["vmware", "openssh"],
+  "machines": [
+    { "name": "containerhost", "note": "One Rocky Linux server that runs both Docker and Podman.", "cpus": 2, "memoryMb": 2048, "disksGb": [20] }
+  ],
+  "download": { "name": "Rocky Linux 10 minimal install disc", "sizeMb": 1520, "from": "download.rockylinux.org" },
+  "software": ["docker", "podman"],
+  "signIn": "The account on containerhost is student with the password student. It uses sudo. The task downloads a web server image of about 25 MB from Docker Hub, once with each tool.",
+  "steps": [
+    { "title": "Get the install discs", "text": "Download Rocky Linux 10 minimal (x86_64), and the containerhost disc from this page. Your disc holds the key this app signs in with.", "link": "https://rockylinux.org/download" },
+    { "title": "Make containerhost", "text": "In VMware, make a new VM: Red Hat Enterprise Linux 10 64-bit, 2 processors, 2048 MB, one 20 GB disk, network NAT. Add two CD drives, one with the Rocky disc and one with the containerhost disc." },
+    { "title": "Let it install", "text": "Power it on and leave it. It installs and restarts by itself, then needs the internet once. Wait for the line that starts with Done." },
+    { "title": "Tell the app where containerhost is", "text": "On its console, sign in and run hostname -I. Enter the first address below." }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "id": "docker-and-podman",
+  "order": 83,
+  "title": "Docker and Podman: what really differs",
+  "skill": "containers",
+  "difficulty": 3,
+  "minutes": 45,
+  "summary": "The same container with both tools on a real server: who runs it, whose it is, folders, and coming back after a restart.",
+  "after": [
+    "containers",
+    "services"
+  ],
+  "machine": { "none": true },
+  "real": ["docker-podman"],
+  "parts": [
+    {
+      "title": "Two tools for the same job",
+      "text": [
+        "**Docker** and **Podman** both run containers from images. Most commands are spelled the same, so what differs is what happens behind them.",
+        "This lesson is typed on a real server, not in a practice terminal. The exercise under Now do it, at the end of this page, makes one with both tools. Press Install there, then sign in on it as `student`.",
+        "Docker works through a **daemon**, a service called `dockerd` that runs all the time as **root**, the administrator account. The `docker` command only asks the daemon to do things, so it needs `sudo` here.",
+        "Podman is **daemonless**. The `podman` command starts your container itself, under your own account, with no service in between."
+      ],
+      "list": [
+        "- `sudo docker <command>`: ask Docker's daemon\n- `podman <command>`: run Podman as yourself\n- `run -d --name <name> -p <port>:<inside> <image>`: start a container. `-d` (`--detach`) leaves it running in the background, and `-p` (`--publish`) connects a port of the server to a port inside\n- `ps`: list running containers. `-a` (`--all`) adds stopped ones, and `-q` (`--quiet`) prints only their IDs\n- `rm -f <name>`: remove a container. `-f` (`--force`) stops it first\n- `--format '{{.Names}}'`: after `ps`, print only the names\n- `curl -s <address>`: fetch a page and print it, with `-s` (`--silent`) to leave out progress\n- `sleep 2 && <command>`: wait two seconds, while a new server gets ready, then run it. `&&` runs the next command only if the one before worked\n- `<command> | grep <word>`: keep only the lines that hold the word"
+      ],
+      "steps": [
+        {
+          "type": "sudo docker run -d --name hello -p 8090:80 docker.io/library/nginx:alpine",
+          "see": "A web server in a container. The first time, the image is downloaded, which prints more lines than are shown here. The long line at the end is the new container's ID.",
+          "output": "Unable to find image 'nginx:alpine' locally\nalpine: Pulling from library/nginx\nStatus: Downloaded newer image for nginx:alpine\na18cc461ebd19c277baef607311aa3353920e59a0bd07a05235ff6fa4a4914b5"
+        },
+        {
+          "type": "podman run -d --name hello -p 8091:80 docker.io/library/nginx:alpine",
+          "see": "Almost the same line, without `sudo`. Podman downloads its own copy of the image, which also prints more lines than are shown. Both containers may be called `hello`.",
+          "output": "Trying to pull docker.io/library/nginx:alpine...\nGetting image source signatures\nWriting manifest to image destination\n543113d95aa14e357be50f9057e7384d9080fb55bb99af9b40df6e128e219630"
+        },
+        {
+          "type": "ps -C dockerd,nginx -o user,pid,comm",
+          "see": "`ps` lists programs, here with the account that runs each. Docker's daemon and its `nginx` belong to root. Podman's belongs to `student`. The numbers are the accounts of helper programs inside each container.",
+          "output": "USER         PID COMMAND\nroot        6876 dockerd\nroot        7966 nginx\n101         8045 nginx\n101         8047 nginx\n101         8048 nginx\n101         8049 nginx\nstudent     8180 nginx\n524388      8217 nginx\n524388      8218 nginx\n524388      8219 nginx\n524388      8220 nginx"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo docker ps -q | wc -l",
+          "note": "Only Docker's own. Each tool keeps its own containers and cannot see the other's. `wc -l` counts lines.",
+          "output": "1"
+        }
+      ],
+      "goals": [
+        { "task": "Remove both `hello` containers.", "command": "sudo docker rm -f hello\npodman rm -f hello", "output": "hello\nhello" },
+        { "task": "Run a container named `spare` with Podman, reachable on port 8092, and show the title of the page it serves.", "command": "podman run -d --name spare -p 8092:80 docker.io/library/nginx:alpine\nsleep 2\ncurl -s http://localhost:8092/ | grep title", "output": "a56db05a3609f5caca0f19c72f6063f0a77f88645707b4d989d1a4f2b4d029d5\n<title>Welcome to nginx!</title>" }
+      ]
+    },
+    {
+      "title": "Whose containers they are",
+      "text": [
+        "A container started with Podman as yourself is **rootless**: nothing about it runs as the real root. A mistake or a break-in inside it can reach only what your account can reach.",
+        "Docker's containers are managed by root. Docker also has a rootless mode, set up separately, which you do not need here.",
+        "Your Podman, root's Podman and Docker are three separate places. Each has its own images and containers.",
+        "An ordinary account may not listen on ports below 1024. That limit matters to rootless Podman, and not to Docker, whose daemon is root."
+      ],
+      "list": [
+        "- `images`: list the images this place holds\n- `sudo podman <command>`: root's Podman, not yours\n- a **full image name**, such as `docker.io/library/nginx:alpine`: registry, then name, then tag. Docker assumes `docker.io` for a short name. Podman may ask which registry you mean\n- `sysctl <name>`: read a setting of the kernel"
+      ],
+      "steps": [
+        {
+          "type": "podman images",
+          "see": "The image Podman downloaded for you.",
+          "output": "REPOSITORY               TAG         IMAGE ID      CREATED      SIZE\ndocker.io/library/nginx  alpine      1ee6c31b8203  3 weeks ago  70.4 MB"
+        },
+        {
+          "type": "podman run -d --name low -p 80:80 docker.io/library/nginx:alpine",
+          "see": "Refused: port 80 is below 1024. Choose a higher port for rootless containers. The container was made but not started.",
+          "output": "Error: pasta failed with exit code 1:\nListen failed for HOST TCP port */80: Permission denied\nCouldn't listen on requested ports"
+        },
+        {
+          "type": "podman rm -f low",
+          "see": "Remove what was left.",
+          "output": "low"
+        }
+      ],
+      "walk": [
+        {
+          "command": "sudo podman ps -a",
+          "note": "Only the headings. Your containers are not root's, even on the same server.",
+          "output": "CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES"
+        }
+      ],
+      "goals": [
+        { "task": "Find the lowest port an ordinary account may listen on, from the kernel setting `net.ipv4.ip_unprivileged_port_start`.", "command": "sysctl net.ipv4.ip_unprivileged_port_start", "output": "net.ipv4.ip_unprivileged_port_start = 1024" },
+        { "task": "Show the names of all your Podman containers, running or not.", "command": "podman ps -a --format '{{.Names}}'", "output": "spare" }
+      ]
+    },
+    {
+      "title": "Folders from the server",
+      "text": [
+        "`-v` (`--volume`) shows a folder of the server inside a container. This is called a **bind mount**.",
+        "This server uses **SELinux**, which gives every file a **label** and decides by label what a program may touch. A container may not read an ordinary folder in your home.",
+        "Ending the mount with `:Z` gives the folder a label for that one container. Podman's containers are held back by SELinux here. Docker, as installed from Docker's repository, does not apply it unless set to."
+      ],
+      "list": [
+        "- `-v <folder>:<path-inside>`: mount a folder\n- `:Z`: relabel the folder for this container only. `:z` is for a folder that several containers share\n- `:ro`: the container may read it, not change it. Combine as `:ro,Z`\n- `ls -Z`: show SELinux labels\n- never use `:Z` on your whole home folder or a system folder, as other programs then lose access"
+      ],
+      "steps": [
+        {
+          "type": "mkdir -p ~/notes && echo 'meeting notes' > ~/notes/index.html",
+          "see": "A folder with one page to serve."
+        },
+        {
+          "type": "podman run -d --name notes -p 8093:80 -v ~/notes:/usr/share/nginx/html docker.io/library/nginx:alpine && sleep 2 && curl -s http://localhost:8093/ | grep title",
+          "see": "The server runs, and answers that it is not allowed to read the page.",
+          "output": "14842610c74fe620843cdc9fad1f86c5dae0271aa133b182edca51b957f6912b\n<head><title>403 Forbidden</title></head>"
+        },
+        {
+          "type": "podman rm -f notes && podman run -d --name notes -p 8093:80 -v ~/notes:/usr/share/nginx/html:Z docker.io/library/nginx:alpine && sleep 2 && curl -s http://localhost:8093/",
+          "see": "The same folder with `:Z`.",
+          "output": "notes\n6717052f36b65a4d8daafb2c01bdce84921500302af77662fd7464775f0b672d\nmeeting notes"
+        }
+      ],
+      "walk": [
+        {
+          "command": "ls -Z ~/notes",
+          "note": "`container_file_t` is the label for files a container may use.",
+          "output": "system_u:object_r:container_file_t:s0:c241,c734 index.html"
+        }
+      ],
+      "goals": [
+        { "task": "With Docker, serve `~/notes` on port 8094 in a container named `reader` that cannot change the folder. Show the page.", "command": "sudo docker run -d --name reader -p 8094:80 -v /home/student/notes:/usr/share/nginx/html:ro docker.io/library/nginx:alpine\nsleep 2\ncurl -s http://localhost:8094/", "output": "5c4f1ef9ad3cb6a7e3110e3e2564d2958085b66701f08457aa7e40e8877f7801\nmeeting notes" }
+      ]
+    },
+    {
+      "title": "Coming back after a restart",
+      "text": [
+        "A running container does not return by itself after the server restarts. Each tool has its own way to arrange that.",
+        "Docker's daemon starts with the system and then starts the containers that have a **restart policy**.",
+        "Podman has no daemon, so **systemd**, which starts all services, does it. A **Quadlet** is a small file that describes a container. systemd makes a service from it.",
+        "Your own services start when you sign in and stop when you sign out. **Lingering** keeps them running for your account from startup, with nobody signed in."
+      ],
+      "list": [
+        "- `--restart unless-stopped`: Docker's policy to start the container again, unless you stopped it yourself. Needs `docker.service` enabled\n- `~/.config/containers/systemd/<name>.container`: your Quadlet files\n- `Image=`, `PublishPort=`, `Volume=`: the image, `-p` and `-v` in a Quadlet\n- Quadlet names the container `systemd-<name>`\n- `WantedBy=default.target` under `[Install]`: start it with your account's services. This replaces `systemctl enable`\n- `systemctl --user daemon-reload`: read new files. `--user` means your own services, without `sudo`\n- `sudo loginctl enable-linger <account>`: turn lingering on for an account. `disable-linger` turns it off"
+      ],
+      "steps": [
+        {
+          "type": "sudo docker run -d --name keep --restart unless-stopped -p 8095:80 docker.io/library/nginx:alpine",
+          "see": "Docker's way is one option on `run`.",
+          "output": "30687c7677c30c4cd0f6618b9ef123a6e97336ce13366dd35c7786578654bcad"
+        },
+        {
+          "type": "mkdir -p ~/.config/containers/systemd && printf '[Container]\\nImage=docker.io/library/nginx:alpine\\nPublishPort=8096:80\\n\\n[Install]\\nWantedBy=default.target\\n' > ~/.config/containers/systemd/keep.container",
+          "see": "Podman's way starts with the file. `printf` writes it, with `\\n` starting a new line."
+        },
+        {
+          "type": "systemctl --user daemon-reload && systemctl --user start keep.service && systemctl --user is-active keep.service",
+          "see": "systemd made `keep.service` from `keep.container`.",
+          "output": "active"
+        },
+        {
+          "type": "sudo loginctl enable-linger student",
+          "see": "It prints nothing. Without it, the service would wait for you to sign in."
+        }
+      ],
+      "walk": [
+        {
+          "command": "loginctl show-user student -P Linger",
+          "note": "`-P` prints one property. Lingering is on for `student`.",
+          "output": "yes"
+        }
+      ],
+      "goals": [
+        { "task": "Show the restart policy Docker keeps for `keep`.", "command": "sudo docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' keep", "note": "`inspect` shows what is stored about a container. `-f` (`--format`) picks one value.", "output": "unless-stopped" },
+        { "task": "Show the lines of the service that systemd made for `keep` that start the container.", "command": "systemctl --user cat keep.service | grep '^ExecStart='", "note": "`systemctl cat` shows a service file.", "output": "ExecStart=/usr/bin/podman run --name systemd-%N --replace --rm --cgroups=split --sdnotify=conmon -d --publish 8096:80 docker.io/library/nginx:alpine" }
+      ]
+    },
+    {
+      "title": "Mixed practice",
+      "text": [
+        "Use what this lesson showed. No goal says which command to use."
+      ],
+      "goals": [
+        { "task": "Show the names of all containers both tools hold for you and for Docker, stopped ones too.", "command": "sudo docker ps -a --format '{{.Names}}'\npodman ps -a --format '{{.Names}}'", "output": "keep\nreader\nspare\nnotes\nsystemd-keep" },
+        { "task": "Take the Podman service `keep` away for good, so that it does not run now or after a restart.", "command": "systemctl --user stop keep.service\nrm ~/.config/containers/systemd/keep.container\nsystemctl --user daemon-reload\nsystemctl --user is-active keep.service", "output": "inactive" },
+        { "task": "Turn lingering off again, and show that it is off.", "command": "sudo loginctl disable-linger student\nloginctl show-user student -P Linger", "output": "no" },
+        { "task": "Remove every container this lesson left in Docker.", "command": "sudo docker rm -f keep reader", "output": "keep\nreader" }
+      ]
+    }
+  ],
+  "checks": [
+    { "id": "who-runs", "prompt": "The `dockerd` service is stopped. What can you still do?", "answer": "Run a new container with Podman", "wrong": ["Run a new container with Docker", "List Docker's containers", "Nothing with containers at all"], "why": "Docker's command needs its daemon. Podman has none and starts containers itself." },
+    { "id": "not-listed", "prompt": "`sudo podman ps` shows nothing, but your container is running. Why?", "answer": "Root's Podman and yours are separate", "wrong": ["`sudo` stops running containers", "`ps` only lists stopped containers", "Rootless containers are hidden from everyone"], "why": "Each account's Podman keeps its own containers. Ask the one that started it." },
+    { "id": "low-port", "prompt": "A rootless Podman container must serve a web page. Which port can it publish by default?", "answer": "8443", "wrong": ["80", "443", "22"], "why": "An ordinary account may listen only from port 1024 up, unless the server's setting is changed." },
+    { "id": "label", "prompt": "A rootless container may not read the folder you mounted in it, though the file permissions allow reading. What is the likely cause here?", "answer": "The folder's SELinux label", "wrong": ["The image's tag", "The published port", "The container's name"], "why": "SELinux decides by label. `:Z` on the mount gives the folder one the container may use." },
+    { "id": "linger", "prompt": "Your Quadlet service runs only after you sign in. What is missing?", "answer": "Lingering for your account", "wrong": ["A restart policy in Docker", "A higher port", "A newer image"], "why": "Without lingering, your own services start with your first sign-in." }
+  ],
+  "practice": []
+}

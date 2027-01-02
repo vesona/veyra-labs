@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const pages = [
   '/', '/practice', '/practice?topic=networking&level=2', '/learn', '/learn/file-permissions',
-  '/learn/rhcsa-boot-recovery', '/learn/pitfalls', '/learn/drills', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
+  '/learn/rhcsa-boot-recovery', '/learn/docker-and-podman', '/real/docker-podman', '/learn/pitfalls', '/learn/drills', '/rooms', '/problems', '/problems?view=questions', '/ask', '/projects',
   '/winserver/starters', '/cloud/repair', '/cloud/audit', '/learn/cloud-records', '/cloud/secrets', '/learn/cloud-secrets', '/security/patch', '/security/bounces', '/security/guessing', '/learn/password-guessing', '/security/leaver', '/learn/account-takeover', '/networks/ring',
   '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge', '/skills', '/skills/job', '/history', '/create', '/operations', '/operations/places', '/operations/learn', '/operations/security', '/operations/drills', '/operations/cloud', '/operations/progress', '/soc', '/soc?view=investigations',
   '/soc?view=tuning', '/soc?view=logs', '/learn/log-queries', '/noc', '/builder', '/bench', '/building', '/case/win-share-cannot-save', '/places', '/settings',

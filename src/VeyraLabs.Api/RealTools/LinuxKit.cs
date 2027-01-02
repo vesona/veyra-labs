@@ -26,7 +26,8 @@ public sealed class LinuxKit : IRealKit
     public string Id { get; }
     public OsImage System => _image;
     public string GuestOs => "rhel9-64";
-    public string WorkOn => "netlab";
+    /// <summary>The machine the kit's exercise names.</summary>
+    public string WorkOn => RealExercise.All.First(e => e.Kit == Id).Machines[^1].Name;
     public string User => "student";
     public string Password => "student";
     public string Ready => "test -f /etc/veyra-lab.conf";

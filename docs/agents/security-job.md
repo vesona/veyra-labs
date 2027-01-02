@@ -18,6 +18,7 @@ The practice Ubuntu servers are plain data in the browser (`web/src/security`). 
 | `world.ts` | All servers of a job, and what reaches what (`connect`, `reaches`) |
 | `programs.ts`, `packages.ts`, `redis.ts`, `parceline.ts`, `dns.ts` | The commands. `../terminal` has the line reader and the text commands, which the cloud jobs use too |
 | `nginx.ts`, `sites.ts` | What nginx does with a request, and the two companies' sites |
+| `sshd.ts` | The SSH server's settings, signing in with a password, and what it writes down |
 | `zone.ts`, `mail.ts`, `senders.ts` | Zone files, the SPF, DKIM and DMARC checks, and who sends mail for the company |
 
 **Traps**

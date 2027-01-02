@@ -6,4 +6,5 @@ export const catalog: Listed[] = [
   { id: 'mail', title: 'Invoices we never sent', about: 'Set up SPF, DKIM and DMARC, so that false mail is stopped and real mail still arrives.', level: 4 },
   { id: 'unpatched', title: 'No update until Thursday', about: 'Shield a program with a known weakness, and find out who has already used it.', level: 4 },
   { id: 'bounces', title: 'Our mail is turned away', about: 'Find out why real mail fails its checks, and repair it without weakening them.', level: 4 },
+  { id: 'guessing', title: 'Guess your own way in', about: 'Guess a password on a server, read what that left behind, write a rule that warns of it, and close the way in.', level: 4 },
 ]

@@ -37,6 +37,8 @@ export type Job = Listed & {
   choices?: Choice[]
   /** Set for a job whose DMARC reports are shown. */
   reports?: boolean
+  /** Set for a job where an alert rule is written against the server's records. */
+  alertRule?: boolean
   tasks: Task[]
   /** Read after it is done: the ways that work, and what each is good for. */
   after: string[]

@@ -69,6 +69,7 @@ public static class PlaceJobs
         new("security-mail", 4, ["email-security"]),
         new("security-unpatched", 4, ["vulnerability-management", "incident-response"]),
         new("security-bounces", 4, ["email-security"]),
+        new("security-guessing", 4, ["log-analysis", "hardening"]),
         new("hall-drive", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-power", 2, ["hardware"], OperatingSystems.Linux),
         new("hall-shift", 3, ["hardware", "incident-response"], OperatingSystems.Linux),

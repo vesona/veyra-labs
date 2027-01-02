@@ -2,6 +2,7 @@
 import type { Done, Shell } from '../terminal/bash'
 import { bad } from '../terminal/text'
 import { OFFICE, type Machine } from './machine'
+import type { Login } from './sshd'
 import { DESK, type World } from './world'
 
 export type Session = Shell & {
@@ -13,6 +14,8 @@ export type Session = Shell & {
   root?: boolean
   /** A question a command stopped at, and the line to run when the answer is yes. */
   ask?: { text: string; line: string; no: string[] }
+  /** Set while an SSH server waits for a password. */
+  login?: Login
 }
 /** What a command is given. `root` is set when it runs with sudo. */
 export type Work = { session: Session; m: Machine; words: string[]; input?: string; root: boolean; path: (typed: string) => string }

@@ -13,12 +13,13 @@ def post(path, command):
 
 def load(table):
     columns = ', '.join(f'{name}: {type}' for name, type in table['columns'])
-    post('mgmt', '.drop table SecurityEvent ifexists')
-    post('mgmt', f'.create table SecurityEvent ({columns})')
+    name = table['table']
+    post('mgmt', f'.drop table {name} ifexists')
+    post('mgmt', f'.create table {name} ({columns})')
     def field(value):
         return '' if value == '' else '"' + value.replace('"', '""') + '"'
     rows = '\n'.join(','.join(field(v) for v in row) for row in table['rows'])
-    post('mgmt', '.ingest inline into table SecurityEvent <|\n' + rows)
+    post('mgmt', f'.ingest inline into table {name} <|\n' + rows)
 
 def text(value, type):
     if value is None:

@@ -2,13 +2,16 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import BackToProblems from '../components/BackToProblems'
+import { QueryEditor, type LogList } from '../components/LogSearch'
 import { Choice } from '../components/settings'
-import { Block, Button, Page } from '../components/ui'
+import { Block, Button, Loading, Page } from '../components/ui'
+import { useApi } from '../lib/api'
 import Computer from '../places/Computer'
 import { progressOf, reached } from '../places/progress'
 import Editor from '../terminal/Editor'
 import { JobDesk, Machine, Sights } from '../terminal/JobDesk'
 import Request from '../terminal/Request'
+import { RULE } from './guessing'
 import type { Finding } from './job'
 import { jobs, verdict, type Job } from './jobs'
 import { writeFile } from './machine'
@@ -16,6 +19,7 @@ import type { Week } from './mail'
 import { manualOf } from './manual'
 import { jobId, load, save, savedAt } from './saved'
 import './security.css'
+import { SERVER, sshLines } from './sshd'
 import { here, newSession, prompt, type as typeLine, type Session } from './shell'
 import type { World } from './world'
 
@@ -40,7 +44,8 @@ function Desk({ job }: { job: Job }) {
     // Looking around changes nothing, so what was checked stays checked.
     setSession(same ? { ...next.session, world } : next.session)
     if (!same) save(job, { round, world: next.session.world })
-    setLines([...lines, `${prompt(session)} ${line}`, ...next.out].slice(-600))
+    // A password is not shown, as on a real terminal.
+    setLines([...lines, session.login ? prompt(session) : `${prompt(session)} ${line}`, ...next.out].slice(-600))
   }
   /** A change made with the mouse. */
   const change = (work: (w: World) => void) => {
@@ -84,7 +89,7 @@ function Desk({ job }: { job: Job }) {
           tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(world), why: typeof t.why === 'string' ? t.why : t.why(world) })) : []} />}>
           <Machine name="The office laptop">
             {session.editing === undefined
-              ? <Computer key={round} book={`security-${job.id}`} more={manualOf(job)} prompt={prompt(session)} raw={session.begun !== undefined || session.ask !== undefined} lines={lines} send={send} />
+              ? <Computer key={round} book={`security-${job.id}`} more={manualOf(job)} prompt={prompt(session)} raw={session.begun !== undefined || session.ask !== undefined || session.login !== undefined} lines={lines} send={send} />
               : <Editor name={session.editing} text={here(session).files[session.editing]?.text ?? ''} where={session.at ?? 'the laptop'} close={closeEditor} />}
           </Machine>
           <Sights title="Seen from outside" list={job.sights(world)}>
@@ -93,6 +98,7 @@ function Desk({ job }: { job: Job }) {
             {!!world.told.length && <ul aria-live="polite" className="reading flex flex-col gap-1.5 not-first:mt-4">{world.told.slice(-6).map((t, i) => <li key={`${i} ${t}`}>{t}</li>)}</ul>}
             </>}
           </Sights>
+          {job.alertRule && <AlertRule key={round} lines={sshLines(world.machines[SERVER])} passed={() => change((w) => { if (!w.past.includes(RULE)) w.past.push(RULE) })} />}
           {findings && <Findings findings={findings} world={world} done={how === 'fixed'} sort={(id, group) => change((w) => { w.sorted[id] = group })} scan={() => change(step.does)} label={step.label} />}
           {choices?.map((c) => (
             <Block key={c.id} title="Your decision">
@@ -105,7 +111,20 @@ function Desk({ job }: { job: Job }) {
   )
 }
 
+/** The rule is written against the server's own records, and judged on weeks of them too. */
+function AlertRule({ lines, passed }: { lines: SshLine[]; passed: () => void }) {
+  const { data, error } = useApi<LogList>('/api/soc/logs')
+  if (!data) return <Loading error={error} />
+  return (
+    <section aria-label="Alert rule" className="min-w-0">
+      <p className="reading mb-3 text-sm text-muted">The records of files-1 are in the table <code>Syslog</code>, the way Microsoft Sentinel keeps Linux records.</p>
+      <QueryEditor task={data.server} table="Syslog" columns={data.syslogColumns} lines={lines} record={passed} available />
+    </section>
+  )
+}
+
 const groups = [{ value: 'now', label: 'Tonight' }, { value: 'later', label: 'Sunday' }, { value: 'none', label: 'No weakness here' }]
+type SshLine = ReturnType<typeof sshLines>[number]
 const day = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })
 
 function Findings({ findings, world, done, sort, scan, label }: { findings: Finding[]; world: World; done: boolean; sort: (id: string, group: string) => void; scan: () => void; label: string }) {

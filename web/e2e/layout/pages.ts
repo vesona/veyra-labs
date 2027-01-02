@@ -5,11 +5,11 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
 /** An example for each address with a part to fill in. An empty list is filled from screens below. */
 const examples: Record<string, string[]> = {
-  '/learn/:id': ['/learn/file-permissions', '/learn/log-queries', '/learn/rhcsa-boot-recovery', '/learn/rhcsa-files', '/learn/rhcsa-sudo', '/learn/rhcsa-grep', '/learn/windows-dns', '/learn/windows-permissions', '/learn/windows-event-log', '/learn/windows-firewall', '/learn/windows-pc-network', '/learn/windows-disk', '/learn/windows-tasks', '/learn/windows-accounts', '/learn/windows-powershell-basics', '/learn/windows-web'],
+  '/learn/:id': ['/learn/file-permissions', '/learn/log-queries', '/learn/password-guessing', '/learn/rhcsa-boot-recovery', '/learn/rhcsa-files', '/learn/rhcsa-sudo', '/learn/rhcsa-grep', '/learn/windows-dns', '/learn/windows-permissions', '/learn/windows-event-log', '/learn/windows-firewall', '/learn/windows-pc-network', '/learn/windows-disk', '/learn/windows-tasks', '/learn/windows-accounts', '/learn/windows-powershell-basics', '/learn/windows-web'],
   '/rooms/:id': ['/rooms/nothing'],
   '/winserver/:id': ['/winserver/starters'],
   '/cloud/:id': ['/cloud/repair'],
-  '/security/:id': ['/security/patch', '/security/bounces'],
+  '/security/:id': ['/security/patch', '/security/bounces', '/security/guessing'],
   '/networks/:id': ['/networks/ring', '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge'],
   '/real/:id': ['/real/rhcsa-two-machines'],
   '/case/:id': ['/case/win-share-cannot-save'],

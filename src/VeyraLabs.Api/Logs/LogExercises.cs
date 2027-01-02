@@ -13,6 +13,16 @@ public sealed record LogSearch(string Id, string Title, string Task, string OneW
 /// </summary>
 public sealed record LogRule(string Id, string Title, string Task, int MaxMissed, int MaxFalse, int MaxAlerts, bool BreakInsOnly, string OneWay);
 
+/// <summary>The rule of the job where the learner guesses passwords on a server. It is judged on weeks of that server.</summary>
+public static class ServerRules
+{
+    public static readonly LogRule Guessing = new("ssh-guessing", "Warn us about guessing",
+        "Write a rule that raises an alert when somebody guesses passwords on files-1. Catch every attack of the last week "
+        + "and what you did from the test box, with no false alarm and no more than 10 alerts.",
+        0, 0, 10, false,
+        "Syslog\n| where SyslogMessage startswith \"Failed password\"\n| extend IpAddress = extract(@\"from (\\S+) port\", 1, SyslogMessage)\n| summarize Failures = count() by IpAddress, bin(TimeGenerated, 10m)\n| where Failures >= 5");
+}
+
 /// <summary>Add an exercise here: one entry, from easy to hard. LogSearchTests then checks that OneWay passes.</summary>
 public static class LogExercises
 {

@@ -36,7 +36,13 @@ const packages: Command[] = [
   page('apt changelog <package>', 'Shows what changed in a package.'), page('apt policy <package>', 'Shows the version that is installed and the newest one.'), page('apt-cache policy <package>', 'The same as apt policy.'),
   page('apt-mark hold <package>', 'Keeps a package as it is. unhold lets go of it, showhold lists them.'), page('dpkg -l', 'Lists the installed packages with their full versions.'), page('unattended-upgrade', 'Installs security updates, as the server would do at night.'),
 ]
+const signingIn: Command[] = [
+  page('ssh <user>@<server>', 'Signs in as another account. Asks for its password where the server takes one.', 'ssh marta@files-1'),
+  page('sudo sshd -t', 'Checks the SSH server’s settings without using them.'),
+  page('sudo sshd -T', 'Prints the settings that count. With -C user=<name>,addr=<address> it applies the Match blocks for them.'),
+]
 const own: Record<string, Command[]> = {
+  guessing: signingIn,
   patch: [...packages, page('redis-cli <command>', 'Talks to Redis. -h names another server, -a gives the password.', 'redis-cli -h cache-1 ping'), page('redis-cli config set <name> <value>', 'Changes a setting of the running Redis. It is gone after a restart, unless config rewrite writes it down.')],
   unpatched: [...packages, page('nginx -t', 'Checks nginx’s settings without using them.'), page('nginx -s reload', 'Loads nginx’s settings.'), page('parceline users', 'Lists the accounts of Parceline.'), page('parceline users remove <name>', 'Removes an account.'), page('parceline tokens', 'Lists the keys that programs sign in with.'), page('parceline tokens revoke <key>', 'Takes a key’s effect away.'), page('parceline version', 'Says which version runs.')],
 }

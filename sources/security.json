@@ -2,6 +2,10 @@
   "checked": "2026-12-31",
   "spoilers": true,
   "claims": [
+    {"for": "job/security-guessing", "claim": "The Syslog table’s columns and their types", "how": "read", "source": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/syslog"},
+    {"for": "job/security-guessing", "claim": "The lines sshd writes for a wrong password, an unknown account, a sign-in and a user left out of AllowUsers", "how": "run", "source": null, "note": "OpenSSH 9.6 on Ubuntu 24.04, January 2027."},
+    {"for": "job/security-guessing", "claim": "The first value of a keyword counts, Include is at the top of Ubuntu's file, Match wins over it, and what sshd -T and -C print", "how": "run", "source": "https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html", "note": "Read on the manual page and tried with OpenSSH 9.6 on Ubuntu 24.04."},
+    {"for": "lesson/password-guessing", "claim": "extract() gives a group of the first match, or empty text", "how": "run", "source": "https://learn.microsoft.com/kusto/query/extract-function", "note": "Compared with Microsoft's Kusto emulator (tools/kql-compare)."},
     {"for": "lesson/mail-protection", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "lesson/vulnerability-work", "claim": "The worked cases added to the lesson", "how": "worked out", "source": null, "note": "follow from the facts listed for this lesson; not run"},
     {"for": "job/security-patch", "claim": "CVE-2024-38475: apache2, fixed in 2.4.58-1ubuntu8.2, CVSS 9.1 on Ubuntu 24.04", "how": "read", "source": "https://osv.dev/vulnerability/UBUNTU-CVE-2024-38475", "note": "Read from the data that OSV publishes for Ubuntu."},

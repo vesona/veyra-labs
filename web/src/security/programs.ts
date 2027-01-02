@@ -5,9 +5,10 @@ import { dkimPrograms, dnsPrograms, loadZone } from './dns'
 import { packagePrograms } from './packages'
 import { parcelinePrograms } from './parceline'
 import { redisPrograms } from './redis'
-import { HOME, OFFICE, USER, isAddress, isFolder, parentOf, readFile, writeFile, type Machine } from './machine'
+import { HOME, USER, isAddress, isFolder, parentOf, readFile, writeFile, type Machine } from './machine'
 import { begin, kinds, listeners, reboot, wrongWith } from './services'
 import { run } from './shell'
+import { MAIN, signIn, sshdPrograms, turnedAway } from './sshd'
 import { visit } from './sites'
 import { DESK, connect, serverAt } from './world'
 import { addressOf, halted, needsRoot, type Program, type Work } from './work'
@@ -78,7 +79,7 @@ function sed(w: Work): Done {
 }
 
 function systemctl(w: Work): Done {
-  const { given, loose: [what = '', ...units] } = read(w.words, ['-n']), names = units.map((u) => u.replace(/\.service$/, ''))
+  const { given, loose: [what = '', ...units] } = read(w.words, ['-n']), names = units.map((u) => u.replace(/\.service$/, '').replace(/^sshd$/, 'ssh'))
   if (what === 'daemon-reload') return ok()
   if (what === 'list-units' || what === '' || what === 'list-unit-files') return ok('UNIT                      ACTIVE   STARTS BY ITSELF', ...Object.entries(w.m.services).map(([n, s]) => `${`${n}.service`.padEnd(25)} ${(s.active ? 'active' : s.trouble ? 'failed' : 'inactive').padEnd(8)} ${s.enabled ? 'enabled' : 'disabled'}`))
   if (!names.length) return bad('Too few arguments.')
@@ -113,11 +114,11 @@ function systemctl(w: Work): Done {
   return { out, failed }
 }
 function journalctl(w: Work): Done {
-  const { given, loose } = read(w.words, ['-u', '-n', '--since', '--unit', '-g']), unit = (given['-u'] ?? given['--unit'])?.replace(/\.service$/, '')
+  const { given, loose } = read(w.words, ['-u', '-n', '--since', '--unit', '-g']), unit = (given['-u'] ?? given['--unit'])?.replace(/\.service$/, '').replace(/^sshd$/, 'ssh')
   if (loose.length) return bad(`Failed to add match '${loose[0]}': Invalid argument`)
-  const all = w.m.journal.filter((l) => !unit || l.startsWith('--') || l.startsWith(`${unit}[`) || l.includes(`${unit}.service`)).filter((l) => !given['-g'] || l.includes(given['-g']))
+  const all = w.m.journal.filter((l) => !unit || l.startsWith('--') || l.startsWith(`${unit}[`) || l.includes(`${unit}.service`) || (unit === 'ssh' && l.includes(' sshd['))).filter((l) => !given['-g'] || l.includes(given['-g']))
   const shown = given['-n'] ? all.slice(-Number(given['-n'])) : all
-  return ok(...(shown.length ? shown.map((l) => (l.startsWith('--') ? l : `Jan 04 18:20:11 ${w.m.name} ${l}`)) : ['-- No entries --']))
+  return ok(...(shown.length ? shown.map((l) => (l.startsWith('--') || /^[A-Z][a-z]{2} \d\d /.test(l) ? l : `Jan 04 18:20:11 ${w.m.name} ${l}`)) : ['-- No entries --']))
 }
 
 const processes: Record<string, string> = { ssh: 'sshd', apache2: 'apache2', postgresql: 'postgres', 'redis-server': 'redis-server', nginx: 'nginx', parceline: 'parceline', postfix: 'master', named: 'named' }
@@ -132,9 +133,16 @@ function ssh(w: Work): Done {
   if (!target) return bad('usage: ssh you@server')
   const [user, name] = target.includes('@') ? target.split('@') : [USER, target], m = serverAt(w.session.world, name)
   if (!m) return bad(`ssh: Could not resolve hostname ${name}: Name or service not known`)
-  if (!desk(w.m)) return bad(`${user}@${name}: Permission denied (publickey).`, 'Your key is on the laptop. Type exit, and sign in from there.')
-  const way = connect(w.session.world, OFFICE, m, 22)
+  // A server that takes passwords can also be tried from elsewhere than the laptop, where your key is.
+  const guarded = !!m.files[MAIN]
+  if (!desk(w.m) && !guarded) return bad(`${user}@${name}: Permission denied (publickey).`, 'Your key is on the laptop. Type exit, and sign in from there.')
+  const from = addressOf(w.m), way = connect(w.session.world, from, m, 22)
+  if (guarded && typeof way !== 'object') turnedAway(w.session.world, from)
   if (typeof way !== 'object') return bad(`ssh: connect to host ${name} port 22: Connection ${way === 'late' ? 'timed out' : 'refused'}`, ...(way === 'late' ? [`If you shut yourself out, the hosting company has a screen for each server: console ${m.name}`] : []))
+  if (guarded) {
+    const answer = signIn(w.session, user, from, user === USER && desk(w.m))
+    return answer.done === 'asks' ? ok() : answer.done === 'no' ? bad(answer.said) : enter(w, m, command)
+  }
   if (user !== USER) return bad(`${user}@${name}: Permission denied (publickey).`)
   return enter(w, m, command)
 }
@@ -302,7 +310,7 @@ export const programs: Record<string, Program> = {
     return wrong ? bad(wrong, 'nginx: configuration file /etc/nginx/nginx.conf test failed') : ok('nginx: the configuration file /etc/nginx/nginx.conf syntax is ok', 'nginx: configuration file /etc/nginx/nginx.conf test is successful')
   }), (m) => !!m.services.nginx),
   ...Object.fromEntries(['vi', 'vim', 'vim.tiny'].map((name) => [name, all((w: Work) => run(w.session, ['nano', ...w.words], undefined, w.root))])),
-  ...packagePrograms, ...redisPrograms, ...parcelinePrograms, ...dnsPrograms, ...dkimPrograms,
+  ...packagePrograms, ...redisPrograms, ...parcelinePrograms, ...dnsPrograms, ...dkimPrograms, ...sshdPrograms,
 }
 
 /** 640, u=rw,g=r,o= or go-r: the mode a file gets. */

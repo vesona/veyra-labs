@@ -381,3 +381,40 @@ SecurityEvent | extend x = 1h + 1 | take 1 | project x
 SecurityEvent | extend x = bin(5, 0) | take 1 | project x
 
 SecurityEvent | extend x = 2 + "a" | take 1 | project x
+
+Syslog
+| project v = extract(@"for (\S+) from", 1, SyslogMessage)
+
+Syslog
+| project v = extract("port (\\d+)", 0, SyslogMessage)
+
+Syslog
+| project v = extract(@"port (\d+)", 5, SyslogMessage)
+
+Syslog
+| project v = extract(@"nothing (\d+)", 1, SyslogMessage)
+
+Syslog
+| project v = extract(@"(\d+)", 1, ProcessID)
+
+Syslog
+| project v = extract(@"Accepted (\S+)", 1, SyslogMessage)
+| where isempty(v)
+| count
+
+Syslog
+| extend IpAddress = extract(@"from ([0-9.]+)", 1, SyslogMessage)
+| summarize count() by IpAddress, bin(TimeGenerated, 5m)
+
+Syslog
+| extend extract(@"from (\S+)", 1, SyslogMessage)
+| take 1
+
+Syslog
+| summarize count() by extract(@"from (\S+)", 1, SyslogMessage)
+
+Syslog
+| project v = extract(@"(", 1, SyslogMessage)
+
+Syslog
+| project v = extract(@"for (\S+)", -1, SyslogMessage)

@@ -3,6 +3,9 @@ using VeyraLabs.Api.Investigations;
 
 namespace VeyraLabs.Api.Logs;
 
+/// <summary>One line an SSH server wrote. Time is UTC.</summary>
+public sealed record SshLine(string Time, string Computer, int ProcessId, string Message);
+
 /// <summary>
 /// The tables a query runs on. Columns are named and typed as in the SecurityEvent table that Microsoft Sentinel and
 /// Azure Monitor keep Windows security events in, so that a query written here means the same there.
@@ -17,6 +20,38 @@ public static class LogTables
         ("TargetUserName", "string"), ("TargetDomainName", "string"), ("IpAddress", "string"), ("LogonType", "int"),
         ("WorkstationName", "string"), ("AuthenticationPackageName", "string"), ("Status", "string"), ("SubStatus", "string"),
     ];
+
+    /// <summary>Linux records, named and typed as in the Syslog table that Microsoft Sentinel keeps them in.</summary>
+    public const string Syslog = "Syslog";
+
+    public static readonly (string Name, string Type)[] SyslogColumns =
+    [
+        ("TimeGenerated", "datetime"), ("Computer", "string"), ("Facility", "string"), ("SeverityLevel", "string"),
+        ("ProcessName", "string"), ("ProcessID", "int"), ("SyslogMessage", "string"), ("HostIP", "string"),
+    ];
+
+    /// <summary>What an SSH server wrote, as rows of the Syslog table. Row numbers match the order of the lines.</summary>
+    public static LogTable FromSsh(IEnumerable<SshLine> lines) => new(Syslog, [.. SyslogColumns.Select(c => c.Name)],
+        [.. lines.Select(l => new object?[]
+        {
+            DateTime.Parse(l.Time, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal),
+            l.Computer, "auth", "info", "sshd", (long)l.ProcessId, l.Message, "10.4.0.7",
+        })]);
+
+    /// <summary>A few Linux records written by hand, for the lesson and for trying things out.</summary>
+    public static readonly LogTable SyslogLesson = FromSsh(
+    [
+        new("2027-03-08T07:58:04Z", "web-2", 911, "Accepted publickey for deploy from 198.51.100.10 port 50122 ssh2"),
+        new("2027-03-08T08:21:37Z", "web-2", 940, "Failed password for nadia from 198.51.100.24 port 51804 ssh2"),
+        new("2027-03-08T08:21:45Z", "web-2", 940, "Accepted password for nadia from 198.51.100.24 port 51804 ssh2"),
+        new("2027-03-08T11:02:10Z", "web-2", 1033, "Invalid user oracle from 203.0.113.99 port 40022"),
+        new("2027-03-08T11:02:12Z", "web-2", 1033, "Failed password for invalid user oracle from 203.0.113.99 port 40022 ssh2"),
+        new("2027-03-08T11:02:15Z", "web-2", 1035, "Failed password for root from 203.0.113.99 port 40028 ssh2"),
+        new("2027-03-08T11:02:19Z", "web-2", 1037, "Failed password for deploy from 203.0.113.99 port 40034 ssh2"),
+        new("2027-03-08T11:02:23Z", "web-2", 1039, "Failed password for nadia from 203.0.113.99 port 40040 ssh2"),
+        new("2027-03-08T11:02:27Z", "web-2", 1041, "Failed password for deploy from 203.0.113.99 port 40046 ssh2"),
+        new("2027-03-08T13:40:55Z", "web-2", 1204, "Failed password for deploy from 198.51.100.24 port 52210 ssh2"),
+    ]);
 
     private static string Activity(int eventId) => eventId switch
     {

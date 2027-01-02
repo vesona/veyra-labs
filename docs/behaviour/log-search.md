@@ -12,7 +12,7 @@ is not run here.
 - Comparing: `== != =~ !~ < <= > >=`, `and`, `or`, `has`, `contains`, `startswith`, `endswith` (with `!` and `_cs`),
   `in`, `in~`, `!in`, `between`
 - In `summarize`: `count`, `countif`, `dcount`, `dcountif`, `sum`, `avg`, `min`, `max`, `make_set`
-- Functions: `bin`, `ago`, `now`, `hourofday`, `startofday`, `ipv4_is_private`, `isempty`, `isnotempty`, `not`,
+- Functions: `bin`, `extract`, `ago`, `now`, `hourofday`, `startofday`, `ipv4_is_private`, `isempty`, `isnotempty`, `not`,
   `strcat`, `tolower`, `toupper`, `tostring`
 
 Where it differs from the real tool:
@@ -20,15 +20,32 @@ Where it differs from the real tool:
 - `now` and `ago()` count from the last record, as the logs have old dates.
 - `dcount` is exact; the real one estimates on large data.
 - Results are shown in UTC, and only the first 200 rows.
-- `join`, `let`, `union`, regular expressions and charts are not run.
+- `join`, `let`, `union`, `matches regex`, `parse` and charts are not run.
+- `extract` with a pattern it cannot read (lookarounds, backreferences, a bracket left open) says so. The real one gives
+  empty text.
 
 Compared with Microsoft's Kusto emulator on 1 January 2027 (`tools/kql-compare`). On an empty table, `sum` of lengths
 of time shows 0 here and 00:00:00 there. `summarize` does not run sums of its own functions, such as `count() + 1`.
 
-## The table
+## The tables
 
 `SecurityEvent`, with a subset of its real columns. Exercises use generated sign-in days (events 4624 and 4625) from
 Veyra, other days for the searches than for the rules. "Try things out" and the lesson use sixteen records written by hand, and need no Veyra.
+
+`Syslog`, with a subset of its real columns: what an SSH server wrote, one line in each row. The lesson on password
+guessing and "Try things out" use a few records written by hand.
+
+## The job about guessed passwords
+
+Security jobs, **Guess your own way in** (`/security/guessing`). On the simulated server files-1 the learner guesses a
+password from a test box, reads `/var/log/auth.log`, writes an alert rule below the terminal, and closes the way in.
+
+- The rule's result table is what the query returns on files-1's own records (`web/src/security/sshd.ts` writes them).
+- It passes when it names the test box (after 5 or more failed guesses there), and misses and false alarms are none on a
+  generated week of the same server and on a week that is never shown (`Logs/SshDays.cs`).
+- The SSH server follows `Include`, `Match` (`User`, `Address`, `all`), `PasswordAuthentication`,
+  `PubkeyAuthentication`, `AllowUsers` and `DenyUsers` as OpenSSH does. Other real keywords say they are not simulated.
+- Left out: the PAM lines a real server also writes, and any limit on how fast one address may try.
 
 ## Grading
 

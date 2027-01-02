@@ -1,11 +1,12 @@
 /** What the servers' services do with their settings: which files they read, when these are refused, and where they listen. */
 import { settings, type Machine, type Service } from './machine'
 import { nginxWrong } from './nginx'
+import { configFiles, readConfig } from './sshd'
 import { readZone } from './zone'
 
 type Kind = {
   /** The files read at the start. */
-  reads: string[]
+  reads: string[] | ((m: Machine) => string[])
   /** What is wrong with the files, in the service's own words. Then it does not start. */
   wrong?: (files: Record<string, string>, m: Machine) => string | undefined
   /** It can read its files again without stopping. */
@@ -20,7 +21,7 @@ const REDIS = '/etc/redis/redis.conf', PARCELINE = '/etc/parceline/parceline.con
 export const NGINX = '/etc/nginx/sites-enabled/track', OPENDKIM = '/etc/opendkim.conf', ZONE = '/etc/bind/db.fernside.example'
 
 export const kinds: Record<string, Kind> = {
-  ssh: { reads: [], reloads: true, listens: () => [{ port: 22, on: everywhere }] },
+  ssh: { reads: configFiles, wrong: (files) => readConfig(files).error, reloads: true, listens: () => [{ port: 22, on: everywhere }] },
   apache2: { reads: [], reloads: true, listens: () => [{ port: 80, on: everywhere }, { port: 443, on: everywhere }] },
   postgresql: { reads: [], reloads: true, listens: () => [{ port: 5432, on: ['0.0.0.0'] }] },
   'photo-sorter': { reads: [] },
@@ -58,11 +59,12 @@ export const kinds: Record<string, Kind> = {
   },
 }
 
-const readAll = (m: Machine, name: string) => Object.fromEntries((kinds[name]?.reads ?? []).map((path) => [path, m.files[path]?.text ?? '']))
+const readsOf = (m: Machine, name: string) => { const reads = kinds[name]?.reads ?? []; return typeof reads === 'function' ? reads(m) : reads }
+const readAll = (m: Machine, name: string) => Object.fromEntries(readsOf(m, name).map((path) => [path, m.files[path]?.text ?? '']))
 
 /** What is wrong with a service's files, or nothing. */
 export const wrongWith = (m: Machine, name: string) => {
-  const kind = kinds[name], gone = kind?.reads.find((path) => !m.files[path])
+  const kind = kinds[name], gone = readsOf(m, name).find((path) => !m.files[path])
   return gone ? `${gone}: No such file or directory` : kind?.wrong?.(readAll(m, name), m)
 }
 

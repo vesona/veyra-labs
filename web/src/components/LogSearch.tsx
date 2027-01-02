@@ -7,7 +7,8 @@ import { Episodes, type Outcome } from './Tuning'
 import { Alert, Block, Button, Loading, Note, Title, cn } from './ui'
 
 type Task = { id: string; kind: 'search' | 'rule'; title: string; task: string; solved: boolean }
-type LogList = { available: boolean; table: string; columns: { name: string; type: string }[]; tasks: Task[] }
+type Columns = { name: string; type: string }[]
+export type LogList = { available: boolean; table: string; columns: Columns; tasks: Task[]; syslogColumns: Columns; server: Task }
 type Rule = { organization: string; days: number; alerts: number; attacks: number; caught: number; falseAlarms: number; breakInsOnly: boolean; episodes: Outcome[] }
 type Result = { columns: string[]; rows: string[][]; total: number; records: number; passed: boolean | null; message: string; oneWay: string | null; rule: Rule | null }
 
@@ -55,13 +56,16 @@ export default function LogSearch() {
         {group('Alert rules', data.tasks.filter((t) => t.kind === 'rule'))}
       </section>
       <div className="min-w-0">
-        <Editor key={open.id} task={open} table={data.table} columns={data.columns} record={reload} available={data.available} />
+        <QueryEditor key={open.id} task={open} table={data.table} columns={data.columns} record={reload} available={data.available} />
       </div>
     </div>
   )
 }
 
-function Editor({ task, table, columns, record, available }: { task: Task; table: string; columns: LogList['columns']; record: () => void; available: boolean }) {
+/** One exercise: the query, what it returns and how it was judged. `lines` are a server's own records, for a job's rule. */
+export function QueryEditor({ task, table, columns, record, available, lines }: {
+  task: Task; table: string; columns: Columns; record: () => void; available: boolean; lines?: { time: string; computer: string; processId: number; message: string }[]
+}) {
   const [query, setQuery] = useState(() => drafts.get(task.id) ?? `${table}\n`)
   const [result, setResult] = useState<Result>()
   const [busy, setBusy] = useState(false)
@@ -73,7 +77,7 @@ function Editor({ task, table, columns, record, available }: { task: Task; table
     setBusy(true)
     setFailure('')
     try {
-      const next = await post<Result>('/api/soc/logs/run', { query, exercise: task.id || null })
+      const next = await post<Result>('/api/soc/logs/run', { query, exercise: task.id || null, lines })
       setResult(next)
       if (next.passed) record()
     } catch (e) {

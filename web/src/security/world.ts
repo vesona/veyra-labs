@@ -19,6 +19,8 @@ export type World = {
   told: string[]
   parceline?: Parceline
   mail?: Mail
+  /** Passwords by account, on a server where signing in is the job. */
+  accounts?: Record<string, string>
 }
 
 export const DESK = 'desk'

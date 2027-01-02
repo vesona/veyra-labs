@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace VeyraLabs.Api.Logs;
 
@@ -14,6 +15,9 @@ public sealed record KqlResult(string[] Columns, KqlRow[] Rows);
 public static class Kql
 {
     private const int MostColumns = 60;
+
+    /// <summary>The table a query starts from.</summary>
+    public static string TableOf(string query) => KqlParser.Parse(query).Table;
 
     public static KqlResult Run(string query, LogTable table)
     {
@@ -309,9 +313,10 @@ public static class Kql
                 "now" => 0,
                 "ago" or "not" or "isempty" or "isnotempty" or "tolower" or "toupper" or "tostring" or "hourofday" or "startofday" or "ipv4_is_private" => 1,
                 "bin" => 2,
+                "extract" => 3,
                 "strcat" => -1,
                 _ when Aggregates.Contains(call.Name) => throw new KqlException($"{call.Name}() works inside summarize."),
-                _ => throw new KqlException($"{call.Name}() is not run here. Functions here: ago, bin, hourofday, startofday, ipv4_is_private, isempty, isnotempty, not, strcat, tolower, toupper, tostring."),
+                _ => throw new KqlException($"{call.Name}() is not run here. Functions here: ago, bin, extract, hourofday, startofday, ipv4_is_private, isempty, isnotempty, not, strcat, tolower, toupper, tostring."),
             };
             if (wanted >= 0 && call.Args.Length != wanted) throw new KqlException($"{call.Name}() takes {wanted} {(wanted == 1 ? "value" : "values")}.");
         }
@@ -467,6 +472,24 @@ public static class Kql
         // KQL's remainder is never below zero: -7 % 3 is 2.
         private static long Remainder(long a, long b) => b == -1 ? 0 : ((a % b) + Math.Abs(b)) % Math.Abs(b);
 
+        private readonly Dictionary<string, Regex> _patterns = new(StringComparer.Ordinal);
+
+        // What one group of the pattern matched, or empty text. NonBacktracking reads a pattern much as the real engine
+        // (RE2) does, and no pattern can make it run for long.
+        private string Extract(string pattern, long group, string text)
+        {
+            if (!_patterns.TryGetValue(pattern, out var regex))
+            {
+                try { _patterns[pattern] = regex = new Regex(pattern, RegexOptions.NonBacktracking | RegexOptions.CultureInvariant); }
+                catch (Exception e) when (e is ArgumentException or NotSupportedException)
+                {
+                    throw new KqlException("extract() cannot read this pattern: it is not a regular expression without lookarounds or backreferences. The real tool would give empty text, which this practice search does not run.");
+                }
+            }
+            var match = regex.Match(text);
+            return match.Success && group < match.Groups.Count ? match.Groups[(int)group].Value : "";
+        }
+
         private object? Function(Call call, object?[] row)
         {
             Known(call);
@@ -486,6 +509,7 @@ public static class Kql
                 case "hourofday": return args[0] is DateTime h ? (long)h.Hour : Wrong("a date and time");
                 case "startofday": return args[0] is DateTime s ? s.Date : Wrong("a date and time");
                 case "ipv4_is_private": return Private(Kql.Text(args[0]));
+                case "extract": return args[0] is string pattern && args[1] is long group and >= 0 && args[2] is string or null ? Extract(pattern, group, args[2] as string ?? "") : Wrong("a pattern, a group number from 0 up and a text");
                 default:
                     return (args[0], args[1]) switch
                     {

@@ -5,6 +5,7 @@
 import { bash, type Done } from '../terminal/bash'
 import { HOME, readFile, whole, writeFile, type Machine } from './machine'
 import { programs } from './programs'
+import { SERVER, password } from './sshd'
 import type { Session } from './work'
 import { spread } from './senders'
 import { DESK, type World } from './world'
@@ -13,7 +14,7 @@ export type { Session, Work } from './work'
 export const newSession = (world: World): Session => ({ world, vars: {}, cwd: HOME })
 export const here = (s: Session): Machine => s.world.machines[s.at ?? DESK]
 const place = (s: Session) => s.cwd.replace(new RegExp(`^${HOME}(?=/|$)`), '~')
-export const prompt = (s: Session) => (s.ask ? s.ask.text : s.begun !== undefined ? '>' : `${s.root ? 'root' : 'you'}@${here(s).name}:${s.root && s.cwd === '/root' ? '~' : place(s)}${s.root ? '#' : '$'}`)
+export const prompt = (s: Session) => (s.login ? `${s.login.user}@${SERVER}'s password:` : s.ask ? s.ask.text : s.begun !== undefined ? '>' : `${s.root ? 'root' : 'you'}@${here(s).name}:${s.root && s.cwd === '/root' ? '~' : place(s)}${s.root ? '#' : '$'}`)
 
 export function run(s: Session, words: string[], input?: string, root = !!s.root): Done {
   const [name, ...rest] = words, program = Object.hasOwn(programs, name) ? programs[name] : undefined
@@ -35,6 +36,10 @@ export { execute }
 
 /** One line as typed, or the answer to a question. The session given is left as it was. */
 export function type(before: Session, line: string): { session: Session; out: string[] } {
+  if (before.login) {
+    const session = structuredClone(before)
+    return { out: password(session, line), session }
+  }
   if (!before.ask) return settled(typeLine(before, line))
   const { ask, ...rest } = structuredClone(before)
   // apt takes Enter for yes, because its question ends in [Y/n]. The others want a y.

@@ -296,3 +296,80 @@ test('the second cable: half-right answers are refused', () => {
   falls('spare', spare(0, { extra: 'swb:\nno spanning-tree vlan 1,10' }), [/Loop protection/, /saved/])
   falls('spare', spare(0), [/only its computer/, /saved/], 0, false)
 })
+
+/* Three zones. */
+
+const edgeRounds = [{ lan: '10.30.10', port: 8443 }, { lan: '10.44.20', port: 9443 }, { lan: '172.25.8', port: 5666 }]
+const edge = (round: number, o: { fix?: string; partner?: string; admin?: string; log?: string; dns?: string; more?: string } = {}) => {
+  const { lan, port } = edgeRounds[round]
+  const fix = o.fix ?? ['class-map type inspect match-any STAFF-WEB\nexit', 'class-map type inspect match-any STAFF-WEB\nmatch protocol https\nexit', 'policy-map type inspect STAFF-OUT\nclass type inspect STAFF-WEB\ninspect\nexit\nexit'][round]
+  return `fw:
+${fix}
+zone security dmz
+exit
+interface g0/1
+zone-member security dmz
+exit
+ip access-list extended PARTNER
+permit tcp host 198.51.100.50 host 192.0.2.10 eq ${o.partner ?? port}
+exit
+ip access-list extended ADMIN
+permit tcp ${o.admin ?? `host ${lan}.10`} host 192.0.2.10 eq 22
+exit
+class-map type inspect match-any SHOP
+match protocol https
+match access-group name PARTNER
+exit
+class-map type inspect match-any FROM-STAFF
+match protocol https
+match access-group name ADMIN
+exit
+class-map type inspect NAMES
+match protocol dns
+exit
+policy-map type inspect PUBLIC
+class type inspect SHOP
+inspect
+exit
+class class-default
+${o.log ?? 'drop log'}
+exit
+exit
+policy-map type inspect STAFF-DMZ
+class type inspect FROM-STAFF
+inspect
+exit
+exit
+policy-map type inspect LOOKUP
+class type inspect NAMES
+${o.dns ?? 'inspect'}
+exit
+exit
+zone-pair security PUBLIC source outside destination dmz
+service-policy type inspect PUBLIC
+exit
+zone-pair security MANAGE source inside destination dmz
+service-policy type inspect STAFF-DMZ
+exit
+zone-pair security LOOKUP source dmz destination outside
+service-policy type inspect LOOKUP
+exit
+${o.more ?? ''}`
+}
+
+test('three zones: more than one way, every round', () => {
+  for (let round = 0; round < 3; round++) {
+    solves('edge', edge(round), round)
+    // Names passed in both directions without being tracked, each direction by a pair of its own.
+    solves('edge', edge(round, { dns: 'pass', more: 'class-map type inspect match-all ANSWERS\nmatch protocol udp\nmatch access-group name FROM-DNS\nexit\nip access-list extended FROM-DNS\npermit udp host 198.51.100.80 eq 53 host 192.0.2.10\nexit\npolicy-map type inspect BACK\nclass type inspect ANSWERS\npass\nexit\nclass class-default\ndrop log\nexit\nexit\nzone-pair security PUBLIC source outside destination dmz\nservice-policy type inspect PUBLIC\nexit\npolicy-map type inspect PUBLIC\nclass type inspect ANSWERS\npass' }), round)
+  }
+})
+test('three zones: half-right answers are refused', () => {
+  const port = edgeRounds[0].port
+  falls('edge', edge(0, { fix: '' }), [/use the web/, /saved/])
+  falls('edge', edge(0, { partner: String(port + 1) }), [/partner/, /saved/])
+  falls('edge', edge(0, { admin: '10.30.10.0 0.0.0.255' }), [/administrator/, /saved/])
+  falls('edge', edge(0, { log: 'drop' }), [/logged/, /saved/])
+  falls('edge', edge(0, { more: 'class-map type inspect match-any EVERY\nmatch protocol tcp\nmatch protocol udp\nexit\npolicy-map type inspect STAFF-OUT\nclass type inspect EVERY\ninspect' }), [/ruled out/, /saved/])
+  falls('edge', edge(0), [/saved/], 0, false)
+})

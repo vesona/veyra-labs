@@ -58,6 +58,7 @@ public static class PlaceJobs
         // Networks across several sites (web/src/networks).
         new("networks-floors", 3, ["networking"]),
         new("networks-spare", 3, ["networking"]),
+        new("networks-edge", 4, ["networking"]),
         new("networks-rules", 3, ["networking"]),
         new("networks-publish", 3, ["networking"]),
         new("networks-tunnel", 4, ["vpn", "networking"]),

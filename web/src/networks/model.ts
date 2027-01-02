@@ -14,6 +14,8 @@ export type Iface = {
   mtu?: number
   ospf?: { process: number; area: number }; cost?: number; hello?: number; dead?: number; point?: boolean
   tunnel?: Tunnel
+  /** The firewall zone the interface is in. */
+  zone?: string
   /** On a subinterface: the VLAN whose frames it takes. `native` frames carry no tag. */
   encap?: { vlan: number; native?: boolean }
 }
@@ -77,6 +79,14 @@ export type RouterConfig = {
   crypto: Crypto
   /** Who may sign in to the router over the network. */
   vty: { in?: string; ssh: boolean; telnet: boolean }
+  fw?: Firewall
+}
+export type Firewall = {
+  zones: string[]
+  /** A match is `protocol http` or `group LISTNAME`. */
+  classes: Record<string, { all: boolean; matches: string[] }>
+  policies: Record<string, { cls: string; action?: 'inspect' | 'pass' | 'drop'; log?: boolean }[]>
+  pairs: Record<string, { from: string; to: string; policy?: string }>
 }
 
 export type Policies = Pick<RouterConfig, 'maps' | 'prefixLists' | 'pathLists'> & { neighbours: Bgp['neighbours'] }
@@ -97,6 +107,8 @@ export type Router = Placed & {
   /** BGP policies as they were last put to work, while a change to them waits for "clear ip bgp". */
   applied?: Policies
   translations: Translation[]
+  /** What the router has written to its log, forgotten at a restart. */
+  log?: string[]
 }
 export type Service = { proto: 'tcp' | 'udp'; port: number; what: string }
 export type Host = Placed & { kind: 'host'; ip: number; length: number; gateway: number; serves: Service[]; /** Who it asks for the address behind a name. */ dns?: number; /** What it is, in a word or two. */ role: string; theirs?: boolean }
@@ -136,6 +148,8 @@ export type Wire = {
   about?: string
 }
 export type World = { nodes: Record<string, Node>; wires: Wire[]; names: Record<string, string>; /** Counts how often the job was started. */ round: number
+  /** Somebody who keeps trying, whether anybody watches or not. It shows up in logs. */
+  background?: { from: string; to: string; proto: 'tcp' | 'udp'; port: number }[]
   /** The wires that the last answered packet crossed, for the drawing. */ trail?: string[] }
 
 export const router = (w: World, id: string) => w.nodes[id] as Router
@@ -159,7 +173,7 @@ export function restarted(w: World): World {
 }
 export function restart(r: Router): Router {
   const running = structuredClone(r.startup)
-  return { ...r, running, ospfId: running.ospf && chooseId(running), hits: {}, translations: [], applied: undefined }
+  return { ...r, running, ospfId: running.ospf && chooseId(running), hits: {}, translations: [], applied: undefined, log: undefined }
 }
 /** A router's id: the one set by hand, or its highest loopback address, or its highest address that is up. */
 export function chooseId(c: RouterConfig, set = c.ospf?.id): number | undefined {

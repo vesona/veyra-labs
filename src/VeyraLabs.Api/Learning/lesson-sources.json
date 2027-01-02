@@ -1,5 +1,6 @@
 {
   "lessons": {
+    "router-rules": ["https://www.cisco.com/c/dam/en/us/support/docs/security/ios-firewall/98628-zone-design-guide-01.pdf", "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/117721-technote-iosfirewall-00.html"],
     "file-access-lists": ["https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/getfacl.1.html", "https://manpages.ubuntu.com/manpages/resolute/man5/acl.5.html"],
     "open-file-limits": ["https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man5/limits.conf.5.html", "https://manpages.ubuntu.com/manpages/resolute/man5/systemd.exec.5.html"],
     "first-commands": ["https://manpages.ubuntu.com/manpages/resolute/man1/bash.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/mkdir.1.html", "https://manpages.ubuntu.com/manpages/resolute/man1/less.1.html"],
@@ -156,6 +157,8 @@
     "rhcsa-exam-habits": ["https://man7.org/linux/man-pages/man8/lvcreate.8.html"]
   },
   "titles": {
+    "https://www.cisco.com/c/dam/en/us/support/docs/security/ios-firewall/98628-zone-design-guide-01.pdf": "Zone-Based Policy Firewall design guide",
+    "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/117721-technote-iosfirewall-00.html": "Zone-based firewall troubleshooting",
     "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst1000/software/releases/15_2_7_e/configuration_guides/lyr2/b_1527e_layer2_c1000_cg/configuring_spanning_tree_protocol.html": "Configuring Spanning Tree Protocol",
     "https://www.cisco.com/c/en/us/td/docs/Sanity_test/INC9625337/b_1710_sec_9300_cg1/m9_1710_sec_port_security_cg.html": "Port security",
     "https://manpages.ubuntu.com/manpages/resolute/man1/setfacl.1.html": "setfacl(1)",

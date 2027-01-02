@@ -6,6 +6,7 @@
  * From outside to inside: list on the way in, NAT, route, list on the way out.
  */
 import { numberOf, within, baseOf } from './ip'
+import { decide, dropMessage, hitsOf } from './firewall'
 import { judge, type Packet } from './lists'
 import { host, router, type Translation, type World } from './model'
 import { comingIn, extraAddresses, goingOut } from './nat'
@@ -14,8 +15,12 @@ import { heard, tunnelKey, works } from './wiring'
 
 export type { Packet }
 /** What the routers remember while one conversation runs, and which list lines it met. */
-export type Memory = { nat: Record<string, Translation[]>; hits: { router: string; key: string }[] }
-export const memory = (): Memory => ({ nat: {}, hits: [] })
+export type Memory = {
+  nat: Record<string, Translation[]>; hits: { router: string; key: string }[]
+  /** Firewalls that keep watch over this conversation, so that its answers pass. */
+  watched: string[]; logs: { router: string; text: string }[]
+}
+export const memory = (): Memory => ({ nat: {}, hits: [], watched: [], logs: [] })
 /** The name a list line is counted under. */
 export const hitKey = (list: string, seq: number) => `${list} ${seq}`
 
@@ -24,7 +29,7 @@ export type Trip = {
   arrived?: string
   /** The packet as it was when it arrived, or when it was dropped. */
   p: Packet
-  lost?: 'list' | 'route' | 'nobody' | 'loop' | 'nat'
+  lost?: 'list' | 'route' | 'nobody' | 'loop' | 'nat' | 'firewall'
   at?: { node: string; iface?: string }
   /** The interface it arrived at, for a router. */
   iface?: string
@@ -80,6 +85,16 @@ export function carry(v: View, m: Memory, from: string, packet: Packet): Trip {
     const route = lookup(v.tables[node], p.to)
     if (!route || route.hops[0].iface === 'Null0') return lost('route')
     const way = pick(route.hops, p), leaves = r.running.ifaces[way.iface]
+    // The firewall looks at what crosses the router. What is for the router itself, or from it, is let be.
+    if (entered && r.running.fw && !(p.answer && m.watched.includes(node))) {
+      const said = decide(r, entered.zone, leaves.zone, p)
+      if (said.pair) m.hits.push({ router: node, key: hitsOf(said.pair, said.cls!) })
+      if (said.action === 'drop') {
+        if (said.log) m.logs.push({ router: node, text: dropMessage(p, said) })
+        return lost('firewall')
+      }
+      if (said.action === 'inspect') m.watched.push(node)
+    }
     if (entered?.nat === 'inside' && leaves.nat === 'outside') {
       const out = goingOut(w, node, p, made)
       if (!out) return lost('nat')

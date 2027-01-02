@@ -2,13 +2,14 @@
  * The router's command line: a part of Cisco's IOS, enough for access lists, NAT, OSPF, BGP and IPsec. Each command is
  * one line in a table, with its form and what it does. How lines are read is in grammar.ts, and what is printed in show.ts.
  */
+import { firewallConfig, firewallModes, firewallText, policyCounts, zoneMember, zonePairs, zones } from './firewall'
 import { addLine, kindOf, lineText, readLine } from './aces'
 import { policiesOf } from './bgp'
 import { caret, joinNumber, piped, split, unread } from './cli'
 import { ask, endings, ifaceName, read, type Form } from './grammar'
 import { configText, ifaceText } from './iosText'
 import { baseOf, lengthOf, numberOf, rangeOf, textOf, within } from './ip'
-import { chooseId, restart, router, type Iface, type List, type MapEntry, type NatRule, type Router, type RouterConfig, type World } from './model'
+import { chooseId, host, restart, router, type Iface, type List, type MapEntry, type NatRule, type Router, type RouterConfig, type World } from './model'
 import { neighboursOf } from './ospf'
 import { attempt, carry, memory, PING, sourceOf, type Attempt } from './packets'
 import { view } from './routes'
@@ -17,15 +18,17 @@ import * as show from './show'
 
 export type Mode =
   | { at: 'exec' | 'config' | 'ospf' | 'bgp' | 'vty' }
-  | { at: 'if' | 'proposal' | 'policy' | 'keyring' | 'profile' | 'transform' | 'ipsec' | 'acl'; name: string }
+  | { at: 'pclass'; name: string; cls: string }
+  | { at: 'cmap' | 'pmap' | 'zpair' | 'zone' | 'if' | 'proposal' | 'policy' | 'keyring' | 'profile' | 'transform' | 'ipsec' | 'acl'; name: string }
   | { at: 'peer'; name: string; peer: string } | { at: 'map'; name: string; seq: number }
 const PROMPT: Record<Mode['at'], string> = {
   exec: '', config: '(config)', if: '(config-if)', ospf: '(config-router)', bgp: '(config-router)', vty: '(config-line)', acl: '(config-ext-nacl)', map: '(config-route-map)',
+  cmap: '(config-cmap)', pmap: '(config-pmap)', pclass: '(config-pmap-c)', zpair: '(config-sec-zone-pair)', zone: '(config-sec-zone)',
   proposal: '(config-ikev2-proposal)', policy: '(config-ikev2-policy)', keyring: '(config-ikev2-keyring)', peer: '(config-ikev2-keyring-peer)', profile: '(config-ikev2-profile)', transform: '(cfg-crypto-trans)', ipsec: '(ipsec-profile)',
 }
 export const routerPrompt = (r: Router, mode: Mode) => (r.look ? `${r.running.hostname}>` : `${r.running.hostname}${mode.at === 'acl' && r.running.lists[mode.name]?.standard ? '(config-std-nacl)' : PROMPT[mode.at]}#`)
 
-type C = {
+export type C = {
   /** A copy to change, and in `at` the network before this line, for looking. */
   w: World; id: string; r: Router; c: RouterConfig; mode: Mode; at: { w: World; id: string }
   /** Counted from the end: the word of an access list line that is wrong. */
@@ -40,6 +43,7 @@ const drop = <T>(all: Record<string, T>, key: string, none: string): string[] | 
 export function remember(w: World, a: Attempt, packets: number) {
   w.trail = a.how === 'open' ? [...new Set([...a.there.wires, ...a.back!.wires])] : undefined
   for (const { router: id, key } of a.memory.hits) { const r = router(w, id); r.hits[key] = (r.hits[key] ?? 0) + packets }
+  for (const { router: id, text } of a.memory.logs) { const r = router(w, id); r.log = [...(r.log ?? []), text].slice(-20) }
   for (const [id, made] of Object.entries(a.memory.nat)) {
     const r = router(w, id)
     r.translations = [...r.translations.filter((t) => !made.some((m) => m.proto === t.proto && m.global === t.global && m.globalPort === t.globalPort && m.far === t.far && m.farPort === t.farPort)), ...made].slice(-20)
@@ -116,7 +120,16 @@ const exec: F[] = [
   cmd('show running-config', 'The configuration in use now', (s) => configText(s.r, s.c)),
   cmd('show running-config interface IFACE', 'One interface of it', (s, [i]) => (s.c.ifaces[ifaceName(i)!] ? ['Building configuration...', '', ...ifaceText(ifaceName(i)!, s.c.ifaces[ifaceName(i)!]), 'end'] : ['% Invalid interface'])),
   cmd('show startup-config', 'The configuration a restart would load', (s) => configText(s.r, s.r.startup).slice(1)),
-  cmd('show logging', 'Messages about what does not work', (s) => show.logging(s.at)),
+  cmd('show logging', 'Messages about what does not work', (s) => {
+    // Whoever keeps trying has tried again since anybody last looked.
+    for (const t of s.w.background ?? []) remember(s.w, attempt(s.w, t.from, host(s.w, t.to).ip, { proto: t.proto, port: t.port }), 1)
+    return [...show.logging(s.at), ...(router(s.w, s.id).log ?? [])]
+  }),
+  cmd('show zone security', 'The zones and their interfaces', (s) => zones(s.r)),
+  cmd('show zone-pair security', 'The pairs of zones and their policies', (s) => zonePairs(s.r)),
+  cmd('show policy-map type inspect zone-pair', 'What each zone pair did with its traffic', (s) => policyCounts(s.r)),
+  cmd('show class-map type inspect', 'The kinds of traffic', (s) => firewallText(s.c.fw && { ...s.c.fw, policies: {}, zones: [], pairs: {} }).flat()),
+  cmd('show policy-map type inspect', 'The policies', (s) => firewallText(s.c.fw && { ...s.c.fw, classes: {}, zones: [], pairs: {} }).flat()),
   cmd('show ip prefix-list', 'The prefix lists', (s) => show.prefixLists(s.at)),
   cmd('show route-map', 'The route maps', (s) => configText(s.r, { ...s.c }).filter((_, i, all) => { let at = i; while (all[at].startsWith(' ')) at--; return all[at].startsWith('route-map') })),
   cmd('show crypto ikev2 sa', 'Tunnels whose two ends have agreed', (s) => show.ikeSessions(s.at)),
@@ -150,6 +163,7 @@ const setIface = (form: string, help: string, does: (i: Iface, given: string[], 
 const onTunnel = (does: (t: NonNullable<Iface['tunnel']>, given: string[], s: C) => string[] | void) => (i: Iface, given: string[], s: C) => (i.tunnel ? does(i.tunnel, given, s) : ['% This is not a tunnel interface'])
 
 const ifaceForms: F[] = [
+  zoneMember,
   setIface('ip address A.B.C.D MASK', 'Gives the interface its address', (i, [a, m], s) => {
     const length = mask(m), at = ip(a), name = named(s)
     if (name.includes('.') && !i.encap) return ['% Configuring IP routing on a LAN subinterface is only allowed if that', 'subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q,', 'or ISL vLAN.']
@@ -391,13 +405,14 @@ const config: F[] = [
   opens('crypto ikev2 proposal', 'What the first messages may be sealed with', 'proposal', (c) => c.crypto.proposals, () => ({ encryption: [], integrity: [], group: [] })), opens('crypto ikev2 policy', 'Which proposals are offered', 'policy', (c) => c.crypto.policies, () => []),
   opens('crypto ikev2 keyring', 'The keys of the far ends', 'keyring', (c) => c.crypto.keyrings, () => []), opens('crypto ikev2 profile', 'Who the far end is, and how it proves it', 'profile', (c) => c.crypto.profiles, () => ({})),
   cmd('crypto ipsec transform-set WORD LINE', 'How the traffic itself is sealed', transformSet, (s, [n]) => drop(s.c.crypto.transforms, n, '% There is nothing by that name.')), opens('crypto ipsec profile', 'Joins a transform set and an IKEv2 profile', 'ipsec', (c) => c.crypto.ipsec, () => ({ transforms: [] })),
+  ...firewallConfig,
   cmd('line vty <0-15> <0-15>', 'Who may sign in over the network', (s) => { s.mode = { at: 'vty' } }), cmd('line vty <0-15>', '', (s) => { s.mode = { at: 'vty' } }),
 ]
 const vtyForms: F[] = [
   cmd('access-class WORD in', 'Lets in only the sources that a list permits', (s, [n]) => { s.c.vty.in = n }, (s) => { delete s.c.vty.in }),
   cmd('transport input ssh|telnet|all|none', 'Which ways in are open', (s, [t]) => { s.c.vty.ssh = t === 'ssh' || t === 'all'; s.c.vty.telnet = t === 'telnet' || t === 'all' }), cmd('transport input ssh telnet', '', (s) => { s.c.vty.ssh = s.c.vty.telnet = true }), cmd('login local', '', () => []), cmd('exec-timeout <0-35791> <0-2147483>', '', () => []),
 ]
-const forms: Record<Mode['at'], F[]> = { exec, config, if: ifaceForms, ospf: ospfForms, bgp: bgpForms, map: mapForms, vty: vtyForms, acl: [], proposal: [], policy: [], keyring: [], peer: [], profile: [], transform: [], ipsec: [], ...cryptoForms }
+const forms: Record<Mode['at'], F[]> = { exec, config, if: ifaceForms, ospf: ospfForms, bgp: bgpForms, map: mapForms, vty: vtyForms, acl: [], proposal: [], policy: [], keyring: [], peer: [], profile: [], transform: [], ipsec: [], ...cryptoForms, ...firewallModes }
 /** The commands that work where a router's window is now. */
 const formsAt = (r: Router, mode: Mode) => (r.look ? looks : mode.at === 'exec' || mode.at === 'config' ? forms[mode.at] : [...forms[mode.at], ...config])
 export function completions(r: Router, mode: Mode, line: string): string[] {
@@ -445,7 +460,7 @@ export function typeAt(before: World, id: string, mode: Mode, asTyped: string): 
   }
   if (mode.at !== 'exec') {
     if (first === 'end') return same([], { at: 'exec' })
-    if (first === 'exit') return same([], mode.at === 'config' ? { at: 'exec' } : mode.at === 'peer' ? { at: 'keyring', name: mode.name } : { at: 'config' })
+    if (first === 'exit') return same([], mode.at === 'config' ? { at: 'exec' } : mode.at === 'peer' ? { at: 'keyring', name: mode.name } : mode.at === 'pclass' ? { at: 'pmap', name: mode.name } : { at: 'config' })
     if (first === 'do') return { ...typeAt(before, id, { at: 'exec' }, line.trim().slice(2)), mode }
   } else if (first === 'exit' || first === 'end') return same()
 

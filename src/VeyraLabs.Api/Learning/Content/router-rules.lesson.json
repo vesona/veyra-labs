@@ -5,8 +5,8 @@
   "title": "A router that says no",
   "skill": "networking",
   "difficulty": 3,
-  "minutes": 35,
-  "summary": "Decide on a router what may pass, and share one public address among many computers, without stopping the work that depends on both.",
+  "minutes": 50,
+  "summary": "Decide on a router what may pass, with access lists or a firewall between zones, and share one public address among many computers.",
   "after": [
     "routes",
     "firewalls"
@@ -142,6 +142,73 @@
       ]
     },
     {
+      "title": "A firewall between zones",
+      "text": [
+        "A **zone** is a named group of interfaces that are trusted alike, such as the staff or the internet. A **zone-based firewall** drops what crosses from one zone to another unless you allow it. Inside one zone, traffic passes.",
+        "A **zone pair** is one direction, from a source zone to a destination zone. Its **policy** says what happens to each kind of traffic, described by a **class**. A policy that inspects remembers each conversation, so its answers come back without a rule of their own."
+      ],
+      "list": [
+        "- `zone security inside`: make a zone\n- `zone-member security inside`: on an interface, put it in the zone\n- `class-map type inspect match-any WEB`: a kind of traffic. `match-any` needs one line to fit, `match-all` every line\n- `match protocol http`, `match access-group name ADMIN`: what fits the class\n- `policy-map type inspect OUT`: what to do, class by class, with `inspect`, `pass` or `drop`\n- `zone-pair security P source inside destination outside`: one direction. Add `service-policy type inspect OUT` inside it"
+      ],
+      "steps": [
+        {
+          "name": "Letting one zone browse another",
+          "see": "What no class takes is dropped by `class-default`, the last class of every policy.",
+          "output": "R1(config)# zone security inside\nR1(config-sec-zone)# exit\nR1(config)# zone security outside\nR1(config-sec-zone)# exit\nR1(config)# class-map type inspect match-any WEB\nR1(config-cmap)# match protocol http\nR1(config-cmap)# exit\nR1(config)# policy-map type inspect OUT\nR1(config-pmap)# class type inspect WEB\nR1(config-pmap-c)# inspect\nR1(config-pmap-c)# exit\nR1(config-pmap)# exit\nR1(config)# zone-pair security IN-OUT source inside destination outside\nR1(config-sec-zone-pair)# service-policy type inspect OUT"
+        },
+        {
+          "name": "show zone-pair security",
+          "see": "One direction, from `inside` to `outside`. There is no pair the other way, so nothing can be started from outside.",
+          "output": "Zone-pair name IN-OUT 1\n    Source-Zone inside  Destination-Zone outside \n    service-policy OUT"
+        }
+      ],
+      "goals": [
+        {
+          "task": "A policy uses `pass` for a class in place of `inspect`. Computers send their requests out. Why might nothing come back?",
+          "answer": "`pass` remembers nothing, so the answers need a zone pair and a rule of their own.",
+          "working": [
+            "Only `inspect` keeps track of the conversation.",
+            "An answer travels in the other direction."
+          ]
+        },
+        {
+          "task": "An interface is in no zone. Another is in the zone `inside`. Can traffic cross between them?",
+          "answer": "No. A member of a zone and a non-member cannot reach each other.",
+          "working": [
+            "Every interface that should take part needs a zone."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading what was blocked",
+      "text": [
+        "A drop is silent: the sender only sees a timeout. To find out what was thrown away, ask the policy to write it to the router's **log**, then read the log.",
+        "Each line names the protocol, the two addresses with their ports, the zone pair and the class. Read it as who tried to reach what."
+      ],
+      "list": [
+        "- `drop log`: in a class, such as `class class-default`, drop and write it down\n- `show logging`: the messages the router has kept\n- `show policy-map type inspect zone-pair`: how many packets each class has taken"
+      ],
+      "steps": [
+        {
+          "name": "One line of the log",
+          "see": "The first address tried TCP port 23, which is Telnet, on the second. The pair `OUT-IN` dropped it in its last class.",
+          "output": "%FW-6-DROP_PKT: Dropping tcp session 203.0.113.9:40112 10.0.5.4:23 on zone-pair OUT-IN class class-default due to  DROP action found in policy-map with ip ident 0"
+        }
+      ],
+      "goals": [
+        {
+          "task": "Which service did the sender try to reach, and was it allowed?",
+          "record": "%FW-6-DROP_PKT: Dropping udp session 10.0.1.8:51544 198.51.100.7:123 on zone-pair IN-OUT class class-default due to  DROP action found in policy-map with ip ident 0",
+          "answer": "The time service, NTP, on UDP port 123. It was dropped.",
+          "working": [
+            "The second address and port are the destination.",
+            "No class above took it."
+          ]
+        }
+      ]
+    },
+    {
       "title": "Mixed practice",
       "text": [
         "These use everything from the parts above."
@@ -221,11 +288,24 @@
       ],
       "why": "Publish one port; a whole-address rule publishes SSH too.",
       "hint": "Which port is asked, and which answers? Part 4."
+    },
+    {
+      "id": "one-way",
+      "prompt": "A zone firewall has one pair, from inside to outside, and its policy inspects web traffic. A server outside tries to open a connection to an inside computer. What happens?",
+      "answer": "It is dropped, because there is no pair in that direction",
+      "wrong": [
+        "It passes, because the two zones are already paired",
+        "It passes if it uses a web port",
+        "The router asks the inside computer first"
+      ],
+      "why": "A zone pair is one direction. Inspecting lets answers back, not new conversations.",
+      "hint": "Which way does the pair point? Part on zones."
     }
   ],
   "practice": [],
   "jobs": [
     "networks-rules",
-    "networks-publish"
+    "networks-publish",
+    "networks-edge"
   ]
 }

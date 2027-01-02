@@ -10,7 +10,7 @@ const examples: Record<string, string[]> = {
   '/winserver/:id': ['/winserver/starters'],
   '/cloud/:id': ['/cloud/repair'],
   '/security/:id': ['/security/patch', '/security/bounces'],
-  '/networks/:id': ['/networks/ring', '/networks/rules', '/networks/floors', '/networks/spare'],
+  '/networks/:id': ['/networks/ring', '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge'],
   '/real/:id': ['/real/rhcsa-two-machines'],
   '/case/:id': ['/case/win-share-cannot-save'],
   '/builder/:job?': ['/builder'],

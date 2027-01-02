@@ -1,5 +1,6 @@
 /** A router's configuration as text, in the order a Cisco router writes it. */
 import { lineText } from './aces'
+import { firewallText } from './firewall'
 import { maskOf, prefixText, textOf } from './ip'
 import type { Iface, NatRule, Router, RouterConfig } from './model'
 
@@ -12,7 +13,7 @@ export function ifaceText(name: string, i: Iface): string[] {
     ...some(i.about, ` description ${i.about}`),
     ...some(i.encap, ` encapsulation dot1Q ${i.encap?.vlan}${i.encap?.native ? ' native' : ''}`),
     i.ip === undefined ? ' no ip address' : ` ip address ${textOf(i.ip)} ${textOf(maskOf(i.length!))}`,
-    ...some(i.in, ` ip access-group ${i.in} in`), ...some(i.out, ` ip access-group ${i.out} out`),
+    ...some(i.in, ` ip access-group ${i.in} in`), ...some(i.out, ` ip access-group ${i.out} out`), ...some(i.zone, ` zone-member security ${i.zone}`),
     ...some(i.mtu, ` ip mtu ${i.mtu}`), ...some(i.nat, ` ip nat ${i.nat}`),
     ...some(i.hello, ` ip ospf hello-interval ${i.hello}`), ...some(i.dead, ` ip ospf dead-interval ${i.dead}`),
     ...some(i.point, ' ip ospf network point-to-point'), ...some(i.ospf, ` ip ospf ${i.ospf?.process} area ${i.ospf?.area}`), ...some(i.cost, ` ip ospf cost ${i.cost}`),
@@ -62,7 +63,7 @@ export const prefixLineText = (l: { seq: number; allow: boolean; base: number; l
 
 export function configText(r: Router, c: RouterConfig): string[] {
   const blocks = [
-    [`hostname ${c.hostname}`], cryptoText(c), ...Object.entries(c.ifaces).map(([name, i]) => ifaceText(name, i)), ospfText(c), bgpText(c),
+    [`hostname ${c.hostname}`], ...firewallText(c.fw), cryptoText(c), ...Object.entries(c.ifaces).map(([name, i]) => ifaceText(name, i)), ospfText(c), bgpText(c),
     [...Object.entries(c.pools).map(([n, p]) => `ip nat pool ${n} ${textOf(p.from)} ${textOf(p.to)} netmask ${textOf(maskOf(p.length))}`), ...c.nat.map(natText)],
     c.routes.map((s) => `ip route ${textOf(s.base)} ${textOf(maskOf(s.length))}${s.iface ? ` ${s.iface}` : ''}${s.via === undefined ? '' : ` ${textOf(s.via)}`}${s.distance === 1 ? '' : ` ${s.distance}`}`),
     Object.entries(c.pathLists).flatMap(([n, l]) => l.map((x) => `ip as-path access-list ${n} ${x.allow ? 'permit' : 'deny'} ${x.pattern}`)),

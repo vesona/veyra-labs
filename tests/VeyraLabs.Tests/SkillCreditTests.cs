@@ -9,7 +9,7 @@ public sealed class SkillCreditTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-credit-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task A_job_of_another_system_than_the_chosen_one_still_adds_to_its_skills()

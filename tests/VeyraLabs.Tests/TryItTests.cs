@@ -21,7 +21,7 @@ public sealed class TryItTests : IDisposable
         _people = new People(_attempts, _store, null!);
     }
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     private async Task<string> Try(string id) => (await _people.AskAsync(id, new AskPerson("user", "try"), CancellationToken.None))[0].Asked[^1].Answer;
 

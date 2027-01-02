@@ -16,7 +16,7 @@ public sealed class ModelListTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-models-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     /// <summary>Counts what reaches the server, and answers once <see cref="Open"/> completes.</summary>
     private sealed class Server : HttpMessageHandler

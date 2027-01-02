@@ -269,7 +269,6 @@ public sealed class UpdaterTests : IDisposable
     public void Dispose()
     {
         _key.Dispose();
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_root)) Directory.Delete(_root, true);
+        TestFolder.Remove(_root);
     }
 }

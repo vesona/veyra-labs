@@ -8,11 +8,7 @@ public sealed class JobLogTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-jobs").FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_directory, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task A_log_that_cannot_be_written_does_not_hide_why_the_work_failed()

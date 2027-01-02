@@ -60,7 +60,7 @@ public sealed class VmSafetyTests : IDisposable
             { PollInterval = TimeSpan.Zero };
     }
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     private Task<LabRecord> Register(string host = "192.168.50.10") =>
         _labs.RegisterAsync("lab", _vmx, host, 22, "student", "key", CancellationToken.None);

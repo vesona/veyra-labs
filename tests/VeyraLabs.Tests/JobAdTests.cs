@@ -125,9 +125,5 @@ public sealed class JobAdTests : IDisposable
         return report!.Rows.ToDictionary(r => r.Id);
     }
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_data)) Directory.Delete(_data, true);
-    }
+    public void Dispose() => TestFolder.Remove(_data);
 }

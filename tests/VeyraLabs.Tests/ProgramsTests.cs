@@ -7,7 +7,7 @@ public sealed class ProgramsTests : IDisposable
     // Under the current folder, so that there is a relative way to name it on any computer.
     private readonly string _folder = Directory.CreateDirectory(Path.Combine(Environment.CurrentDirectory, "programs-" + Guid.NewGuid().ToString("n"))).FullName;
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => TestFolder.Remove(_folder);
 
     [Fact]
     public void A_program_is_only_taken_from_a_full_folder_in_PATH()

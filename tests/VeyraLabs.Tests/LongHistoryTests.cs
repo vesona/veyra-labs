@@ -11,7 +11,7 @@ public sealed class LongHistoryTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-long-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     // Reading each attempt's hints and events one by one took 24 seconds for 3,000 attempts.
     // The limit is many times what it takes now, so a slow computer does not fail it.

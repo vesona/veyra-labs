@@ -11,7 +11,7 @@ public sealed class RhcsaReviewTests : IDisposable
     private const string Task = "rhcsa-users-new-colleague";
     private readonly string _data = Directory.CreateTempSubdirectory("veyra-review").FullName;
 
-    public void Dispose() => Directory.Delete(_data, true);
+    public void Dispose() => TestFolder.Remove(_data);
 
     // What a solve gives: it comes back days later, and a second solve alone on a later day is marked as that.
     [Fact]

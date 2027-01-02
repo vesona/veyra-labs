@@ -32,7 +32,7 @@ public sealed class ProvisioningTests : IDisposable
         _provisioner.Save(new AutoVmSettings(true, Path.Combine(_root, "vms")));
     }
 
-    public void Dispose() => Directory.Delete(_root, true);
+    public void Dispose() => TestFolder.Remove(_root);
 
     private void Plan(int memoryMb = 2048, int diskGb = 16, params string[] packages) => _model.Reply = JsonSerializer.Serialize(new
     {
@@ -123,7 +123,7 @@ public sealed class ProvisioningTests : IDisposable
         Assert.Single(_store.Labs());
 
         // Once its folder is gone there is nothing left to report.
-        Directory.Delete(folder, true);
+        TestFolder.Remove(folder);
         Assert.Empty(_provisioner.HalfBuilt());
         Assert.False(File.Exists(note));
     }

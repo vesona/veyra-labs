@@ -9,7 +9,7 @@ public sealed class PlaceJobTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-jobs-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     // Every job in the places list that is done by hand.
     [Theory]

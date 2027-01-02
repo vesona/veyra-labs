@@ -14,11 +14,7 @@ public sealed class SavedMachineTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-sims-").FullName;
     private readonly ExerciseLibrary _library = new();
 
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        Directory.Delete(_directory, true);
-    }
+    public void Dispose() => TestFolder.Remove(_directory);
 
     private string Database => Path.Combine(_directory, "veyralabs.db");
 

@@ -7,11 +7,7 @@ public sealed class IdleShutdownTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-idle").FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_directory, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task Only_an_unused_vm_is_shut_down_and_only_after_a_warning()

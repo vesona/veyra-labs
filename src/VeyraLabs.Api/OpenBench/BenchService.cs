@@ -15,6 +15,8 @@ namespace VeyraLabs.Api.OpenBench;
 public sealed partial class BenchService : IDisposable
 {
     public const int MostMarks = 12, MostSetups = 50;
+    /// <summary>How often closing the app tries to save the rack.</summary>
+    private const int LastTries = 20;
     /// <summary>The folder inside the data folder where the bench keeps its files.</summary>
     public const string FolderName = "bench";
     private const string Ending = ".json.gz";
@@ -326,6 +328,12 @@ public sealed partial class BenchService : IDisposable
     public void Dispose()
     {
         _saver.Dispose();
-        Keep();
+        // There is no next change to try again with. A scanner on Windows can hold the file for a moment.
+        for (var tries = 1; tries <= LastTries; tries++)
+        {
+            Keep();
+            if (!_dirty) return;
+            Thread.Sleep(50);
+        }
     }
 }

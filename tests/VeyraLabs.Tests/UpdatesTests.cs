@@ -146,9 +146,5 @@ public sealed class UpdatesTests : IDisposable
         }
     }
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        if (Directory.Exists(_data)) Directory.Delete(_data, true);
-    }
+    public void Dispose() => TestFolder.Remove(_data);
 }

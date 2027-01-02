@@ -18,26 +18,7 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing && Directory.Exists(Data)) Remove(Data);
-    }
-
-    // Windows refuses to delete a file that anything still holds, and the host can return before its last handle is let go:
-    // a kept database connection, or a scanner reading the new file. So the kept ones are closed here, and it is tried again.
-    private static void Remove(string folder)
-    {
-        for (var tries = 1; ; tries++)
-        {
-            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-            try
-            {
-                Directory.Delete(folder, true);
-                return;
-            }
-            catch (Exception held) when (held is IOException or UnauthorizedAccessException && tries < 50)
-            {
-                Thread.Sleep(100);
-            }
-        }
+        if (disposing) TestFolder.Remove(Data);
     }
 }
 

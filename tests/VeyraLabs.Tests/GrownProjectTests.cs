@@ -15,7 +15,7 @@ public sealed class GrownProjectTests : IDisposable
 
     public GrownProjectTests() => _store = new Store(Path.Combine(_directory, "old.sqlite"));
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     private AttemptService Attempts() => new(_store, _library, new VmwareLabs(null!, null!, _store, _ => false));
 

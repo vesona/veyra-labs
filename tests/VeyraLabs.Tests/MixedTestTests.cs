@@ -22,7 +22,7 @@ public sealed class MixedTestTests : IDisposable
         _attempts = new AttemptService(_store, _library, new VmwareLabs(null!, null!, _store, _ => false));
     }
 
-    public void Dispose() => Directory.Delete(_data, true);
+    public void Dispose() => TestFolder.Remove(_data);
 
     /// <summary>One solved problem in each of these areas, and the ids solved.</summary>
     private string[] Practiced(params string[] areas) => [.. areas.Select(area =>

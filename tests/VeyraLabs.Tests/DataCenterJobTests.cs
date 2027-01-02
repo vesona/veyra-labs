@@ -12,7 +12,7 @@ public sealed partial class DataCenterJobTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-racks-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [GeneratedRegex(@"\{ id: '(?<id>[^']+)', level: (?<level>\d), server: '(?<server>[^']+)'.*?(?<simulated>simulated: true)?(, lights: '\w+')? \},")]
     private static partial Regex Line();

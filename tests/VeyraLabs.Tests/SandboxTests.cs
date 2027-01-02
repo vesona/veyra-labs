@@ -20,11 +20,7 @@ public sealed class SandboxTests : IDisposable
 
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-sandbox").FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_directory, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task A_free_terminal_never_starts_or_changes_a_vm_by_itself()

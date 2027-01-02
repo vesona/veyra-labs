@@ -10,7 +10,7 @@ public sealed class AttemptGateTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-gate-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     /// <summary>A VM tool that answers only when the test says so.</summary>
     private sealed class Stuck(Task<string> answer) : IVmrun

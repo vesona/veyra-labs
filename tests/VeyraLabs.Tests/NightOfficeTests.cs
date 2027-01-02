@@ -13,7 +13,7 @@ public sealed class NightOfficeTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-night-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     /// <summary>Read from the office's own list, so a new rack is covered without touching this.</summary>
     public static TheoryData<string> Faults()

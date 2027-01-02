@@ -21,7 +21,7 @@ public sealed class LateSaveTests : IDisposable
         _attempts = new AttemptService(_store, new ExerciseLibrary(), new VmwareLabs(null!, null!, _store, _ => false));
     }
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Theory]
     [InlineData(false)]

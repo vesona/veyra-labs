@@ -11,11 +11,7 @@ public sealed class AttemptClockTests(AppFactory factory) : IClassFixture<AppFac
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("veyralabs-clock-").FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_folder, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_folder);
 
     private static AttemptRecord Open(DateTimeOffset started) => new()
     {

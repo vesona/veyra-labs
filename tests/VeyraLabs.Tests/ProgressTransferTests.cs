@@ -13,7 +13,7 @@ public sealed class ProgressTransferTests : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("veyralabs-progress-").FullName;
     private readonly ExerciseLibrary _library = new();
 
-    public void Dispose() => Directory.Delete(_folder, recursive: true);
+    public void Dispose() => TestFolder.Remove(_folder);
 
     private Store New(string name) => new(Path.Combine(_folder, name + ".db"));
 

@@ -9,7 +9,7 @@ public sealed class HistoryTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-history-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task Starting_over_brings_the_fault_back_and_keeps_hints()

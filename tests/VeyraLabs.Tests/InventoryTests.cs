@@ -7,7 +7,7 @@ public sealed class InventoryTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-inv-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public void Lists_existing_library_vms_by_name()

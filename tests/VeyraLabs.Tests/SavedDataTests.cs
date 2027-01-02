@@ -12,11 +12,7 @@ public sealed partial class SavedDataTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("veyralabs-saved-").FullName;
 
-    public void Dispose()
-    {
-        SqliteConnection.ClearAllPools();
-        Directory.Delete(_folder, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_folder);
 
     internal static string Repository()
     {

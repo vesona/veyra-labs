@@ -17,7 +17,7 @@ public sealed class SkillNamesTests : IDisposable
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-names-").FullName;
     private Store NewStore() => new(Path.Combine(_directory, "db.sqlite"));
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     /// <summary>Names that share a word and still are two topics. Say why before adding a pair.</summary>
     private static readonly HashSet<(string, string)> Different =

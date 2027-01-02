@@ -9,11 +9,7 @@ public sealed class VmShutdownTests : IDisposable
     private const string Mac = "00:0c:29:aa:bb:cc";
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-shutdown").FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_directory, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Fact]
     public async Task A_Windows_vm_is_shut_down_with_a_Windows_command()

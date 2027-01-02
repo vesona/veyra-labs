@@ -10,11 +10,7 @@ public sealed class ChangeRecordTests : IDisposable
     private readonly string _folder = Directory.CreateTempSubdirectory("veyralabs-records-").FullName;
     private readonly ExerciseLibrary _library = new();
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_folder, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_folder);
 
     private Store New(string name) => new(Path.Combine(_folder, name + ".db"));
 

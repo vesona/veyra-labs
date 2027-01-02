@@ -11,7 +11,7 @@ public sealed class WritingTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-writing-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     [Theory]
     [InlineData("optional", true)]

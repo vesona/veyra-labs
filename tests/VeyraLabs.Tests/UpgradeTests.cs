@@ -8,7 +8,7 @@ public sealed class UpgradeTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("veyralabs-upgrade-").FullName;
 
-    public void Dispose() => Directory.Delete(_directory, recursive: true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     /// <summary>
     /// The tables of the previous release, 0.4.0, with their columns in order. It adds rows by position, so after

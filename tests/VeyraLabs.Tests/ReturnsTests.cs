@@ -10,7 +10,7 @@ public sealed class ReturnsTests : IDisposable
 {
     private readonly string _data = Directory.CreateTempSubdirectory("veyra-returns").FullName;
 
-    public void Dispose() => Directory.Delete(_data, true);
+    public void Dispose() => TestFolder.Remove(_data);
 
     // Solved long ago or not, the same rule: a week at the soonest, one a day, and the one waiting longest first.
     [Fact]

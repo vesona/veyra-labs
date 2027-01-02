@@ -18,7 +18,7 @@ public sealed class JobStepTests : IDisposable
         _attempts = new AttemptService(_store, new ExerciseLibrary(), new VmwareLabs(null!, null!, _store, _ => false));
     }
 
-    public void Dispose() => Directory.Delete(_directory, true);
+    public void Dispose() => TestFolder.Remove(_directory);
 
     private async Task<string> Start(string exercise) => (await _attempts.StartAsync(exercise, null, 1, false)).Id;
 

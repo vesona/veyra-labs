@@ -10,11 +10,7 @@ public sealed class ScriptGateTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory().FullName;
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_folder, recursive: true);
-    }
+    public void Dispose() => TestFolder.Remove(_folder);
 
     [Fact]
     public async Task No_script_reaches_this_computer_without_the_code_and_a_yes()

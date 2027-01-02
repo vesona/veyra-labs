@@ -80,6 +80,8 @@ export type RouterConfig = {
   /** Who may sign in to the router over the network. */
   vty: { in?: string; ssh: boolean; telnet: boolean }
   fw?: Firewall
+  /** Every drop by the firewall goes to the log, whatever the policy says. */
+  logDrops?: boolean
 }
 export type Firewall = {
   zones: string[]

@@ -56,7 +56,7 @@
         "A change works at once, and only in the switch's memory. After a restart, the switch loads what was last **saved**."
       ],
       "list": [
-        "- `SW1#`: look at things. Commands that begin with `show` print information\n- `configure terminal`: start changing the configuration\n- `interface gi0/3`: choose one port to change. `gi0/3` is short for `GigabitEthernet0/3`\n- `end`: go straight back to `SW1#`\n- `write memory`: save, so that a restart keeps the changes\n- `?`: list what can be typed next"
+        "- `SW1#`: look at things. Commands that begin with `show` print information\n- `configure terminal`: start changing the configuration\n- `interface gi0/3`: choose one port to change. `gi0/3` is short for `GigabitEthernet0/3`\n- `end`: go straight back to `SW1#`\n- `exit`: go back one level\n- `no` in front of a command takes that setting back, such as `no description`\n- `show running-config`: everything that is set up now\n- `write memory`: save, so that a restart keeps the changes\n- `?`: list what can be typed next"
       ],
       "steps": [
         {
@@ -126,7 +126,7 @@
         "With **802.1Q**, the usual standard, each frame on a trunk is **tagged**: marked with its VLAN number. One VLAN, the **native VLAN**, crosses without a tag. It must be the same at both ends."
       ],
       "list": [
-        "- `switchport mode trunk`: make the chosen port a trunk. Set it at both ends\n- **Allowed VLANs**: what the trunk carries. On Cisco switches, all of them until someone narrows the list\n- `switchport trunk allowed vlan 10,20`: the list becomes exactly 10 and 20\n- `switchport trunk allowed vlan add 30`: 30 joins the list that is there\n- `switchport trunk native vlan 99`: the VLAN that crosses without a tag\n- `show interfaces trunk`: each trunk, its native VLAN and what it allows"
+        "- `switchport mode trunk`: make the chosen port a trunk. Set it at both ends\n- **Allowed VLANs**: what the trunk carries. On Cisco switches, all of them until someone narrows the list\n- `switchport trunk allowed vlan 10,20`: the list becomes exactly 10 and 20\n- `switchport trunk allowed vlan add 30`: 30 joins the list that is there\n- `switchport trunk allowed vlan remove 30`: 30 leaves the list\n- `switchport trunk native vlan 99`: the VLAN that crosses without a tag\n- `show interfaces trunk`: each trunk, its native VLAN and what it allows"
       ],
       "steps": [
         {
@@ -205,10 +205,10 @@
       "title": "Two cables as one",
       "text": [
         "An **EtherChannel** makes several cables between the same two switches act as one link. It is used where one cable is too slow or must not be the only one. The single link is called a **port channel**.",
-        "The two ends can agree on it with **LACP**, the standard protocol for this. It checks the other end before the ports are used together. Set up both ends alike, and put the ports into the bundle a pair at a time."
+        "The two ends can agree on it with **LACP**, the standard protocol for this. It checks the other end before the ports are used together. Set up both ends alike. Choose both ports together with `interface range`, so that they match."
       ],
       "list": [
-        "- `channel-group 1 mode active`: put the chosen ports in bundle 1, and ask the other end with LACP\n- `mode passive`: answer with LACP when asked, but never ask\n- `mode on`: bundle without asking. Both ends must then say `on`\n- `interface port-channel 1`: set up the trunk or VLAN of all member ports at once\n- `show etherchannel summary`: each bundle and its ports"
+        "- `channel-group 1 mode active`: put the chosen ports in bundle 1, and ask the other end with LACP\n- `mode passive`: answer with LACP when asked, but never ask\n- `mode on`: bundle without asking. Both ends must then say `on`\n- `no channel-group`: take the chosen ports out of their bundle\n- `interface port-channel 1`: set up the trunk or VLAN of all member ports at once\n- `show etherchannel summary`: each bundle and its ports"
       ],
       "steps": [
         {
@@ -289,7 +289,7 @@
         "A port has to be an access or trunk port first. By default it takes one address. A **sticky** address is learned from what is plugged in and written into the configuration, so save to keep it. An address can be copied, so this is a first barrier and no proof of who is there."
       ],
       "list": [
-        "- `switchport port-security`: switch it on for the chosen port\n- `switchport port-security mac-address sticky`: remember what is learned, in the configuration\n- `switchport port-security maximum 2`: take two addresses, such as a phone and a computer\n- `switchport port-security violation restrict`: drop a stranger and count it. `protect` drops without counting. `shutdown`, the default, turns the port off\n- `shutdown`, then `no shutdown`: open a port again after it turned itself off, once the cause is gone\n- `show port-security interface gi0/5`: the settings, what was learned and the violations"
+        "- `switchport port-security`: switch it on for the chosen port\n- `switchport port-security mac-address sticky`: remember what is learned, in the configuration\n- `switchport port-security maximum 2`: take two addresses, such as a phone and a computer\n- `switchport port-security violation restrict`: drop a stranger and count it. `protect` drops without counting. `shutdown`, the default, turns the port off\n- `show interfaces status`: a port that turned itself off reads `err-disabled`\n- `show port-security address`: which addresses each secured port knows\n- `no switchport port-security mac-address sticky 0011.2233.4455`: make the port forget a remembered address\n- `shutdown`, then `no shutdown`: open a port again after it turned itself off, once the cause is gone\n- `show port-security interface gi0/5`: the settings, what was learned and the violations"
       ],
       "steps": [
         {

@@ -90,7 +90,7 @@ export function carry(v: View, m: Memory, from: string, packet: Packet): Trip {
       const said = decide(r, entered.zone, leaves.zone, p)
       if (said.pair) m.hits.push({ router: node, key: hitsOf(said.pair, said.cls!) })
       if (said.action === 'drop') {
-        if (said.log) m.logs.push({ router: node, text: dropMessage(p, said) })
+        if (said.log || (r.running.logDrops && said.pair)) m.logs.push({ router: node, text: dropMessage(p, said) })
         return lost('firewall')
       }
       if (said.action === 'inspect') m.watched.push(node)

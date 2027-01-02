@@ -373,3 +373,83 @@ test('three zones: half-right answers are refused', () => {
   falls('edge', edge(0, { more: 'class-map type inspect match-any EVERY\nmatch protocol tcp\nmatch protocol udp\nexit\npolicy-map type inspect STAFF-OUT\nclass type inspect EVERY\ninspect' }), [/ruled out/, /saved/])
   falls('edge', edge(0), [/saved/], 0, false)
 })
+
+/* Other ways that a learner with some practice may well take. */
+
+test('the second cable: other ways', () => {
+  for (let round = 0; round < 3; round++) {
+    const vlan = vlanOf[round]
+    // Addresses written by hand, sticky ones cleared as a whole, and the floor switch raised so that the core wins.
+    const desks = (ports: string[], macs: number[]) => ports.map((p, i) => `interface ${p}\nswitchport mode access\nswitchport port-security mac-address 0200.4c00.000${macs[i]}\nswitchport port-security`).join('\n')
+    const clear = round === 0 ? 'interface g0/5\nno switchport port-security\ndo clear port-security sticky\nshutdown\nno shutdown\n' : ''
+    const pair = (n: number) => `interface range g0/1-2\nchannel-group ${n} mode active`
+    solves('spare', `swa:\n${pair(2)}\n${clear}exit\n${desks(['g0/4', 'g0/5'], [5, 6])}\nexit\nspanning-tree vlan 1,${vlan} priority 61440\ncore:\n${pair(1)}\nswb:\nspanning-tree vlan 1,${vlan} priority 61440\n${desks(['g0/3', 'g0/4'], [7, 8])}`, round)
+  }
+})
+test('three zones: other ways', () => {
+  for (let round = 0; round < 3; round++) {
+    const { lan, port } = edgeRounds[round]
+    // Classes of their own beside the broken one, access lists alone, other zone names and one switch for every drop.
+    solves('edge', `fw:
+ip inspect log drop-pkt
+class-map type inspect match-any BROWSE
+match protocol http
+match protocol https
+match protocol dns
+exit
+policy-map type inspect STAFF-OUT
+no class type inspect STAFF-WEB
+class type inspect BROWSE
+inspect
+exit
+exit
+zone security servers
+exit
+interface g0/1
+zone-member security servers
+exit
+ip access-list extended PUBLIC-IN
+permit tcp any host 192.0.2.10 eq 443
+permit tcp host 198.51.100.50 host 192.0.2.10 eq ${port}
+exit
+ip access-list extended STAFF-IN
+permit tcp ${lan}.0 0.0.0.255 host 192.0.2.10 eq 443
+permit tcp host ${lan}.10 host 192.0.2.10 eq 22
+exit
+ip access-list extended LOOKUPS
+permit udp host 192.0.2.10 any eq 53
+exit
+class-map type inspect PUBLIC-IN
+match access-group name PUBLIC-IN
+exit
+class-map type inspect STAFF-IN
+match access-group name STAFF-IN
+exit
+class-map type inspect LOOKUPS
+match access-group name LOOKUPS
+exit
+policy-map type inspect A
+class type inspect PUBLIC-IN
+inspect
+exit
+exit
+policy-map type inspect B
+class type inspect STAFF-IN
+inspect
+exit
+exit
+policy-map type inspect C
+class type inspect LOOKUPS
+inspect
+exit
+exit
+zone-pair security A source outside destination servers
+service-policy type inspect A
+exit
+zone-pair security B source inside destination servers
+service-policy type inspect B
+exit
+zone-pair security C source servers destination outside
+service-policy type inspect C`, round)
+  }
+})

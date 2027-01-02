@@ -63,7 +63,7 @@ export const prefixLineText = (l: { seq: number; allow: boolean; base: number; l
 
 export function configText(r: Router, c: RouterConfig): string[] {
   const blocks = [
-    [`hostname ${c.hostname}`], ...firewallText(c.fw), cryptoText(c), ...Object.entries(c.ifaces).map(([name, i]) => ifaceText(name, i)), ospfText(c), bgpText(c),
+    [`hostname ${c.hostname}`], some(c.logDrops, 'ip inspect log drop-pkt'), ...firewallText(c.fw), cryptoText(c), ...Object.entries(c.ifaces).map(([name, i]) => ifaceText(name, i)), ospfText(c), bgpText(c),
     [...Object.entries(c.pools).map(([n, p]) => `ip nat pool ${n} ${textOf(p.from)} ${textOf(p.to)} netmask ${textOf(maskOf(p.length))}`), ...c.nat.map(natText)],
     c.routes.map((s) => `ip route ${textOf(s.base)} ${textOf(maskOf(s.length))}${s.iface ? ` ${s.iface}` : ''}${s.via === undefined ? '' : ` ${textOf(s.via)}`}${s.distance === 1 ? '' : ` ${s.distance}`}`),
     Object.entries(c.pathLists).flatMap(([n, l]) => l.map((x) => `ip as-path access-list ${n} ${x.allow ? 'permit' : 'deny'} ${x.pattern}`)),

@@ -19,7 +19,7 @@
         "After the last line stands an unwritten one that denies everything. So the place of a line matters as much as its words."
       ],
       "list": [
-        "- `permit tcp <source> <destination> eq <port>`: let matching TCP traffic to that port through\n- `host <address>`: exactly that one address\n- `any`: every address\n- `show access-lists`: the lists, with their line numbers\n- A number in front of a new line, such as `15`, puts it between lines 10 and 20. Without one it goes to the end"
+        "- `ip access-list extended OFFICE`: make a list named `OFFICE`, or open it to change it. Its lines follow\n- `permit tcp <source> <destination> eq <port>`: let matching TCP traffic to that port through\n- `host <address>`: exactly that one address\n- `any`: every address\n- `show access-lists`: the lists, with their line numbers\n- A number in front of a new line, such as `15`, puts it between lines 10 and 20. Without one it goes to the end"
       ],
       "steps": [
         {
@@ -148,7 +148,7 @@
         "A **zone pair** is one direction, from a source zone to a destination zone. Its **policy** says what happens to each kind of traffic, described by a **class**. A policy that inspects remembers each conversation, so its answers come back without a rule of their own."
       ],
       "list": [
-        "- `zone security inside`: make a zone\n- `zone-member security inside`: on an interface, put it in the zone\n- `class-map type inspect match-any WEB`: a kind of traffic. `match-any` needs one line to fit, `match-all` every line\n- `match protocol http`, `match access-group name ADMIN`: what fits the class\n- `policy-map type inspect OUT`: what to do, class by class, with `inspect`, `pass` or `drop`\n- `zone-pair security P source inside destination outside`: one direction. Add `service-policy type inspect OUT` inside it"
+        "- `zone security inside`: make a zone\n- `zone-member security inside`: on an interface, put it in the zone\n- `class-map type inspect match-any WEB`: a kind of traffic. `match-any` needs one line to fit, `match-all` every line\n- `match protocol http`, `match access-group name ADMIN`: what fits the class\n- `http`, `https`, `dns`, `ssh`, `telnet`, `smtp` and `icmp` are some of the protocols a class can name\n- `policy-map type inspect OUT`: what to do, class by class, with `inspect`, `pass` or `drop`\n- `class type inspect WEB`: inside a policy, pick a class, then say what happens to it\n- `class class-default`: inside a policy, everything no class above has taken\n- `show running-config`: the zones, classes and policies as they are set up now\n- `zone-pair security P source inside destination outside`: one direction. Add `service-policy type inspect OUT` inside it"
       ],
       "steps": [
         {

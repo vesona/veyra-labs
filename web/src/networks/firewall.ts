@@ -79,6 +79,7 @@ export const firewallConfig: F[] = [
   classMap('class-map type inspect WORD', '', true),
   cmd('policy-map type inspect WORD', 'What to do with each kind of traffic', (s, [n]) => { fw(s.c).policies[n] ??= []; s.mode = { at: 'pmap', name: n } },
     (s, [n]) => { if (!s.c.fw?.policies[n]) return [NONE]; delete s.c.fw.policies[n] }),
+  cmd('ip inspect log drop-pkt', 'Writes every packet the firewall drops to the log', (s) => { s.c.logDrops = true }, (s) => { delete s.c.logDrops }),
   cmd('zone security WORD', 'Makes a zone, which interfaces can then join', (s, [n]) => {
     if (n === 'self') return ['% The zone self is the router itself and is always there.']
     if (!fw(s.c).zones.includes(n)) s.c.fw!.zones.push(n)

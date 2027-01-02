@@ -68,7 +68,7 @@
         "A key that is **inactive** cannot sign in, and can be turned on again. A deleted one is gone."
       ],
       "list": [
-        "- `aws iam list-access-keys`: the keys of the user named with `--user-name`\n- `aws iam get-access-key-last-used`: when and where the key named with `--access-key-id` was used\n- `aws iam update-access-key`: turn a key off with `--status Inactive`\n- `aws iam delete-access-key`: remove it"
+        "- `aws iam list-access-keys`: the keys of the user named with `--user-name`\n- `aws iam get-access-key-last-used`: when and where the key named with `--access-key-id` was used\n- `aws iam update-access-key`: turn a key off with `--status Inactive`\n- `aws iam delete-access-key`: remove it\n- `aws iam create-access-key`: make a new key for the user named with `--user-name`. Its secret is shown only once"
       ],
       "goals": [
         {
@@ -86,13 +86,18 @@
         "**Log file validation** adds signed summaries of the files, so that a changed or missing log file can be found."
       ],
       "list": [
-        "- `aws cloudtrail create-trail --name <name> --s3-bucket-name <bucket>`: make a trail\n- `--is-multi-region-trail`: every region, IAM included\n- `--enable-log-file-validation`: make the signed summaries\n- `aws cloudtrail start-logging --name <name>`: start it\n- `aws cloudtrail get-trail-status --name <name>`: is it running?\n- the bucket policy: principal `cloudtrail.amazonaws.com` may `s3:GetBucketAcl` on the bucket, and `s3:PutObject` under `AWSLogs/<account-id>/` with `s3:x-amz-acl` equal to `bucket-owner-full-control`\n- `AWS:SourceArn`: a condition that limits both to your own trail"
+        "- `aws s3 mb s3://<bucket>`: make a bucket\n- `aws sts get-caller-identity`: shows your account id\n- `aws cloudtrail create-trail --name <name> --s3-bucket-name <bucket>`: make a trail\n- `--is-multi-region-trail`: every region, IAM included\n- `--enable-log-file-validation`: make the signed summaries\n- `aws cloudtrail start-logging --name <name>`: start it\n- `aws cloudtrail get-trail-status --name <name>`: is it running?\n- the bucket policy: principal `cloudtrail.amazonaws.com` may `s3:GetBucketAcl` on the bucket, and `s3:PutObject` under `AWSLogs/<account-id>/` with `s3:x-amz-acl` equal to `bucket-owner-full-control`\n- `AWS:SourceArn`: a condition that limits both to your own trail"
       ],
       "steps": [
         {
           "name": "aws cloudtrail get-trail-status --name office",
           "output": "{\n    \"IsLogging\": false\n}",
           "see": "The trail is there and records nothing."
+        },
+        {
+          "name": "A bucket policy that lets CloudTrail write",
+          "output": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Principal\": { \"Service\": \"cloudtrail.amazonaws.com\" },\n      \"Action\": \"s3:GetBucketAcl\", \"Resource\": \"arn:aws:s3:::office-records\" },\n    { \"Effect\": \"Allow\", \"Principal\": { \"Service\": \"cloudtrail.amazonaws.com\" },\n      \"Action\": \"s3:PutObject\",\n      \"Resource\": \"arn:aws:s3:::office-records/AWSLogs/111122223333/*\",\n      \"Condition\": { \"StringEquals\": { \"s3:x-amz-acl\": \"bucket-owner-full-control\" } } }\n  ]\n}",
+          "see": "Two statements: one to check who owns the bucket, one to add log files. The bucket here is `office-records` and the account `111122223333`."
         }
       ],
       "goals": [
@@ -112,13 +117,18 @@
         "A new topic lets only your own account publish. For a rule to use it, its policy must allow `events.amazonaws.com` to `sns:Publish`, with no condition."
       ],
       "list": [
-        "- `aws sns create-topic --name <name>`: make a topic\n- `aws sns subscribe --topic-arn <arn> --protocol email --notification-endpoint <address>`: add an address\n- `aws sns set-topic-attributes --topic-arn <arn> --attribute-name Policy --attribute-value file://<file>`: replace its policy\n- `aws events put-rule --name <name> --event-pattern file://<file>`: make or change a rule\n- `aws events put-targets --rule <name> --targets Id=<id>,Arn=<arn>`: say where it sends"
+        "- `aws sns create-topic --name <name>`: make a topic\n- `aws sns subscribe --topic-arn <arn> --protocol email --notification-endpoint <address>`: add an address\n- `curl \"<link>\"`: follow a confirmation link from a terminal. The quotes matter\n- `aws sns set-topic-attributes --topic-arn <arn> --attribute-name Policy --attribute-value file://<file>`: replace its policy\n- `aws events put-rule --name <name> --event-pattern file://<file>`: make or change a rule\n- `aws events put-targets --rule <name> --targets Id=<id>,Arn=<arn>`: say where it sends\n- `AuthorizeSecurityGroupIngress`, `PutBucketPolicy`, `CreateUser`, `CreateAccessKey`: event names for letting traffic in, changing a bucket policy, adding a user and adding a key\n- `StopLogging`, `UpdateTrail`, `DeleteTrail`: event names for stopping, changing and removing a trail"
       ],
       "steps": [
         {
           "name": "An event pattern",
           "output": "{\n  \"detail-type\": [\"AWS API Call via CloudTrail\"],\n  \"detail\": {\n    \"eventName\": [\"PutBucketPolicy\", \"DeleteBucketPolicy\"]\n  }\n}",
           "see": "Every field named must fit. Where a field lists several values, any one of them will do. This one fits a change to a bucket policy."
+        },
+        {
+          "name": "A topic policy that lets EventBridge publish",
+          "output": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Principal\": { \"Service\": \"events.amazonaws.com\" },\n      \"Action\": \"sns:Publish\",\n      \"Resource\": \"arn:aws:sns:eu-west-2:111122223333:office-alerts\" }\n  ]\n}",
+          "see": "The service may publish to this one topic."
         }
       ],
       "goals": [

@@ -2,7 +2,8 @@
 import { catalog } from './catalog'
 import { addresses, box, configured, lets, on, pc, sight, task, wire, works, type Job, type Talk } from './job'
 import { restarted, type World } from './model'
-import { PING, reaches, tcp, udp } from './packets'
+import { numberOf } from './ip'
+import { PING, reaches, signsInFrom, tcp, udp } from './packets'
 
 /** What changes from round to round. `gone` is the first of four addresses of the supplier that left. */
 const rounds = [{ label: 40, gone: 24, admin: 16, stays: 18, back: 29 }, { label: 52, gone: 20, admin: 32, stays: 17, back: 26 }, { label: 58, gone: 28, admin: 48, stays: 25, back: 19 }]
@@ -102,8 +103,14 @@ const adminsOnly = (w: World) => {
   return inside.every((n) => SERVERS.every((s) => lets(w, 'admin', `10.20.10.${n}`, s, tcp(22)))) && outside.every((n) => SERVERS.every((s) => !lets(w, 'desk', `10.20.10.${n}`, s, tcp(22))))
 }
 const routerShut = (w: World) => ['desk', 'press', 'camera', 'labels', 'orders', 'web', 'hale', 'norden', 'visitor'].every((from) => !toRouter(w, from))
+/** Tried on every address of the router, with the first to the last admin address and the ones around them, as for the servers. */
+const adminsAtRouter = (w: World) => {
+  const { admin } = of(w), inside = Array.from({ length: 8 }, (_, i) => admin + i), outside = [admin - 1, admin + 8, 120, 250]
+  return inside.every((n) => signsInFrom(w, 'admin', numberOf(`10.20.10.${n}`)!, numberOf('10.20.10.1')!))
+    && outside.every((n) => addresses(w, 'core').every((ip) => !signsInFrom(w, 'desk', numberOf(`10.20.10.${n}`)!, numberOf(ip)!)))
+}
 const adminSigns = (w: World) => reaches(w, 'admin', '10.20.10.1', tcp(22))
-const all = (w: World) => adminSigns(w) && works(w, LABEL_NEEDS) && labelNarrow(w) && goneShut(w) && othersStay(w) && adminsOnly(w) && routerShut(w) && works(w, KEPT) && nothingWider(w)
+const all = (w: World) => adminSigns(w) && works(w, LABEL_NEEDS) && labelNarrow(w) && goneShut(w) && othersStay(w) && adminsOnly(w) && routerShut(w) && adminsAtRouter(w) && works(w, KEPT) && nothingWider(w)
 
 export const rules: Job = {
   ...catalog.find((c) => c.id === 'rules')!, lesson: 'router-rules', at: 'core', start,
@@ -111,9 +118,9 @@ export const rules: Job = {
     const { label, gone, admin } = of(w)
     return ['Calder Print runs day and night, and everything it does crosses the router CORE. Four things have to change before Monday, while the presses keep running.',
       `One. The new label printer at 10.20.30.${label} fetches its work from Orders on port 8443 and its time from Clock over NTP. It may do nothing else.`,
-      `Two. We no longer work with Norden. Its addresses are ${supplier(gone)} to ${supplier(gone + 3)}. It may still see our website, like anybody. Hale Paper and our other suppliers share the rest of 198.51.100.16 to .31 and keep what they have.`,
-      `Three. SSH to the servers is only for the admin computers, 10.20.10.${admin} to .${admin + 7}.`,
-      'Four. SSH to CORE itself is only for those same computers, on any of its addresses.',
+      `Two. We no longer work with Norden. Its addresses are ${supplier(gone)} to ${supplier(gone + 3)}. It may still see our website, like anybody. Hale Paper and our other suppliers share the rest of 198.51.100.16 to .31, and go on sending their files to Orders as now.`,
+      `Three. Inside the company, SSH to the servers is only for the admin computers, 10.20.10.${admin} to .${admin + 7}.`,
+      'Four. SSH to CORE itself is only for those same computers, on any of its addresses. Suppliers no longer look after the router.',
       'Save it. We test the power on Sunday, and CORE will restart.']
   },
   sheet: (w) => [['Orders', '192.0.2.70, ports 8443 and 22'], ['Web', '192.0.2.71, port 443'], ['Clock', '192.0.2.72, NTP (UDP 123)'], ['Label printer', hall(of(w).label)], ['Admin computers', `10.20.10.${of(w).admin} to .${of(w).admin + 7}`]],
@@ -137,7 +144,7 @@ export const rules: Job = {
     task('Norden is out', goneShut, 'At least one of Norden’s four addresses still reaches Orders.', true),
     task('The other suppliers keep their access', othersStay, 'At least one address of the other suppliers cannot reach Orders any more.'),
     task('Only the admins reach the servers over SSH', adminsOnly, 'Try SSH from the first and the last admin address, and from the ones just outside.', true),
-    task('Only the admins reach CORE over SSH', (w) => adminSigns(w) && routerShut(w), (w) => (adminSigns(w) ? 'Somebody else still can, on one of its addresses.' : 'The admin computer cannot sign in any more.'), true),
+    task('Only the admins reach CORE over SSH', (w) => adminSigns(w) && routerShut(w) && adminsAtRouter(w), (w) => (adminSigns(w) ? 'Try SSH from the first and the last admin address, and from the ones just outside, on each of CORE’s addresses.' : 'The admin computer cannot sign in any more.'), true),
     task('Everything else works as before', (w) => works(w, KEPT), (w) => { const [from, to, flow] = KEPT.find((t) => !works(w, [t]))!; return `${w.nodes[from].name} cannot reach ${w.nodes[to].name} any more (${flow.proto}${flow.port ? ` ${flow.port}` : ''}).` }),
     task('Nothing else was opened', nothingWider, 'Something that was shut before is open now. A line is wider than it has to be.', true),
     task('It is saved', (w) => all(restarted(w)), 'After a restart, not all of this is true. Finish the rest first, then save.'),

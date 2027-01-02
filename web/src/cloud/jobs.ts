@@ -443,12 +443,15 @@ const quiet = (d: Desk) => {
 
 const working = (d: Desk, ...keys: string[]) => keys.every((id) => d.cloud.watch?.users.some((u) => u.keys.some((k) => k.id === id && k.status === 'Active')))
 
+/** The release robot signs in with a key too: once the stolen one is off, it needs another. */
+const robotWorks = (d: Desk) => !!d.cloud.watch?.users.find((u) => u.name === 'deploy-bot')?.keys.some((key) => key.status === 'Active')
+
 const audit: Job = {
   ...listed('audit'),
   lesson: 'cloud-records',
   ticket: [
     'SSH on the Fernside Cycles server stock is open to the whole internet. Nobody in the team says they opened it.',
-    'Use the account’s own record to find out who did. Close what they opened and everything else they left behind. The team must be able to carry on.',
+    'Use the account’s own record to find out who did. Close what they opened and everything else they left behind. The team, and the robot that releases its work, must be able to carry on.',
     'Then keep a lasting record of every change in every region. Only your account may read it, and an altered log file must show.',
     `Mail ${TEAM_MAIL} when a security group lets in more traffic, and when the record is stopped, deleted or changed. Send nothing for ordinary work.`,
   ],
@@ -470,7 +473,7 @@ const audit: Job = {
   tasks: [
     task('SSH is for the office only again', (d) => { const server = running(d.cloud, 'stock'); return !!server?.publicIp && STRANGERS.every((ip) => !reach(d.cloud, ip, server.publicIp!, 22).open) && reach(d.cloud, OFFICE, server.publicIp, 22).answers }, 'A stranger can still reach SSH on stock, or the office no longer can.'),
     task('Whoever got in cannot sign in any more', (d) => !working(d, KEYS.deploy) && !working(d, KEYS.made), 'There is still a key that the intruder holds and that works. Check everything that was done with the key they used.'),
-    task('The team can carry on working', (d) => { const server = running(d.cloud, 'stock'); return working(d, KEYS.maria, KEYS.sam) && !!server?.publicIp && d.cloud.groups.some((g) => server.groups.includes(g.id) && g.rules.some((r) => !r.egress && r.from <= DASHBOARD && r.to >= DASHBOARD)) }, 'Something that the team needs and the intruder never touched was taken away.', true),
+    task('The team can carry on working', (d) => { const server = running(d.cloud, 'stock'); return working(d, KEYS.maria, KEYS.sam) && robotWorks(d) && !!server?.publicIp && d.cloud.groups.some((g) => server.groups.includes(g.id) && g.rules.some((r) => !r.egress && r.from <= DASHBOARD && r.to >= DASHBOARD)) }, 'Somebody, or something, that has work to do here can no longer do it.', true),
     task('Every change in every region is recorded', (d) => fullTrails(d.cloud).length > 0, 'No trail that covers all regions is running and able to deliver to its bucket.'),
     task('An altered log file would show', (d) => fullTrails(d.cloud).some((t) => t.validation), 'The trail that covers all regions makes nothing that a log file could later be checked against.'),
     task('Only your account can read the record', (d) => (d.cloud.watch?.trails ?? []).every((t) => !d.cloud.buckets.some((b) => b.name === t.bucket) || !readByStrangers(d.cloud, t.bucket)), 'Somebody on the internet can read the bucket with the log files.', true),
@@ -522,7 +525,7 @@ const holding = (d: Desk) => (d.cloud.vault?.secrets ?? []).filter((s) => { cons
 const ownKey = (d: Desk) => holding(d).flatMap((s) => (s.key ? findKey(d.cloud, s.key) ?? [] : []))
 const inFiles = (d: Desk) => {
   const wanted = [OLD_PASSWORD, passwordOf(d) ?? OLD_PASSWORD]
-  const all = [...Object.values(d.disks).flatMap((disk) => Object.values(disk)), ...d.cloud.buckets.flatMap((b) => Object.values(b.objects).map((o) => o.body))]
+  const all = [...Object.values(d.files), ...Object.values(d.disks).flatMap((disk) => Object.values(disk)), ...d.cloud.buckets.flatMap((b) => Object.values(b.objects).map((o) => o.body))]
   return all.some((body) => wanted.some((w) => body.includes(w)))
 }
 const orderRole = (d: Desk) => { const server = running(d.cloud, 'orders'); return server && roleOf(d.cloud, server) }
@@ -554,7 +557,7 @@ const secrets: Job = {
   tasks: [
     task('The script on orders still prints the count', counts, 'waiting-orders.sh does not get to its answer on the server. Run it there and read the first error.'),
     task('The database has a new, long password', (d) => { const now = passwordOf(d); return !!now && now !== OLD_PASSWORD && now.length >= 20 }, 'The database still takes the old password, or the new one is shorter than 20 characters.'),
-    task('No password lies in a file or a bucket', (d) => !inFiles(d), 'A file on a server, or a file in a bucket, still has one of the passwords in it.'),
+    task('No password lies in a file or a bucket', (d) => !inFiles(d), 'A file on the laptop or on a server, or one in a bucket, still has one of the passwords in it.'),
     task('The password is kept in Secrets Manager, under your own key', (d) => ownKey(d).length > 0, 'No secret holds the password that the database takes now, encrypted with a key that you made.'),
     task('The key renews itself', (d) => ownKey(d).length > 0 && ownKey(d).every((k) => k.rotation), 'The key that protects the password keeps the same key material for good.'),
     task('No other role can read the password', (d) => holding(d).length > 0 && holding(d).every((s) => d.cloud.roles.every((r) => r.name === orderRole(d)?.name || !reads(d, r.name, s))), 'A role other than the server’s can still get the password.', true),

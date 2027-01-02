@@ -10,10 +10,12 @@ import '../screens/desktop.css'
 
 type Note = { after: number; lines: string[] }
 
-export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw, completes, typed: given }:
+export default function Computer({ prompt, lines, send, side, book: named, more = [], secret, raw, completes, typed: given, history }:
   { prompt: string; lines: string[]; send: (line: string) => void; side?: string; book?: string
     /** Put on the command line, for the learner to run. A new `at` puts it there again. */
     typed?: { text: string; at: number }
+    /** Where the typed lines are kept, when machines that share a book must not share them. */
+    history?: string
     /** Commands this one machine answers on top of its book's. */
     more?: Command[]
     /** The next line is a password: it is not shown, kept or checked against the manual. */
@@ -27,7 +29,7 @@ export default function Computer({ prompt, lines, send, side, book: named, more 
   // A switch takes words cut short; the other consoles want them whole.
   const short = name === 'switch'
   const scale = useContext(TextScale)
-  const historyKey = `veyralabs.console.${name}`
+  const historyKey = `veyralabs.console.${history ?? name}`
   const [typed, setTyped] = useState('')
   const [sent, setSent] = useState<string[]>(() => JSON.parse(sessionStorage.getItem(historyKey) ?? '[]') as string[])
   const [notes, setNotes] = useState<Note[]>([])

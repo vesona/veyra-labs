@@ -142,6 +142,13 @@ function letsIn(v: View, node: string, p: Packet) {
   return ((p.toPort === 22 && vty.ssh) || (p.toPort === 23 && vty.telnet)) && judge(lists, vty.in, p).allow
 }
 
+/** Whether an SSH question with this source, sent by `from`, is let in by the router it arrives at. The source can be one
+ * that no computer has yet, so no answer is looked for. */
+export function signsInFrom(w: World, from: string, source: number, to: number) {
+  const v = view(w), trip = carry(v, memory(), from, { proto: 'tcp', from: source, fromPort: CLIENT, to, toPort: 22 })
+  return !!trip.arrived && w.nodes[trip.arrived].kind !== 'host' && letsIn(v, trip.arrived, trip.p)
+}
+
 /** One try to reach an address: the question, and the answer all the way back. */
 export function attempt(w: World, from: string, to: number, flow: Flow, source?: number): Attempt {
   const v = view(w), m = memory(), src = source ?? sourceOf(v, from, to)

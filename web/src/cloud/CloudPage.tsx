@@ -70,7 +70,7 @@ function Desk({ job }: { job: Job }) {
           tasks={how ? job.tasks.map((t) => ({ name: t.name, done: t.ok(desk), why: t.why })) : []} />}>
           <Machine name="The office laptop">
             {session.editing === undefined
-              ? <Computer key={round} book="cloud" more={manual} prompt={prompt(session)} raw={session.begun !== undefined} lines={lines} send={send} />
+              ? <Computer key={round} book="cloud" history={`cloud-${job.id}`} more={manual} prompt={prompt(session)} raw={session.begun !== undefined} lines={lines} send={send} />
               : <Editor name={session.editing} text={filesAt(session)[session.editing] ?? ''} where={serverAt(session)?.tags.Name ?? 'the laptop'} close={closeEditor} />}
           </Machine>
           <Sights title="Seen from outside" list={job.sights(desk).map((s) => ({ who: <>{s.from} opens <b>{s.address}</b></>, shows: s.shows }))} />

@@ -313,7 +313,8 @@ aws cloudtrail start-logging --name record`
 const stolen = `aws ec2 revoke-security-group-ingress --group-id $(aws ec2 describe-security-groups --filters Name=group-name,Values=stock --query 'SecurityGroups[0].GroupId' --output text) --protocol tcp --port 22 --cidr 0.0.0.0/0
 aws iam update-access-key --user-name deploy-bot --access-key-id AKIAT8KD3MWQ6LHB2RVE --status Inactive`
 const contain = `${stolen}
-aws iam delete-access-key --user-name sam --access-key-id AKIAQ4ZP7HNC5XBD9SWF`
+aws iam delete-access-key --user-name sam --access-key-id AKIAQ4ZP7HNC5XBD9SWF
+aws iam create-access-key --user-name deploy-bot`
 const topic = `TOPIC=$(aws sns create-topic --name security-alerts --query TopicArn --output text)
 aws sns subscribe --topic-arn $TOPIC --protocol email --notification-endpoint security@fernside.example`
 const allow = `cat > topic.json <<'EOF'
@@ -388,7 +389,7 @@ test('audit: half-right ways', () => {
   fails(confirm(alerted({ flags: '--enable-log-file-validation' }).session), /every region/, /altered log/)
   fails(confirm(alerted({ flags: '--is-multi-region-trail' }).session), /altered log/)
   // Only the key that was seen at the rule.
-  fails(confirm(alerted({ first: stolen }).session), /cannot sign in/)
+  fails(confirm(alerted({ first: `${stolen}\naws iam create-access-key --user-name deploy-bot` }).session), /cannot sign in/)
   const done = confirm(alerted().session).session
   fails(typed('audit', 'aws iam update-access-key --user-name sam --access-key-id AKIAJ7FHC2P9VQZ4EN6D --status Inactive', 0, done), /carry on/)
 })

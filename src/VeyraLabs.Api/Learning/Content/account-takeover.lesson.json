@@ -23,7 +23,7 @@
         "Each account should belong to one person or one program, and have no more rights than its work needs. An account left behind after its owner has gone is a way in that nobody watches."
       ],
       "list": [
-        "- `id <user>`: the account's number and the groups it is in\n- `getent group <group>`: the members of one group\n- `sudo useradd -m <user>`: make an account and its home folder\n- `sudo usermod -aG <group> <user>`: add the account to a group. `-a` keeps the groups it already has"
+        "- `id <user>`: the account's number and the groups it is in\n- `getent group <group>`: the members of one group\n- `sudo useradd -m <user>`: make an account and its home folder\n- `sudo usermod -aG <group> <user>`: add the account to a group. `-a` keeps the groups it already has\n- `sudo gpasswd -d <user> <group>`: take the account out of one group"
       ],
       "steps": [
         {
@@ -56,7 +56,7 @@
         "`/etc/shadow`, which only root can read, holds a scrambled form of each password and the day the account **expires**, which means stops being usable."
       ],
       "list": [
-        "- `sudo usermod -L <user>` (`--lock`): lock the password. Keys are not affected\n- `sudo usermod -e <date> <user>` (`--expiredate`): end the account on that day, as `YYYY-MM-DD` or a count of days from 1 January 1970\n- `sudo chage -l <user>`: show when the password and the account end\n- `sudo userdel <user>`: remove the account. With `-r` its home folder and files go too"
+        "- `sudo usermod -L <user>` (`--lock`): lock the password. Keys are not affected\n- `sudo usermod -e <date> <user>` (`--expiredate`): end the account on that day, as `YYYY-MM-DD` or a count of days from 1 January 1970\n- `sudo chage -l <user>`: show when the password and the account end\n- `sudo userdel <user>`: remove the account. With `-r` its home folder and files go too\n- `sudo passwd <user>`: give the account a new password\n- `sudo chpasswd`: the same for scripts. It reads lines of `name:password`, such as `echo \"omar:<new password>\" | sudo chpasswd`"
       ],
       "steps": [
         {
@@ -91,7 +91,7 @@
       "title": "What the server writes down",
       "text": [
         "`sudo` writes a line for each command it runs, and for each one it refuses. The line names who asked, the folder they were in, the account they became and the command.",
-        "Programs that change accounts write lines too: `useradd` for a new account, `usermod` for a changed one. Ubuntu keeps all of them in `/var/log/auth.log`.",
+        "Programs that change accounts write lines too: `useradd` for a new account, `usermod` for a changed one. More than one program can make the same kind of change: `passwd` and `chpasswd` both set passwords, `usermod` and `gpasswd` both change groups. Ubuntu keeps all of these lines in `/var/log/auth.log`.",
         "In Microsoft Sentinel's `Syslog` table the program's name is in the column `ProcessName`, so one program's lines can be picked out."
       ],
       "list": [

@@ -80,6 +80,8 @@ function usermod(w: Work): Done {
   const { given, loose } = read(w.words.flatMap((x) => (x === '-aG' || x === '-Ga' ? ['-a', '-G'] : [x])), ['-G', '--groups', '-e', '--expiredate', '-s', '--shell'])
   const no = needRoot(w, 'usermod'), user = loose.at(-1)
   if (no) return no
+  const unknown = Object.keys(given).find((o) => !['-a', '--append', '-G', '--groups', '-e', '--expiredate', '-s', '--shell', '-L', '--lock', '-U', '--unlock'].includes(o))
+  if (unknown) return bad(`usermod: invalid option -- '${unknown.replace(/^-+/, '')}'`)
   if (!user) return bad('Usage: usermod [options] LOGIN')
   if (!exists(w.m, user)) return noUser('usermod', user)
   const groups = given['-G'] ?? given['--groups'], shell = given['-s'] ?? given['--shell'], end = given['-e'] ?? given['--expiredate']

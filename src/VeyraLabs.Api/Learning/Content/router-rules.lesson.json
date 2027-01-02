@@ -19,7 +19,7 @@
         "After the last line stands an unwritten one that denies everything. So the place of a line matters as much as its words."
       ],
       "list": [
-        "- `ip access-list extended OFFICE`: make a list named `OFFICE`, or open it to change it. Its lines follow\n- `permit tcp <source> <destination> eq <port>`: let matching TCP traffic to that port through\n- `host <address>`: exactly that one address\n- `any`: every address\n- `show access-lists`: the lists, with their line numbers\n- A number in front of a new line, such as `15`, puts it between lines 10 and 20. Without one it goes to the end"
+        "- `ip access-list extended OFFICE`: make a list named `OFFICE`, or open it to change it. Its lines follow\n- `permit tcp <source> <destination> eq <port>`: let matching TCP traffic to that port through\n- `host <address>`: exactly that one address\n- `any`: every address\n- `show access-lists`: the lists, with their line numbers\n- A number in front of a new line, such as `15`, puts it between lines 10 and 20. Without one it goes to the end\n- `no 20`, typed inside a list: remove line 20"
       ],
       "steps": [
         {
@@ -73,7 +73,7 @@
         "Most access lists **remember nothing**. The answer to a question is a new packet coming from the other side, and the list there has to allow it too."
       ],
       "list": [
-        "- `ip access-group <name> in`: use a list on the traffic entering an interface\n- `established`: fits TCP packets of a conversation that has already begun. UDP has no such mark, so you name the server and the port the answer comes from\n- `access-class`, on the lines for signing in (`line vty 0 4`): who may sign in to the router itself, whichever of its addresses they use"
+        "- `ip access-group <name> in`: use a list on the traffic entering an interface\n- `established`: fits TCP packets of a conversation that has already begun. UDP has no such mark, so you name the server and the port the answer comes from\n- `access-class`, on the lines for signing in (`line vty 0 4`): who may sign in to the router itself, whichever of its addresses they use. It takes a list of sources: `access-class <name> in`\n- `ip access-list standard <name>`: a list that looks only at the source, such as `permit 10.8.9.0 0.0.0.15`"
       ],
       "then": [
         "Be careful with answers. The sender chooses the source port, so a line that lets in everything from port 53 lets in anybody who sets it. Name the server as well."
@@ -129,7 +129,7 @@
         "Think about how you are connected yourself. If a new list shuts you out, the change you need next is on the other side of it."
       ],
       "list": [
-        "- `reload in 10`: restart in ten minutes, which brings back what was saved. Cancel it when all is well\n- `write memory`: save your changes. A change counts as soon as you type it, and is lost at a restart unless you save it"
+        "- `reload in 10`: restart in ten minutes, which brings back what was saved. `reload cancel` calls it off when all is well. The router in this practice does not run a delayed restart\n- `write memory`: save your changes. A change counts as soon as you type it, and is lost at a restart unless you save it"
       ],
       "goals": [
         {

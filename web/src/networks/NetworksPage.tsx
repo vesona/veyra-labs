@@ -22,7 +22,7 @@ export default function NetworksPage() {
 }
 
 const greeting = (n: Node) => n.kind === 'host' ? [`This is ${n.name}. Try from here what it can reach. man lists the commands.`]
-  : [n.kind === 'router' && n.look ? `You may look around on ${n.name}, but change nothing.` : `You are signed in to ${n.name} as its administrator.`, 'A question mark lists what can come next, also in the middle of a line.']
+  : [n.kind === 'router' && n.look ? `You may look around on ${n.name}, but change nothing.` : `You are signed in to ${n.name} as its administrator.`, 'For many commands, a question mark lists what can come next.']
 
 function Desk({ job }: { job: Job }) {
   const [first] = useState(() => load(job))

@@ -57,6 +57,12 @@ const noOtherRights = (w: World) => sudoers(w).every((u) => admins.includes(u)) 
 const adminsWork = (w: World) => admins.every((u) => keyWorks(w, u, OFFICE) && inGroup(w.machines[SERVER], u, 'sudo'))
 const kept = [`/home/${LEFT}/.profile`, `/home/${LEFT}/notes/tracker-export.md`, `/home/${LEFT}/deploy.sh`]
 const filesKept = (w: World) => kept.every((f) => f in w.machines[SERVER].files)
+/** Devin has nothing to do with this: the account is there, and neither locked, ended nor without a shell. */
+const devinKept = (w: World) => {
+  const row = (path: string) => lines(w.machines[SERVER].files[path]?.text ?? '').find((l) => l.startsWith('devin:'))?.split(':')
+  const account = row('/etc/passwd'), secret = row('/etc/shadow')
+  return account?.[6] === '/bin/bash' && !!secret && !secret[1].startsWith('!') && !secret[7]
+}
 const both = (w: World, check: (w: World) => boolean) => check(w) && check(restarted(w))
 
 const job: Job = {
@@ -68,7 +74,7 @@ const job: Job = {
     'The test box is a computer outside our network, holding what Fox would have taken home. Sign in to it from the laptop with `ssh testbox`. From there, get into app-1 as Fox. Then do what an intruder does to stay: make an account of your own there and give it administrator rights.',
     'Then read what that left on app-1, and write an alert rule that would have warned us.',
     'Last, close what you opened. Fox must not get in any more, your test account must not be usable, and only you and Marta may have administrator rights. Check from the test box.',
-    'The auditors want the files in Fox’s home folder kept. You and Marta sign in from the office with your keys, and that must keep working.',
+    'The auditors want the files in Fox’s home folder kept. You and Marta sign in from the office with your keys, and that must keep working. Devin, our developer, keeps their account.',
   ],
   hints: [
     'Start on the test box: `ls` shows what is there. `ssh -i <file> user@server` signs in with a key file. `sudo useradd -m <name>` makes an account, and `sudo usermod -aG sudo <name>` adds it to a group.',
@@ -129,6 +135,7 @@ const job: Job = {
       (w) => (!closed(w) ? 'There is still a way to sign in as Fox.' : 'It holds now, but not after app-1 restarts.')),
     task('Only you and Marta can use administrator rights', (w) => both(w, noOtherRights), 'Another account still has administrator rights, or the account your test made can still be used.'),
     task('Fox’s files are kept', filesKept, 'A file that was in Fox’s home folder is gone. It cannot be brought back. Start again.', true),
+    task('Devin’s account is as it was', devinKept, 'Devin’s account was removed, locked, ended or left without a shell. It was not part of this.', true),
     task('You and Marta can still sign in from the office', (w) => both(w, adminsWork), 'One of you cannot sign in with a key from the office, or has lost administrator rights.'),
     task('You checked from outside that both ways are closed', (w) => w.past.includes(REFUSED) && w.past.includes(REFUSED_KEY) && closed(w),
       'Try Fox’s sign-in from the test box after closing it, every way the test box has.'),

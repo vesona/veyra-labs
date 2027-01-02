@@ -68,15 +68,22 @@ const apart = (w: World) => PCS.every((from) => hears(w, from).every((to) => !PC
 /** The VLANs that exist anywhere, and the ones a computer is in. */
 const numbers = (w: World) => [...new Set(['sw1', 'sw2'].flatMap((s) => Object.keys(switchAt(w, s).running.vlans).map(Number)))]
 const closed = (w: World) => PCS.every((from) => numbers(w).every((v) => hears(w, from, v).every((to) => group(to) === group(from) && to !== 'r1')))
-/** The links that carry more than one VLAN: nothing may cross them that no computer is in. */
-const narrow = (w: World) => (['sw1/GigabitEthernet0/1', 'sw1/GigabitEthernet0/2', 'sw2/GigabitEthernet0/1']).every((at) => {
-  const cut = at.indexOf('/'), id = at.slice(0, cut), name = at.slice(cut + 1), port = switchAt(w, id).running.ports[name]
+/** The links that carry more than one VLAN, each with whether the server's network has to cross it: Studio and Accounts have
+ * computers on both floors, and the only server is downstairs. */
+const LINKS: [string, boolean][] = [['sw1/GigabitEthernet0/1', true], ['sw1/GigabitEthernet0/2', false], ['sw2/GigabitEthernet0/1', false]]
+const narrow = (w: World) => LINKS.every(([at, servers]) => {
+  const cut = at.indexOf('/'), id = at.slice(0, cut), name = at.slice(cut + 1), port = switchAt(w, id).running.ports[name], v = of(w)
   if (modeOf(w, id, name) !== 'trunk') return true
-  const used = new Set(['sw1/GigabitEthernet0/3', 'sw1/GigabitEthernet0/4', 'sw1/GigabitEthernet0/5', 'sw2/GigabitEthernet0/3', 'sw2/GigabitEthernet0/4']
-    .map((p) => switchAt(w, p.slice(0, 3)).running.ports[p.slice(4)].vlan))
-  return !!port.allowed && port.allowed.every((v) => used.has(v))
+  const needed = [v.studio, v.accounts, ...(servers ? [v.servers] : [])]
+  return !!port.allowed && port.allowed.every((vlan) => needed.includes(vlan))
 })
-const all = (w: World) => works(w, [...STUDIO_WORKS, ...ACCOUNTS_WORKS, ...ACROSS]) && apart(w) && closed(w) && narrow(w)
+/** The request gives the new VLAN a name, and each switch keeps its own. */
+const named = (w: World) => {
+  const names = ['sw1', 'sw2'].map((s) => switchAt(w, s).running.vlans[of(w).accounts]?.toUpperCase() ?? '')
+  // One switch may keep the number it was given as its name, but neither may call it something else.
+  return names.includes('ACCOUNTS') && names.every((n) => n === 'ACCOUNTS' || n.startsWith('VLAN0'))
+}
+const all = (w: World) => named(w) && works(w, [...STUDIO_WORKS, ...ACCOUNTS_WORKS, ...ACROSS]) && apart(w) && closed(w) && narrow(w)
 const first = (w: World, talks: Talk[]) => { const [from, to, flow] = talks.find((t) => !works(w, [t]))!; return `${w.nodes[from].name} cannot reach ${w.nodes[to].name}${flow.port ? ` on port ${flow.port}` : ''}.` }
 
 const SYMPTOM = ['Also, Studio 2 upstairs has reached nothing since the desks were moved.', 'Also, Studio 2 upstairs has reached nothing since somebody tidied the switches last week.', 'Also, since yesterday nobody in Studio can open the file server.']
@@ -87,7 +94,7 @@ export const floors: Job = {
     const v = of(w)
     return [`An architecture studio has two floors, one switch on each, and one router. Accounts moves in on Monday, with a PC on each floor. They get VLAN ${v.accounts}, named ACCOUNTS. Their PCs already have their addresses.`,
       'Accounts must reach each other, the file server and the Studio. Studio and Accounts stay separate networks: a broadcast from one is never heard by the other.',
-      'A link between switches, or to the router, carries only the VLANs that computers here are in. A computer’s own port gives it its department’s network and no other.',
+      'A link between switches, or to the router, carries only the VLANs that have to cross it: a department with no computer upstairs does not go upstairs. A computer’s own port gives it its department’s network and no other.',
       SYMPTOM[w.round % rounds.length],
       'Save all three devices. The building has a power cut planned.']
   },
@@ -111,11 +118,11 @@ export const floors: Job = {
   ],
   tasks: [
     task('Studio works on both floors', (w) => works(w, STUDIO_WORKS), (w) => first(w, STUDIO_WORKS)),
-    task('Accounts works on both floors', (w) => works(w, ACCOUNTS_WORKS), (w) => first(w, ACCOUNTS_WORKS)),
+    task('Accounts works on both floors', (w) => works(w, ACCOUNTS_WORKS) && named(w), (w) => (works(w, ACCOUNTS_WORKS) ? `VLAN ${of(w).accounts} is not named ACCOUNTS.` : first(w, ACCOUNTS_WORKS))),
     task('Studio and Accounts reach each other', (w) => works(w, ACROSS), (w) => first(w, ACROSS)),
     task('Each department is a network of its own', apart, 'A broadcast from one department, or the file server’s network, is heard by another.', true),
     task('A computer’s port gives no other network', closed, 'A computer that tags its own frames can get into a VLAN that is not its own.', true),
-    task('The links carry only what is used', narrow, 'A link between devices would also carry a VLAN that no computer here is in.', true),
+    task('The links carry only what is used', narrow, 'A link between devices would also carry a VLAN that has no business on it.', true),
     task('It is saved', (w) => all(restarted(w)), 'After a restart, not all of this is true. Finish the rest first, then save on all three.'),
   ],
   after: ['Two ways route between VLANs: a router with one subinterface for each, as here, or a switch that can route, with one virtual interface for each. Larger sites mostly use the second, because traffic between VLANs does not have to go out to a router and back.',

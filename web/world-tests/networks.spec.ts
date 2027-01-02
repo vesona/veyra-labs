@@ -232,7 +232,7 @@ const floorsRound = [{ studio: 10, accounts: 20, servers: 30, block: '10.44' }, 
 const moveIn = (round: number) => {
   const v = floorsRound[round]
   return {
-    repair: [`sw2:\ninterface g0/3\nswitchport access vlan ${v.studio}`, `sw1:\ninterface g0/2\nswitchport trunk allowed vlan add ${v.studio}`, `r1:\ninterface g0/0.${v.studio}\nencapsulation dot1q ${v.studio}`][round],
+    repair: [`sw2:\ninterface g0/3\nswitchport access vlan ${v.studio}`, `sw1:\ninterface g0/2\nswitchport trunk allowed vlan add ${v.studio}\nswitchport trunk allowed vlan remove ${v.servers}`, `r1:\ninterface g0/0.${v.studio}\nencapsulation dot1q ${v.studio}`][round],
     down: `sw1:\nvlan ${v.accounts}\nname ACCOUNTS\ninterface g0/4\nswitchport mode access\nswitchport access vlan ${v.accounts}\ninterface range g0/1 - 2\nswitchport trunk allowed vlan add ${v.accounts}`,
     up: `sw2:\nvlan ${v.accounts}\ninterface g0/4\nswitchport access vlan ${v.accounts}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.accounts}`,
     route: `r1:\ninterface g0/0.${v.accounts}\nencapsulation dot1q ${v.accounts}\nip address ${v.block}.${v.accounts}.1 255.255.255.0`,
@@ -248,7 +248,7 @@ test('VLANs: four ways, every round', () => {
     solves('floors', joined(m.repair, m.down, m.up, m.native), round)
     solves('floors', joined(m.repair, m.down, m.up, m.tagged), round)
     // A list written out in full, and other numbers for the subinterface.
-    solves('floors', joined(m.repair, m.down.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts},${v.servers}`), m.up.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts}`), m.route.replace(`g0/0.${v.accounts}`, 'g0/0.7')), round)
+    solves('floors', joined(m.repair, m.down.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts},${v.servers}`) + `\ninterface g0/2\nswitchport trunk allowed vlan ${v.studio},${v.accounts}`, m.up.replace(`allowed vlan add ${v.accounts}`, `allowed vlan ${v.studio},${v.accounts}`), m.route.replace(`g0/0.${v.accounts}`, 'g0/0.7')), round)
   }
 })
 test('VLANs: half-right answers are refused', () => {
@@ -452,4 +452,19 @@ exit
 zone-pair security C source servers destination outside
 service-policy type inspect C`, round)
   }
+})
+
+test('access lists: a filter for the router that is too wide, or lets in one admin only, is refused', () => {
+  const p = parts(0)
+  for (const vty of ['access-list 10 permit 10.20.10.16 0.0.0.15', 'access-list 10 permit 10.20.10.0 0.0.0.31', 'access-list 10 permit host 10.20.10.18'])
+    falls('rules', joined(p.label, p.gone, p.servers, `${vty}\nline vty 0 4\naccess-class 10 in`), [/CORE over SSH/, /saved/])
+})
+test('VLANs: the name in the request is looked at', () => {
+  const m = moveIn(0), text = (down: string) => joined(m.repair, down, m.up, m.route)
+  falls('floors', text(m.down.replace('name ACCOUNTS\n', '')), [/Accounts works/, /saved/])
+  falls('floors', text(m.down.replace('ACCOUNTS', 'SALES')), [/Accounts works/, /saved/])
+})
+test('VLANs: a link carries nothing that has no business on it', () => {
+  const m = moveIn(0), v = floorsRound[0]
+  falls('floors', joined(m.repair, m.down.replace(`add ${v.accounts}`, `add ${v.accounts},${v.servers}`), `${m.up}\nvlan ${v.servers}\ninterface g0/1\nswitchport trunk allowed vlan add ${v.servers}`, m.route), [/links carry/, /saved/])
 })

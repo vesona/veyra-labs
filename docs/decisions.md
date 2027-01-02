@@ -184,8 +184,8 @@ differ by up to a third, sometimes double. Nothing was measured on a laptop or o
 - **The browser is extra.** A normal tab 39 to 61 MB; a 3D place 150 to 300 MB plus 0.9 to 1.45 GB of graphics memory
   (headless Edge).
 - **What may be claimed.** "About 35 MB at start, 50 to 80 MB in use, not counting your browser."
-- **Since then.** 0.6.8 uses about 62 MB a minute after start, and 0.6.7 about 64 MB (Windows, private working set, empty data,
-  2027-01-01). The README says about 60 MB.
+- **Since then.** 0.6.9 uses about 66 MB a minute after start, and 0.6.8 about 65 MB measured the same way (Windows, 2027-01-02).
+  The day before, 0.6.8 gave about 62 MB and 0.6.7 about 64 MB (private working set, empty data). The README says about 65 MB.
 - **Considered.** Workstation garbage collection (lower peak, about 56 MB, but higher start, 41 MB). Nothing changed.
 - **Not measured.** Real virtual machines, a local AI model, SOC shifts.
 

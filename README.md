@@ -52,9 +52,9 @@ can help you think, if you want one. You can also choose an online service with 
 
 ## Small and quick
 
-The Windows download is **about 38 MB**. It is one program, and there is nothing else to install. The six 3D
+The Windows download is **about 37 MB**. It is one program, and there is nothing else to install. The six 3D
 places, the music and the simulated servers are all in it. It opens in your web browser. The app itself uses
-about 60 MB of memory at start, not counting your browser. Every room, object and person in
+about 65 MB of memory at start, not counting your browser. Every room, object and person in
 3D is built in code, so there are no model files.
 
 ## One job, from the first sign to the fix

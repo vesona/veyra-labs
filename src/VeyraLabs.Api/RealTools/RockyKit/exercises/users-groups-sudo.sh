@@ -1,5 +1,5 @@
 TITLE="Users, groups, password rules, sudo and a shared folder"
-AREA=users MINUTES=12
+AREA=users
 
 setup() {
   local u g

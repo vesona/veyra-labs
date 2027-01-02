@@ -3,7 +3,6 @@
 # A task is one file in exercises/ with:
 #   TITLE="..."   shown in the list
 #   AREA=name     one word
-#   MINUTES=20    the time to aim for
 #   REBOOT=no     yes: check only counts after a real restart
 #   start()       builds the task from nothing and prints what to do
 #   check()       calls ok / no; reads the finished state, never the commands typed

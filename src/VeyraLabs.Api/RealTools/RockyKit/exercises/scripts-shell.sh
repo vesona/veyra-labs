@@ -1,5 +1,5 @@
 TITLE="Write a shell script that takes arguments"
-AREA=scripts MINUTES=12 REBOOT=no
+AREA=scripts REBOOT=no
 
 setup() {
   rm -f /usr/local/bin/sizes /usr/local/bin/tally /usr/local/bin/report

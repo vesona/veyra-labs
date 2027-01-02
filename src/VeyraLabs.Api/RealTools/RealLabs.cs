@@ -19,7 +19,7 @@ public sealed record RealState(string[] Vmx, string Address = "", string? Finger
 }
 
 /// <summary>A task, and whether it has been passed here.</summary>
-public sealed record RealTaskView(string Id, string Title, string Area, int Minutes, bool Restart, bool Passed);
+public sealed record RealTaskView(string Id, string Title, string Area, bool Restart, bool Passed);
 
 /// <param name="Setup">"none", "building", "interrupted" or "ready".</param>
 /// <param name="WorkOn">The machine the learner works on.</param>
@@ -86,7 +86,7 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         var setup = _building == id ? "building" : state is null ? "none" : state.Building ? "interrupted" : state.Ready ? "ready" : "none";
         var passed = state?.Passed ?? [];
         return new(exercise,
-            [.. kit.Tasks.Select(t => new RealTaskView(t.Id, t.Title, t.Area, t.Minutes, t.Restart, passed.Contains(t.Id)))],
+            [.. kit.Tasks.Select(t => new RealTaskView(t.Id, t.Title, t.Area, t.Restart, passed.Contains(t.Id)))],
             pc.Check(exercise, chosen.Folder!, chosen.Limits!, kit.System.Ready),
             setup, state?.Vmx.Length > 0, state?.Vmx ?? [], state?.Address ?? "", chosen.Folder!, kit.System.Ready,
             File.Exists(keyPath + ".pub")

@@ -4,7 +4,7 @@ using VeyraLabs.Api.Labs.Vmware;
 namespace VeyraLabs.Api.RealTools;
 
 /// <summary>One thing to practice on the machines of an exercise.</summary>
-public sealed record RealTask(string Id, string Title, string Area, int Minutes, bool Restart);
+public sealed record RealTask(string Id, string Title, string Area, bool Restart);
 
 /// <summary>A requirement the machine was checked for.</summary>
 public sealed record RealCheck(string Label, bool Passed);

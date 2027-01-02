@@ -1,5 +1,5 @@
 TITLE="Edit a file quickly and exactly in vim"
-AREA=tools MINUTES=6 REBOOT=no
+AREA=tools REBOOT=no
 
 setup() {
   dnf -q -y install vim-enhanced >/dev/null || return 1

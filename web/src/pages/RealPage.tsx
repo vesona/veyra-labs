@@ -17,7 +17,7 @@ type Exercise = {
   signIn: string | null
   steps: { title: string; text: string; link: string | null }[]
 }
-type Task = { id: string; title: string; area: string; minutes: number; restart: boolean; passed: boolean }
+type Task = { id: string; title: string; area: string; restart: boolean; passed: boolean }
 type View = {
   exercise: Exercise; tasks: Task[]
   pc: { lines: { label: string; ok: boolean; detail: string; link: string | null }[]; blocker: string; warning: string }
@@ -302,7 +302,7 @@ function Tasks({ data, url, busy, run }: Part) {
                     className="flex w-full cursor-pointer items-center gap-2 py-1.5 text-left hover:text-accent">
                     <Port state={task.passed ? 'on' : text[task.id] || results[task.id] ? 'open' : 'off'} />
                     <span className="flex-1">{task.title}</span>
-                    <span className="text-sm whitespace-nowrap text-muted">{task.passed ? 'Passed' : `${task.minutes} min`}</span>
+                    {task.passed && <span className="text-sm whitespace-nowrap text-muted">Passed</span>}
                   </button>
                   {open === task.id && (
                     <div className="appear mb-3 ml-6 space-y-3">

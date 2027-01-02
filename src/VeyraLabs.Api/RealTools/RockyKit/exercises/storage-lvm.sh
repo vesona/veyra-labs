@@ -1,5 +1,5 @@
 TITLE="Build a logical volume from a blank disk"
-AREA=storage MINUTES=8
+AREA=storage
 DISK=$(disk 1)
 
 setup() {

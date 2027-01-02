@@ -3,7 +3,6 @@
 # An exercise is one file in exercises/ with:
 #   TITLE="..."        shown in the list
 #   AREA=storage       one word
-#   MINUTES=10         the time to aim for
 #   REBOOT=yes         yes: check only counts after a real reboot
 #   SERVERB=no         yes: needs the second machine
 #   setup()  prepares the machine (safe to run again)

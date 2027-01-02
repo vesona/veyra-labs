@@ -28,11 +28,7 @@ public sealed class RealToolsTests : IDisposable
         File.WriteAllText(KeyPath + ".pub", Key + "\n");
     }
 
-    public void Dispose()
-    {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        Directory.Delete(_data, true);
-    }
+    public void Dispose() => TestFolder.Remove(_data);
 
     private string KeyPath => Path.Combine(_data, "ssh", "veyralabs_ed25519");
     private string VmFolder => Path.Combine(_data, "vms");
@@ -72,7 +68,6 @@ public sealed class RealToolsTests : IDisposable
         {
             Assert.NotEmpty(t.Title);
             Assert.NotEmpty(t.Area);
-            Assert.InRange(t.Minutes, 1, 60);
         });
         Assert.False(tasks.Single(t => t.Id == "tools-jobs").Restart);
         Assert.Contains(tasks, t => t.Restart);
@@ -178,8 +173,8 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
-    public void A_task_is_shown_without_the_commands_the_buttons_replace() => Assert.Equal("Aim for 6 minutes.\n\nFind it.",
-        RockyKit.Tidy("Preparing...\n\n== A title (tools-jobs) ==\nAim for 6 minutes.\n\nFind it.\n\nWhen you are done, run: sudo rhcsa check tools-jobs\n"));
+    public void A_task_is_shown_without_the_commands_the_buttons_replace() => Assert.Equal("Find it.",
+        RockyKit.Tidy("Preparing...\n\n== A title (tools-jobs) ==\n\nFind it.\n\nWhen you are done, run: sudo rhcsa check tools-jobs\n"));
 
     [Fact]
     public void A_key_that_could_change_the_install_script_is_refused() =>
@@ -247,7 +242,7 @@ public sealed class RealToolsTests : IDisposable
         Assert.Equal([new("the job is running", true), new("it has ended", false)], failed.Checks);
         Assert.StartsWith("NOT YET", failed.Text);
 
-        _machines.CheckAnswer = new(0, "ok  the job is running\n\nPASS in 2 min 3 s (aim: 6 min)\n", "");
+        _machines.CheckAnswer = new(0, "ok  the job is running\n\nPASS in 2 min 3 s\n", "");
         Assert.True((await real.CheckAsync(Id, "tools-jobs", CancellationToken.None)).Passed);
         Assert.True(real.View(Id).Tasks.Single(t => t.Id == "tools-jobs").Passed);
         Assert.Contains("sudo -S -p '' rhcsa check tools-jobs", _machines.Commands);

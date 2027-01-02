@@ -1,5 +1,5 @@
 TITLE="Find, filter, link and archive"
-AREA=tools MINUTES=10 REBOOT=no
+AREA=tools REBOOT=no
 
 setup() {
   dnf -q -y install tar bzip2 gzip >/dev/null || return 1

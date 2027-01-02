@@ -1,5 +1,5 @@
 TITLE="Foreground, background and priority"
-AREA=tools MINUTES=6 REBOOT=no
+AREA=tools REBOOT=no
 
 setup() {
   pkill -f '/usr/local/bin/slowjob' 2>/dev/null

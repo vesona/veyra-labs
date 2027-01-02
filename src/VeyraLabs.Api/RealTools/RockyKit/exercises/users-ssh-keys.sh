@@ -1,5 +1,5 @@
 TITLE="Log in to another server with a key"
-AREA=users MINUTES=8 SERVERB=yes
+AREA=users SERVERB=yes
 
 setup() {
   lab_net || return 1

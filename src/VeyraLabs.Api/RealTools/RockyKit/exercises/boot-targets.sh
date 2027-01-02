@@ -1,5 +1,5 @@
 TITLE="Boot targets: by default, and once from the boot menu"
-AREA=boot MINUTES=10
+AREA=boot
 
 setup() {
   systemctl set-default graphical.target >/dev/null 2>&1

@@ -1,5 +1,5 @@
 TITLE="Time source, lasting logs and a tuning profile"
-AREA=deploy MINUTES=8 SERVERB=yes
+AREA=deploy SERVERB=yes
 
 setup() {
   lab_net || return 1

@@ -1,5 +1,5 @@
 TITLE="A web server that SELinux is holding back"
-AREA=security MINUTES=12
+AREA=security
 
 setup() {
   dnf -q -y install httpd policycoreutils-python-utils >/dev/null || return 1

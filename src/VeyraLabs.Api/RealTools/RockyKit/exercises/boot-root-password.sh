@@ -1,5 +1,5 @@
 TITLE="Get back in: the root password is lost"
-AREA=boot MINUTES=8
+AREA=boot
 
 setup() {
   remember NEWPASS "$(pick Harbor Maple Quartz Falcon)-$((RANDOM % 90 + 10))x"

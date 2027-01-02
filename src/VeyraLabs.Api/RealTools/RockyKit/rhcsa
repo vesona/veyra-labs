@@ -22,7 +22,7 @@ load() {
   ID=$1
   [ -f "$KIT/exercises/$ID.sh" ] || { echo "No exercise called '$ID'. See: rhcsa list"; exit 1; }
   unset -f setup task check giveup after_pass
-  MINUTES=10 REBOOT=yes SERVERB=no
+  REBOOT=yes SERVERB=no
   . "$KIT/exercises/$ID.sh"
 }
 
@@ -33,7 +33,7 @@ boot_id() { cat /proc/sys/kernel/random/boot_id; }
 show_task() {
   [ -f "$STATE/$ID.env" ] || { echo "Start it first: sudo rhcsa start $ID"; exit 1; }
   . "$STATE/$ID.env"
-  echo; echo "== $TITLE ($ID) =="; echo "Aim for $MINUTES minutes."; echo
+  echo; echo "== $TITLE ($ID) =="; echo
   task
   echo
   if [ "$REBOOT" = yes ]; then
@@ -80,7 +80,7 @@ case "${1:-}" in
     echo
     if [ "$FAILED" = 0 ]; then
       if declare -f after_pass >/dev/null; then after_pass; fi
-      echo "PASS in $((seconds / 60)) min $((seconds % 60)) s (aim: $MINUTES min)"
+      echo "PASS in $((seconds / 60)) min $((seconds % 60)) s"
       echo "$ID pass $seconds $(date +%F)" >> "$STATE/results.log"
     else
       echo "NOT YET: $FAILED of $((PASSED + FAILED)) checks failed. Fix them and check again."

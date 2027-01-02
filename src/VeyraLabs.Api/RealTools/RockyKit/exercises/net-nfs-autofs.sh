@@ -1,5 +1,5 @@
 TITLE="NFS mounts and autofs from another server"
-AREA=storage MINUTES=15 SERVERB=yes
+AREA=storage SERVERB=yes
 
 setup() {
   lab_net || return 1

@@ -1,5 +1,5 @@
 TITLE="Find the answer on the machine, without the internet"
-AREA=tools MINUTES=10 REBOOT=no
+AREA=tools REBOOT=no
 
 # question|accepted answer (extended regular expression, matched against the whole line)
 QUESTIONS=(

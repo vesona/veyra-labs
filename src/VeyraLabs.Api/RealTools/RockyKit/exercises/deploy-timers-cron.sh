@@ -1,5 +1,5 @@
 TITLE="Scheduled work: timer, cron and at, as time passes"
-AREA=deploy MINUTES=20
+AREA=deploy
 
 setup() {
   dnf -q -y install cronie at >/dev/null || return 1

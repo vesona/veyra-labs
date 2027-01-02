@@ -1,6 +1,5 @@
 TITLE="The file server is gone over IPv6"
 AREA=networking
-MINUTES=25
 REBOOT=no
 
 NET=$HOME_DIR/ipv6-net

@@ -1,5 +1,5 @@
 TITLE="Change the boot loader"
-AREA=boot MINUTES=7
+AREA=boot
 
 setup() {
   local k

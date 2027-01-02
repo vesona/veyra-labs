@@ -1,5 +1,5 @@
 TITLE="VFAT, ext4 and XFS, mounted by label"
-AREA=storage MINUTES=10
+AREA=storage
 DISK=$(disk 2)
 
 setup() {

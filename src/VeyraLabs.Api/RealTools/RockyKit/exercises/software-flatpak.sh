@@ -1,5 +1,5 @@
 TITLE="Flatpak: add a repository, install and remove applications"
-AREA=software MINUTES=6 SERVERB=yes
+AREA=software SERVERB=yes
 
 setup() {
   lab_net || return 1

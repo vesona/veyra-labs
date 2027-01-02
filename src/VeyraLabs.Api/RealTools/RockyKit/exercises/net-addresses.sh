@@ -1,5 +1,5 @@
 TITLE="Static IPv4, IPv6, names and DNS from nothing"
-AREA=network MINUTES=10
+AREA=network
 
 setup() {
   [ -n "${LAB_NIC:-}" ] || { echo "No practice network card was set up."; return 1; }

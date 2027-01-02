@@ -1,5 +1,5 @@
 TITLE="Add a partition and swap without losing data"
-AREA=storage MINUTES=10
+AREA=storage
 DISK=$(disk 1)
 
 setup() {

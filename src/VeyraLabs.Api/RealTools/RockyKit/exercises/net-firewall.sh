@@ -1,5 +1,5 @@
 TITLE="Firewall rules that last"
-AREA=network MINUTES=8
+AREA=network
 
 setup() {
   firewall-cmd -q --permanent --remove-service=http --remove-service=https --remove-service=ftp --remove-service=ntp 2>/dev/null

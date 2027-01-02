@@ -1,5 +1,5 @@
 TITLE="Add a package repository and install from it"
-AREA=software MINUTES=8 SERVERB=yes
+AREA=software SERVERB=yes
 
 setup() {
   lab_net || return 1

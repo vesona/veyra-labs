@@ -1,5 +1,5 @@
 TITLE="Rescue a server that no longer boots"
-AREA=boot MINUTES=10
+AREA=boot
 
 setup() {
   reset_disks

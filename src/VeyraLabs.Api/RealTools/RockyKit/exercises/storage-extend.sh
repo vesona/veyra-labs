@@ -1,5 +1,5 @@
 TITLE="Grow a full file system that has run out of volume group"
-AREA=storage MINUTES=7
+AREA=storage
 SPARE2=$(disk 2)
 
 setup() {

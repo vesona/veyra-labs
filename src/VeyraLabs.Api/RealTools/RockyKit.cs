@@ -37,12 +37,12 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
     public RealTask[] Tasks { get; } = [.. Names().Where(n => n.StartsWith(Files + "exercises/", StringComparison.Ordinal))
         .Select(n => ReadTask(Path.GetFileNameWithoutExtension(n), Text(n))).OrderBy(t => t.Area, StringComparer.Ordinal).ThenBy(t => t.Id, StringComparer.Ordinal)];
 
-    /// <summary>A task's name and time, from the first lines of its file.</summary>
+    /// <summary>A task's name and area, from the first lines of its file.</summary>
     public static RealTask ReadTask(string id, string script)
     {
         string Value(string name) => Regex.Match(script, $"""(?:^|\s){name}=(?:"([^"]*)"|(\S+))""", RegexOptions.Multiline) is { Success: true } m
             ? m.Groups[1].Value + m.Groups[2].Value : "";
-        return new(id, Value("TITLE"), Value("AREA"), int.TryParse(Value("MINUTES"), out var minutes) ? minutes : 10, Value("REBOOT") != "no");
+        return new(id, Value("TITLE"), Value("AREA"), Value("REBOOT") != "no");
     }
 
     private static IEnumerable<string> Names() =>

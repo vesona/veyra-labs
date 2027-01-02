@@ -76,17 +76,18 @@ function expire(w: Work, program: string, user: string, value: string): Done {
   return ok()
 }
 
+const USERMOD = 'usermod here does -aG, -G, -L, -U, -e and -s.'
 function usermod(w: Work): Done {
   const { given, loose } = read(w.words.flatMap((x) => (x === '-aG' || x === '-Ga' ? ['-a', '-G'] : [x])), ['-G', '--groups', '-e', '--expiredate', '-s', '--shell'])
   const no = needRoot(w, 'usermod'), user = loose.at(-1)
   if (no) return no
   const unknown = Object.keys(given).find((o) => !['-a', '--append', '-G', '--groups', '-e', '--expiredate', '-s', '--shell', '-L', '--lock', '-U', '--unlock'].includes(o))
-  if (unknown) return bad(`usermod: invalid option -- '${unknown.replace(/^-+/, '')}'`)
+  if (unknown) return bad(USERMOD)
   if (!user) return bad('Usage: usermod [options] LOGIN')
   if (!exists(w.m, user)) return noUser('usermod', user)
   const groups = given['-G'] ?? given['--groups'], shell = given['-s'] ?? given['--shell'], end = given['-e'] ?? given['--expiredate']
   const locking = '-L' in given || '--lock' in given, unlocking = '-U' in given || '--unlock' in given
-  if (groups === undefined && shell === undefined && end === undefined && !locking && !unlocking) return bad('usermod here does -aG, -G, -L, -U, -e and -s.')
+  if (groups === undefined && shell === undefined && end === undefined && !locking && !unlocking) return bad(USERMOD)
   if (groups !== undefined) {
     const { asked, gone } = groupsAsked(w, groups)
     if (gone) return bad(`usermod: group '${gone}' does not exist`)

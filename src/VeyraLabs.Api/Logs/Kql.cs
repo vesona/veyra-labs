@@ -157,7 +157,7 @@ internal sealed class KqlParser
                 tokens.Add(new Token(TokenKind.Symbol, c.ToString(), null, start, i));
                 continue;
             }
-            if (c == '.') throw new KqlException("A point cannot stand here. Text goes in quotes, such as \"10.\". Without quotes, two points are only used in between (low .. high).");
+            if (c == '.') throw new KqlException("A dot cannot stand here. Text goes in quotes, such as \"10.\". Without quotes, two dots are only used in between (low .. high).");
             if (c == '&') throw new KqlException("& is not used here. To ask for two things at once, write and.");
             throw new KqlException($"\"{c}\" is not something a query can hold here.");
         }

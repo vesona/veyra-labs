@@ -192,6 +192,11 @@ work** looks at the result.
 shows what this computer needs, can make the server, and then shows which software is missing on it, with its size. Nothing is
 downloaded or installed before you say yes.
 
+## Real Docker and Podman
+
+**Docker and Podman**, in the Problems menu and under Find practice, works the same way: one Rocky Linux server in VMware with both
+tools, and a task that is checked after you restart it. The lesson **Docker and Podman: what really differs** is typed on that server.
+
 ## RHCSA practice
 
 Choose **Rocky Linux** at the top. **Today** then shows the study plan, and **Problems** has the tasks and six timed mock exams

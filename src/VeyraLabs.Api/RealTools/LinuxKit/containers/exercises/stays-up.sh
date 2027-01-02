@@ -17,7 +17,6 @@ listener() { ss -ltnpH "sport = :$1" | grep -o 'pid=[0-9]*' | head -1 | cut -d= 
 clear_containers() {
   local unit service ids home=/home/$LEARNER
   for unit in $(grep -lsE 'podman|docker' "$home"/.config/systemd/user/*.service /etc/systemd/system/*.service); do
-    case $unit in */container-kit-*) continue ;; esac
     if [[ $unit == "$home"/* ]]; then as_learner systemctl --user disable --now "${unit##*/}" >/dev/null 2>&1
     else systemctl disable --now "${unit##*/}" >/dev/null 2>&1; fi
     rm -f -- "${unit:?}"

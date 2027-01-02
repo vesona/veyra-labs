@@ -170,7 +170,8 @@ public sealed partial class JobAds(AiClient ai, Store store, ExerciseLibrary lib
         }
         work.AddRange(tuning.List().Rules.Select(r => new Work(new("tuning", $"tuning.{r.Rule.Id}"), ["log-analysis", "incident-response"], null, 2,
             r.Solved.Length > 0, false, true)));
-        work.AddRange(RealExercise.All.Select(e => new Work(new("machines", e.Id), [], e.Os, e.Difficulty,
+        // One about a single topic counts for that topic. The RHCSA one covers many, so a pass there only says Linux.
+        work.AddRange(RealExercise.All.Select(e => new Work(new("machines", e.Id), e.Skills.Length == 1 ? SkillAreas.Of(e.Skills) : [], e.Os, e.Difficulty,
             real.State(e.Id)?.Passed is { Length: > 0 }, false, false)));
         return work;
     }

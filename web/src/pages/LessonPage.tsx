@@ -247,7 +247,7 @@ const practiceTo = (p: Practice) => p.investigation ? `/soc?view=investigations#
 const workOf = (lesson: LessonView) => [
   ...lesson.practice.map((p) => ({ id: p.id, title: p.title, solved: p.solved, kind: kindOf(p), to: practiceTo(p) })),
   ...(lesson.jobs ?? []).flatMap(({ id, solved }) => terminalJobs.filter((j) => j.id === id).map((j) => ({ id, title: j.title, solved, kind: j.where, to: j.to }))),
-  ...(lesson.real ?? []).map(({ id, title }) => ({ id, title, solved: false, kind: 'Real machine', to: `/real/${id}` })),
+  ...(lesson.real ?? []).map(({ id, title, solved }) => ({ id, title, solved, kind: 'Real machine', to: `/real/${id}` })),
 ]
 
 function Lesson({ id }: { id: string }) {

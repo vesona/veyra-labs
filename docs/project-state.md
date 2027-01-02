@@ -21,16 +21,16 @@ same. 0.6.7 can't read those open problems afterward.
 
 ## Coming in 0.6.9 (not pushed)
 
-With it there are 173 lessons, 20 terminal jobs (8 on networks, 6 on security, 6 in the cloud), 24 tasks on real machines (23 RHCSA,
-1 on routers), six log searches and three alert rules. Everything else counts as in 0.6.8. For whoever works on it next:
+With it there are 174 lessons, 20 terminal jobs (8 on networks, 6 on security, 6 in the cloud), 25 tasks on real machines (23 RHCSA,
+1 on routers, 1 on containers), six log searches and three alert rules. Everything else counts as in 0.6.8. For whoever works on it next:
 
 - **Log search** (`Logs`, [behaviour](behaviour/log-search.md)) reads a part of KQL. Compared with Microsoft's emulator, not with
   Sentinel.
 - **Attack and defend** jobs are in `web/src/security`. The shared shell there can sign in as another account.
 - **Switches** (`web/src/networks/vlans.ts`, `layer2.ts`) and the zone firewall (`firewall.ts`) follow Cisco's documentation. No real
   Cisco device was used.
-- **Real machines:** a new exercise is content only ([real-exercise.md](agents/real-exercise.md)). The router exercise ran on real
-  Rocky Linux in the cloud, never in VMware.
+- **Real machines:** a new exercise is content only ([real-exercise.md](agents/real-exercise.md)). The router exercise and the
+  Docker and Podman one ran on real Rocky Linux in the cloud, never in VMware.
 - **Where to work** is one piece for problems and projects (`web/src/components/WhereToWork.tsx`, [vms.md](behaviour/vms.md)).
 - A new address in the code must be in `web/src/lib/online.json`, which the Privacy and data page shows. A test says so.
 - Not done: log search over the companies of the alert queue, more tables, Wazuh on a real VM.

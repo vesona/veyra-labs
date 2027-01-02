@@ -22,6 +22,10 @@
 - An exercise now names the software its machine needs. The page shows what is missing and what it costs, installs it
   when you say yes, and lists the commands if you would rather do it yourself.
 
+**Real Docker and Podman**
+- A new exercise on one Rocky Linux server in VMware: keep the same page online with both tools, also after a restart.
+  A lesson goes with it, "Docker and Podman: what really differs", which you type on that server.
+
 **Cloud**
 - A new job, "Nobody can say who did it": read the account's history, shut an intruder out, then set up a record and
   alerts. A lesson goes with it, "Who changed what in AWS".

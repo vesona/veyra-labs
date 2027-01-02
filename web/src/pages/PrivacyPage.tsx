@@ -90,7 +90,7 @@ export default function PrivacyPage() {
           <li><b>Host-only is not total isolation:</b> the VM can still reach services on your computer that listen on that network.</li>
           <li><b>Snapshots</b> (saved states of a VM): it makes one clean baseline to go back to. A problem you save half done gets one too, which is removed when you finish it or give up. The app never deletes the baseline or a snapshot of yours.</li>
           <li><b>VMs the app makes for you</b> start from Ubuntu's official image, use NAT (internet through your computer) while they install, then move to host-only.</li>
-          <li><b>Practice machines with Rocky Linux</b> (for the RHCSA tasks and for real routers) are different: they stay on NAT, so they can reach the internet, and their passwords are publicly known (<code>student</code>, and <code>redhat</code> for root on the RHCSA machines).</li>
+          <li><b>Practice machines with Rocky Linux</b> (for the RHCSA tasks, for real routers, and for Docker and Podman) are different: they stay on NAT, so they can reach the internet, and their passwords are publicly known (<code>student</code>, and <code>redhat</code> for root on the RHCSA machines).</li>
           <li><b>Extra software</b> that an exercise needs, such as Docker, is installed inside that machine when you press Install, not on your computer. It comes from its makers, at the addresses above.</li>
           <li>It does not delete your VMs. Forgetting one only removes it from the app.</li>
         </List>

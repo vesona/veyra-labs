@@ -104,6 +104,23 @@ public sealed class JobAdTests : IDisposable
     }
 
     [Fact]
+    public async Task A_task_passed_on_a_real_machine_counts_for_its_topic_and_shows_as_solved_in_its_lesson()
+    {
+        Directory.CreateDirectory(_data);
+        using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseSetting("VEYRALABS_DATA", _data));
+        var http = app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
+        async Task<bool> Solved() =>
+            (await http.GetFromJsonAsync<JsonElement>("/api/lessons/docker-and-podman")).GetProperty("real")[0].GetProperty("solved").GetBoolean();
+        Assert.Equal("missing", (await Rows(http, "Docker"))["containers"].Status);
+        Assert.False(await Solved());
+
+        await File.WriteAllTextAsync(Path.Combine(_data, "real-tools.json"), """{"docker-podman":{"vmx":[],"passed":["stays-up"]}}""");
+
+        Assert.Equal("shown", (await Rows(http, "Docker"))["containers"].Status);
+        Assert.True(await Solved());
+    }
+
+    [Fact]
     public async Task The_ad_is_not_sent_to_another_computer_without_a_yes()
     {
         using var app = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseSetting("VEYRALABS_DATA", _data));

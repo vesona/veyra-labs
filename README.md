@@ -16,10 +16,10 @@ working: you find out why and put it right. Then what you did is checked, includ
 - **20 jobs in a terminal in your browser**: a practice AWS account, routers, switches and firewalls, and server security
 - **RHCSA practice** on a simulated Rocky Linux 10 server: a study plan by day, 178 practice tasks and six timed mock
   exams, and 23 tasks on two real servers of your own
-- **Real routers** to repair, on one Linux server of your own
+- **Real routers** to repair, and **real Docker and Podman** to work with, each on a Linux server of your own
 - **33 security investigations**, SOC shifts with a queue of alerts, log searches and alert rules in KQL, and four network
   incidents
-- **173 lessons**, each with small goals to work out yourself, and **over 900 review questions**
+- **174 lessons**, each with small goals to work out yourself, and **over 900 review questions**
 - **21 build projects** and **26 scripting tasks** in Bash, PowerShell and Python
 - **A bench**: cable simulated servers, a switch and a router together and try anything, with no task and no grade
 - **6 places in 3D** to walk through, network operations shifts and a network builder

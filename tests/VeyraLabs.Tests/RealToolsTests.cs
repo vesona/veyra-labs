@@ -135,6 +135,14 @@ public sealed class RealToolsTests : IDisposable
     }
 
     [Fact]
+    public void Each_kit_made_of_content_names_its_own_machine()
+    {
+        var containers = new LinuxKit("containers", new RockyImage(new Published(), "unused"));
+        Assert.Equal(("netlab", "containerhost"), (Routers.WorkOn, containers.WorkOn));
+        Assert.True(Assert.Single(containers.Tasks).Restart);
+    }
+
+    [Fact]
     public void What_the_machine_has_is_read_from_its_answer()
     {
         var programs = RealExercise.Get("real-routers").Programs;

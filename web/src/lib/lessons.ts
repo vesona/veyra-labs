@@ -40,7 +40,7 @@ export type LessonView = {
   /** What the lesson relies on. Empty: it needs nothing. Missing: not written for it. */
   before?: { id: string; title: string; need: string }[] | null
   after: { id: string; title: string }[]; following: { id: string; title: string } | null
-  completed: boolean; marked: boolean; points: number; sources: SourcePage[]; drills: 'networking' | 'linux-permissions' | null; /** Its commands only read, and are typed on the learner's own Windows PC. */ ownPc?: boolean; /** It has the simulated Windows Server beside it. */ practiceServer?: boolean; /** That machine is a Windows PC. */ practicePc?: boolean; builder?: boolean; logSearch?: boolean; jobs?: { id: string; solved: boolean }[]; real?: { id: string; title: string }[]
+  completed: boolean; marked: boolean; points: number; sources: SourcePage[]; drills: 'networking' | 'linux-permissions' | null; /** Its commands only read, and are typed on the learner's own Windows PC. */ ownPc?: boolean; /** It has the simulated Windows Server beside it. */ practiceServer?: boolean; /** That machine is a Windows PC. */ practicePc?: boolean; builder?: boolean; logSearch?: boolean; jobs?: { id: string; solved: boolean }[]; real?: { id: string; title: string; solved: boolean }[]
   /** Listed under Operations, with the work it teaches for. */ operations?: boolean
   /** The operating system it is about. */ os: string
   /** The practice machine beside the lesson. Null for a lesson that has none. */ machine?: PracticeMachine | null

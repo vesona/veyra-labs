@@ -187,7 +187,7 @@
     }
   ],
   "checks": [
-    { "id": "who-runs", "prompt": "The `dockerd` service is stopped. What can you still do?", "answer": "Run a new container with Podman", "wrong": ["Run a new container with Docker", "List Docker's containers", "Nothing with containers at all"], "why": "Docker's command needs its daemon. Podman has none and starts containers itself." },
+    { "id": "who-runs", "prompt": "Docker's daemon is broken and cannot start. What can you still do?", "answer": "Run a new container with Podman", "wrong": ["Run a new container with Docker", "List Docker's containers", "Nothing with containers at all"], "why": "Docker's command needs its daemon. Podman has none and starts containers itself." },
     { "id": "not-listed", "prompt": "`sudo podman ps` shows nothing, but your container is running. Why?", "answer": "Root's Podman and yours are separate", "wrong": ["`sudo` stops running containers", "`ps` only lists stopped containers", "Rootless containers are hidden from everyone"], "why": "Each account's Podman keeps its own containers. Ask the one that started it." },
     { "id": "low-port", "prompt": "A rootless Podman container must serve a web page. Which port can it publish by default?", "answer": "8443", "wrong": ["80", "443", "22"], "why": "An ordinary account may listen only from port 1024 up, unless the server's setting is changed." },
     { "id": "label", "prompt": "A rootless container may not read the folder you mounted in it, though the file permissions allow reading. What is the likely cause here?", "answer": "The folder's SELinux label", "wrong": ["The image's tag", "The published port", "The container's name"], "why": "SELinux decides by label. `:Z` on the mount gives the folder one the container may use." },

@@ -119,7 +119,8 @@ public sealed record Practice(string Id, string Title, int Difficulty, bool Proj
 public sealed record LessonJob(string Id, bool Solved);
 public sealed record LessonLink(string Id, string Title);
 /// <summary>An exercise on a real machine that the lesson leads to.</summary>
-public sealed record RealLink(string Id, string Title);
+/// <param name="Solved">One of its tasks was passed here.</param>
+public sealed record RealLink(string Id, string Title, bool Solved);
 public sealed record LessonView(string Id, string Title, string Skill, int Difficulty, int Minutes, string Summary,
     LessonPart[] Parts, CheckQuestion[] Checks, Practice[] Practice, LessonLink[] After, LessonLink? Following,
     bool Completed, int Points, SourcePage[] Sources, string? Drills, bool Builder, bool LogSearch, LessonJob[] Jobs, bool Operations, string Os, MachineView? Machine,
@@ -180,7 +181,7 @@ public static class LessonLibrary
 }
 
 /// <summary>Lessons, their knowledge checks and what to read next. Nothing here needs a model.</summary>
-public sealed partial class LessonService(Store store, ExerciseLibrary library, AttemptService attempts)
+public sealed partial class LessonService(Store store, ExerciseLibrary library, AttemptService attempts, RealLabs real)
 {
     private static Lesson Get(string id) => LessonLibrary.Find(id) ?? throw new LabException("There is no lesson of that name.", 404);
 
@@ -258,7 +259,7 @@ public sealed partial class LessonService(Store store, ExerciseLibrary library, 
             passed || marked, Scoring.LessonPoints, LessonSources.For(lesson.Id), DrillsFor(lesson), lesson.Builder, lesson.LogSearch,
             lesson.Jobs.Select(j => new LessonJob(j, runs.Any(r => r.LessonId == PlaceJobs.Prefix + j))).ToArray(), lesson.Operations, lesson.Os, LessonMachines.View(lesson), lesson.Pitfalls,
             lesson.Before?.Select(b => new PriorLink(b.Lesson, Get(b.Lesson).Title, b.Need)).ToArray(), lesson.OwnPc, lesson.PracticeServer, lesson.PracticePc, marked,
-            [.. lesson.Real.Select(r => new RealLink(r, RealExercise.Get(r).Title))]);
+            [.. lesson.Real.Select(r => new RealLink(r, RealExercise.Get(r).Title, real.State(r)?.Passed is { Length: > 0 }))]);
     }
 
     /// <summary>Marks a lesson as done by hand, or takes the mark back. Passed checks are never touched.</summary>

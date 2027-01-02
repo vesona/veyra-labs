@@ -14,7 +14,7 @@
   { "host": "download.docker.com", "group": "vm", "when": "You press Install for an exercise that needs Docker.", "what": "Downloads Docker's own packages." },
   { "host": "github.com", "group": "vm", "when": "You press Install for an exercise with real routers.", "what": "Downloads Containerlab, which builds the practice network. GitHub may send it from release-assets.githubusercontent.com." },
   { "host": "quay.io", "group": "vm", "when": "You press Install for an exercise with real routers.", "what": "Downloads the image of the FRR router software. It may come from cdn01.quay.io, cdn02.quay.io or cdn03.quay.io." },
-  { "host": "registry-1.docker.io", "group": "vm", "when": "You pull a web server image in the Docker and Podman practice.", "what": "Downloads the nginx image from Docker Hub. Its parts may come from another address of Docker's." },
+  { "host": "registry-1.docker.io", "group": "vm", "when": "You pull a web server image in the Docker and Podman practice.", "what": "Downloads the nginx image from Docker Hub. It asks auth.docker.io first, and the parts may come from another address of Docker's." },
   { "host": "raw.githubusercontent.com", "group": "vm", "when": "You run the setup command the app shows, inside your own VM.", "what": "Downloads the setup script." },
   { "host": "github.com", "group": "link", "when": "You click a link.", "what": "The source code, and the sources of some questions." },
   { "host": "www.vmware.com", "group": "link", "when": "You click a link.", "what": "Where to get VMware Workstation." },

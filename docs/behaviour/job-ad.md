@@ -22,7 +22,8 @@ rules are `Learning/JobAd.cs`; the words it looks for are `Learning/JobAdWords.c
 | Solved work to show | Something solved without hints, a job in a place, or a mock exam task |
 
 Only solved work counts. Lessons, questions and drills do not. Hints asked for in the places are not kept, so a solved
-job counts. Tasks passed on real machines count for Linux only. "Shown" says nothing about being ready for the job.
+job counts. A task passed on a real machine counts for Linux, and for
+its topic where the exercise has only one (containers, networking). "Shown" says nothing about being ready for the job.
 
 ## What is suggested
 

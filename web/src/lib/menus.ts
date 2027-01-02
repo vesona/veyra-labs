@@ -125,6 +125,7 @@ export const sections = [
       { to: '/settings/advanced', label: 'Advanced', note: 'Limits, history and reset' },
       { to: '/settings/storage', label: 'Storage', note: 'Space, memory and what you can remove' },
       { to: '/settings/storage#data', label: 'Your data', note: 'Moving, and clearing it' },
+      { to: '/settings/privacy', label: 'Privacy and data', note: 'What is stored, what goes online, and VMs' },
     ],
   },
 ]

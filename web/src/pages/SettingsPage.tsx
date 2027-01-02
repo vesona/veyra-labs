@@ -16,6 +16,7 @@ import AutoVmSection from '../components/AutoVmSection'
 import UpdateSection from '../components/UpdateSection'
 import { SettingsFrame } from '../components/settings'
 import { usePrefs } from '../lib/prefs'
+import PrivacyLink from '../components/PrivacyLink'
 
 declare const __VERSION__: string
 declare const __COPY__: string
@@ -92,6 +93,7 @@ export default function SettingsPage() {
               Veyra Labs can make the Rocky VMs for you: open <Link className="link" to="/real/rhcsa-two-machines">RHCSA on two real Rocky servers</Link>.
             </p>
           )}
+          <PrivacyLink about="vms" className="mt-3">The app signs in with its own key, with full administrator rights inside the VM.</PrivacyLink>
           {!status.vmrunFound && <Note tone="warn" className="mt-3">VMware Workstation was not found on this computer. Install it to use a real VM, then reload this page. Simulated practice works without it.</Note>}
 
           {!!labs.data?.length && (

@@ -6,6 +6,7 @@ import type { ListedJob } from '../lib/jobList'
 import type { LessonSummary } from '../lib/lessons'
 import { usePrefs } from '../lib/prefs'
 import { Block, IconButton, cn } from './ui'
+import PrivacyLink from './PrivacyLink'
 
 export const WELCOME_KEY = 'veyralabs.welcome-dismissed'
 
@@ -59,6 +60,7 @@ export default function GettingStarted({ solved, jobs, lessons }: { solved: bool
           </li>
         ))}
       </ol>
+      <PrivacyLink about="storage" className="mt-2">Your work stays on this computer.</PrivacyLink>
     </Block>
   )
 }

@@ -4,6 +4,7 @@ import { keepScriptCode, post, request, sendOnClose } from '../lib/api'
 import { openScript } from '../lib/scriptEditor'
 import { useSaveOnClose } from '../lib/useSaveOnClose'
 import { Alert, Button, Note, TextButton, cn } from './ui'
+import PrivacyLink from './PrivacyLink'
 
 type OneFile = { path: string; text: string | null; from?: string | null }
 type Ran = { text: string; output: string; error: string; code: number; files: OneFile[] | null }
@@ -211,6 +212,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
             </>
           )}
           <Button type="submit" size="sm" variant="secondary" className="mt-2 block" disabled={!file.unlocked && !code.trim()}>Allow for this task</Button>
+          <PrivacyLink about="scripts" className="mt-2">The script runs on your real computer, as you.</PrivacyLink>
           {/* Said here, because on a short screen the output below is out of sight. */}
           <Alert>{failure}</Alert>
         </Note>

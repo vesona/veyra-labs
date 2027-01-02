@@ -1,4 +1,6 @@
 /** After a job: write down your own change, then set it beside a good one. Nothing here is scored. */
+import { useSharing } from '../lib/aiSharing'
+import { SharingQuestion, SharingSwitch } from './AiSharing'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Alert, Button, Field, Loading, Title } from './ui'
@@ -34,9 +36,9 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState('')
   const { data: ai, reload } = useApi<{ server: string; local: boolean }>('/api/helper/context')
-  const [allowed, setAllowed] = useState('')
   const remote = !!ai && !ai.local
-  const waiting = !ai || (remote && allowed !== ai.server)
+  const sharing = useSharing(ai?.server)
+  const waiting = !ai || (remote && sharing !== true)
 
   if (!ready && !asked) return <p className="mt-2">There is no review without an AI model. Read your record again beside a good example.</p>
 
@@ -44,7 +46,7 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
     setBusy(true)
     setFailed('')
     try {
-      setAsked(await post<Asked>(`/api/attempts/${attempt}/record/questions?allowServer=${encodeURIComponent(allowed)}`))
+      setAsked(await post<Asked>(`/api/attempts/${attempt}/record/questions?allowServer=${encodeURIComponent(remote && sharing ? ai.server : '')}`))
     } catch (e) {
       setFailed((e as Error).message)
       reload() // The server may have changed in Settings since this page was opened.
@@ -54,11 +56,12 @@ function Questions({ attempt, unsaved }: { attempt: string; unsaved: boolean }) 
 
   return (
     <div className="mt-3">
-      {remote && (
-        <label className="mb-2 flex items-start gap-2">
-          <input type="checkbox" checked={allowed === ai.server} onChange={(e) => setAllowed(e.target.checked ? ai.server : '')} />
-          <span>Your AI server is not on this computer. Allow sending your record and the list of changes to {ai.server}.</span>
-        </label>
+      {remote && sharing === undefined && <SharingQuestion server={ai.server} className="mb-3" />}
+      {remote && sharing === false && (
+        <div className="mb-2">
+          <p className="text-sm text-muted">The review sends your record and the list of changes, which you chose not to send to this AI.</p>
+          <SharingSwitch server={ai.server} className="mt-1" />
+        </div>
       )}
       <Button type="button" size="sm" variant="secondary" disabled={busy || !ready || unsaved || waiting} onClick={() => void ask()}>
         {busy ? <AiWaiting>Reading your record…</AiWaiting> : asked ? 'Ask again' : 'Ask what is unclear'}

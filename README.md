@@ -173,7 +173,8 @@ through it piece by piece, and the [release notes](docs/release-notes-0.6.8.md) 
 
 Veyra Labs has no account and no tracking, and we don't collect your data. Your progress stays on your computer. It
 goes online only for update checks you turn on, for downloads you start, or if you connect an online AI server. That
-server receives what you use with AI, under its own privacy terms.
+server receives what you use with AI, under its own privacy terms. Virtual machines that use NAT can reach the
+internet themselves. In the app, **Settings, Privacy and data** lists every address and what is stored.
 
 [Security](docs/security.md) has the rest.
 

@@ -18,7 +18,7 @@ public sealed record HelperTurn(string Role, string Content);
 /// </summary>
 public sealed record HelperRequest(string Mode, string Question, HelperTurn[]? History = null, string? AttemptId = null,
     string? Page = null, bool Ticket = true, bool Hypothesis = true, string? Terminal = null,
-    bool AllowRemote = false, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null, int Keep = 8,
+    string? AllowServer = null, bool Records = true, string? Appearance = null, bool Succinct = false, string? LessonId = null, string? Turn = null, int Keep = 8,
     string? Screen = null, string? Picture = null, string[]? Questions = null, bool Added = false, StudyRequest? Study = null, string[]? Versions = null);
 
 /// <summary>A question ready to send, with the names of what was looked up for it.</summary>
@@ -113,7 +113,10 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             throw new LabException("Write down your hypothesis first, as for a hint. Then say what you have ruled out.", 409);
 
         var settings = store.AiSettings();
-        if (!request.AllowRemote && terminal.Length + screen.Length + picture.Length > 0 && !new Uri(settings.Endpoint).IsLoopback)
+        // More than the typed words leaves this computer only with a yes for this very server.
+        var server = new Uri(settings.Endpoint);
+        var allowed = server.IsLoopback || request.AllowServer == server.GetLeftPart(UriPartial.Authority);
+        if (!allowed && terminal.Length + screen.Length + picture.Length > 0)
             throw new LabException("Your AI server is not on this computer. Allow sending screen text to it, or switch that off.", 409);
         var model = await ai.ResolveModelAsync(settings, cancel);
 
@@ -150,8 +153,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         // A short follow-up ("and yesterday's?") is looked up together with the question before it.
         var before = question.Length < 60 ? request.History?.LastOrDefault(t => t.Role == "user")?.Content : null;
         var records = request.Records && study is null && screen.Length + picture.Length == 0
-            ? await knowledge.LookUpAsync($"{question} {before}", request.Appearance,
-                request.AllowRemote || new Uri(settings.Endpoint).IsLoopback, cancel)
+            ? await knowledge.LookUpAsync($"{question} {before}", request.Appearance, allowed, cancel)
             : [];
         // For an RHCSA question only the app's lessons go along, not the learner's own history.
         var rhcsa = task is not null || request.LessonId?.StartsWith("rhcsa", StringComparison.Ordinal) == true;

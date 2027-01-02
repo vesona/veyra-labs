@@ -9,6 +9,8 @@ import { Hint } from './disclosure'
 import ModelAbilities from './ModelAbilities'
 import QuickConnect, { KeyStorage, type Connection, type Found } from './QuickConnect'
 import { Alert, Button, Note, Section } from './ui'
+import { SharingSwitch } from './AiSharing'
+import PrivacyLink from './PrivacyLink'
 
 type Server = 'lmstudio' | 'unsloth' | 'basalt' | 'cloud' | 'other'
 type Provider = { name: string; endpoint: string; note: string; uses: string }
@@ -171,7 +173,7 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
           </select>
         </label>
         <Note as="div" tone="warn" className="space-y-2 text-sm sm:col-span-3">
-          <p>What you use with AI leaves this computer and goes to {provider?.name}. That includes your questions and writing, the problem’s ticket, your hints and notes, and facts from the app. The lab partner sends screen and terminal text only if you allow it there.</p>
+          <p>What you use with AI leaves this computer and goes to {provider?.name}. That includes your questions and writing, the problem’s ticket, your hints and notes, and facts from the app. The lab partner asks once before it also sends terminal text, app records, pictures or your screen.</p>
           <p>{provider?.name} may charge for each request. Never type real passwords or private details.</p>
           {provider?.note && <p>{provider.note}</p>}
           <label className="flex items-start gap-2">
@@ -260,6 +262,9 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
           ? 'Limits sent with each request to the model. The defaults suit most local models.'
           : 'Optional. Start LM Studio’s local server, Unsloth or Basalt and it is found by itself. An online service is off unless you choose it.'}
       </p>
+      {!advanced && saved.data && !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(saved.data.endpoint) && URL.canParse(saved.data.endpoint)
+        && <SharingSwitch server={new URL(saved.data.endpoint).origin} className="mt-3" />}
+      {!advanced && <PrivacyLink about="ai" className="mt-2">An AI on this computer keeps what you send here. An online service receives it.</PrivacyLink>}
       {advanced || saved.data?.server === 'cloud' ? byHand
         : <QuickConnect current={saved.data ?? form} onConnected={(next) => saved.setData(next as Settings)}>{byHand}</QuickConnect>}
       {advanced && <TokensUsed />}

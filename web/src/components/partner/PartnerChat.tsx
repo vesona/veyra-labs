@@ -2,7 +2,7 @@ import {
   ActionBarPrimitive, AssistantRuntimeProvider, ComposerPrimitive, MessagePrimitive, ThreadPrimitive, useExternalStoreRuntime,
   type AppendMessage, type ThreadMessageLike,
 } from '@assistant-ui/react'
-import { ArrowDown, ArrowUp, BookOpen, Check, Copy, ImagePlus, MessageCircleQuestion, MonitorSmartphone, Plus, RotateCcw, Square, Trash2, X, Zap } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Cloud, Copy, ImagePlus, MessageCircleQuestion, MonitorSmartphone, Plus, RotateCcw, Square, Trash2, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { reach, request, useApi, words } from '../../lib/api'
@@ -21,6 +21,9 @@ import { useSettingChanges } from '../../lib/useSettingChanges'
 import SettingChanges from '../SettingChanges'
 import type { Explain } from './LabPartner'
 import './partner.css'
+import { Link } from 'react-router'
+import { sharingWith, useSharing } from '../../lib/aiSharing'
+import { SharingQuestion, SharingSwitch } from '../AiSharing'
 import { clear, count, put, turn, update, useConversations, type Include, type Msg, type Sent, type Usage } from './conversation'
 import { tokenLine } from '../../lib/tokens'
 import ThinkingSelect from './ThinkingSelect'
@@ -51,9 +54,8 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
 }) {
   // One conversation per problem and per lesson, and one for everywhere else.
   const key = attemptId ?? (lessonId ? `lesson:${lessonId}` : 'general')
-  const { threads, include, allowed, running, spent } = useConversations()
+  const { threads, include, running, spent } = useConversations()
   const setInclude = (include: Include) => put({ include })
-  const setAllowed = (allowed: string) => put({ allowed })
   const [context, setContext] = useState<Context>()
   const [terminal, setTerminal] = useState('')
   const [failure, setFailure] = useState('')
@@ -98,14 +100,27 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   useEffect(() => { if (open) void request('/api/ai/warm', 'POST').catch(() => {}) }, [open])
 
   const remote = !!context && !context.local
-  const screenAllowed = !remote || allowed === context!.server
+  const sharing = useSharing(context?.server)
+  const screenAllowed = !remote || sharing === true
+  // A first question to a server elsewhere waits here until the learner has said what may go with it.
+  const [held, setHeld] = useState<{ question: string; mode: 'ask' | 'stuck' | 'screen'; earlier: Msg[]; added: string; study?: Study }>()
+  useEffect(() => setHeld(undefined), [key])
 
   const send = async (question: string, mode: 'ask' | 'stuck' | 'screen' = 'ask', earlier = messages, added = '', study?: Study) => {
     if (mode === 'ask' && !added && !study && asksAboutScreen(question)) mode = 'screen'
+    // Read from the store, as an answer given a moment ago is not in this render yet.
+    const screenAllowed = !remote || sharingWith(context!.server) === true
     // A picture they added goes with the questions after it too, until the chat is cleared.
-    const carried = added || (mode === 'ask' && !study ? earlier.findLast((m) => m.sent?.added)?.sent?.picture : '') || ''
+    const carried = added || (mode === 'ask' && !study && screenAllowed ? earlier.findLast((m) => m.sent?.added)?.sent?.picture : '') || ''
     if (turn.stop) return
     if (!ai.ready) { setFailure(ai.reason); return }
+    if (remote && sharingWith(context!.server) === undefined) {
+      setHeld({ question, mode, earlier, added, study })
+      // The typed words stay in the box meanwhile.
+      if (mode === 'ask' && !study && earlier === messages) setTimeout(() => { runtime.thread.composer.setText(question); if (added) setPicture(added) })
+      return
+    }
+    setHeld(undefined)
     const abort = (turn.stop = new AbortController())
     const thread = key
     const reply = crypto.randomUUID()
@@ -142,7 +157,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
       setTerminal(lines)
       let sent: Sent | undefined
       if (mode === 'screen') {
-        if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending screen text to it first, under What it reads.')
+        if (!screenAllowed) throw new Error('You chose not to send your screen to this AI. The cloud button by the model name changes that.')
         sent = { text: screenText(), picture: '', note: '' }
         if (hasPicture()) {
           const can = await capabilities()
@@ -156,7 +171,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         const shown = sent
         update(thread, (list) => list.map((m) => (m.id === asked ? { ...m, sent: shown } : m)))
       } else if (carried) {
-        if (!screenAllowed) throw new Error('Your AI server is not on this computer. Allow sending to it first, below the chat.')
+        if (!screenAllowed) throw new Error('You chose not to send pictures to this AI. The cloud button by the model name changes that.')
         const can = await capabilities()
         if (can && cannotRead(can)) {
           // One just added stays in the box. An older one is left behind, so that the chat goes on.
@@ -176,7 +191,7 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
         body: JSON.stringify({
           mode: mode === 'screen' ? 'ask' : mode, screen: sent?.added ? undefined : sent?.text, picture: sent?.picture || undefined, added: sent?.added, question, attemptId, lessonId, page, terminal: lines, ticket: include.ticket, hypothesis: include.hypothesis, records, succinct: prefs.aiSuccinct, keep: prefs.aiHistory,
           appearance: `theme ${prefs.theme}, accent ${prefs.accent}, text size ${prefs.textSize}, pointer ${prefs.pointer}, scrolling ${prefs.scrolling}, motion ${prefs.reduceMotion ? 'reduced' : 'full'}`,
-          allowRemote: remote && screenAllowed,
+          allowServer: remote && screenAllowed ? context!.server : undefined,
           study,
           questions: [...document.querySelectorAll<HTMLElement>('[data-open-question]')].map((q) => q.dataset.openQuestion),
           versions: [...document.querySelectorAll<HTMLElement>('[data-goal-version]')].map((g) => g.dataset.goalVersion),
@@ -301,6 +316,20 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
   const needsHypothesis = !!context?.guessFirst
   // The newest answer says how many earlier messages did not go with its question.
   const leftOut = messages.findLast((m) => m.role === 'assistant')?.leftOut ?? 0
+  const sendHeld = () => {
+    if (!held) return
+    let { question, added } = held
+    // A new question, not one being answered again. An empty chat is a new list on every render, so count instead.
+    const fresh = held.earlier.length === messages.length
+    // Words changed in the box while the question stood are the ones that go.
+    if (held.mode === 'ask' && !held.study && fresh) {
+      question = runtime.thread.composer.getState().text.trim() || question
+      added = picture
+      runtime.thread.composer.setText('')
+      setPicture('')
+    }
+    void send(question, held.mode, fresh ? messages : held.earlier, added, held.study)
+  }
   const shut = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape') return
     e.stopPropagation()
@@ -363,6 +392,12 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
               <p className="font-semibold">{reading.length ? `Reading ${reading.join(', ')}` : 'Reading only what you type'}</p>
               <CloseX close={() => setShowReading(false)} label="Close what it reads" title="Close (Esc)" className="-mt-1 -mr-1" />
             </div>
+            {remote && (
+              <div>
+                <SharingSwitch server={context.server} />
+                <p className="mt-1 text-muted">This AI is not on this computer. <Link to="/settings/privacy#ai" className="link">Privacy and data</Link></p>
+              </div>
+            )}
             {inProblem && (
               <>
                 <Switch label="Ticket and hints you have seen" on={include.ticket} set={(ticket) => setInclude({ ...include, ticket })}
@@ -371,22 +406,20 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
                   preview={context.hypothesis || 'Not written yet.'} />
               </>
             )}
-            <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
-              preview={terminal || 'No terminal open.'} />
-            <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
-            <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
+            {/* Without the yes, neither of these goes to a server elsewhere, so there is nothing to switch. */}
+            {screenAllowed && <>
+              <Switch label="Terminal, last 40 lines" on={include.terminal} set={(on) => { setInclude({ ...include, terminal: on }); setTerminal(readTerminal()) }}
+                preview={terminal || 'No terminal open.'} />
+              <label className="flex items-start gap-2 font-semibold"><input type="checkbox" className="mt-0.5 shrink-0" checked={records} onChange={(e) => setInclude({ ...include, records: e.target.checked })} />Your progress, problems, VMs, activity and settings</label>
+              <p className="text-muted">Only what a question is about is looked up, and each answer lists it. API keys are never read.</p>
+            </>}
             <p className="text-muted">
               Sent to {context?.server ?? 'your AI server'} only when you ask. Things that look like passwords or keys are blanked first, but check before sending.
               {context?.phase === 'open' && ' The answer to this problem is not included.'}
             </p>
           </div>
         )}
-        {remote && (
-          <label className="pc-allow">
-            <input type="checkbox" className="mt-0.5 shrink-0" checked={screenAllowed} onChange={(e) => setAllowed(e.target.checked ? context.server : '')} />
-            <span>Your AI server is not on this computer. Allow sending terminal text, app records, pictures you add and what is on your screen to {context.server}.</span>
-          </label>
-        )}
+        {held && remote && sharing === undefined && <SharingQuestion server={context.server} onAnswer={sendHeld} className="pc-allow" />}
 
         <div className="pc-foot">
           {/* Why the AI may not help here, when it may not. */}
@@ -445,6 +478,10 @@ export default function PartnerChat({ attemptId, lessonId, page, open, explain, 
                 <Thinking saved={thinking} model={model ?? ''} />
                 <p className="mt-2 text-xs text-muted">{spentHere ? tokenLine('This chat', spentHere, spentHere.answers) : 'No token numbers for this chat.'}</p>
               </ModelPicker>
+              {remote && (
+                <button type="button" className="pc-icon pc-online" aria-label="Your AI is not on this computer. See what is sent" title="Your AI is not on this computer. See what is sent"
+                  aria-expanded={showReading} onClick={() => setShowReading(!showReading)}><Cloud size={16} aria-hidden /></button>
+              )}
               {running === key ? (
                 <ComposerPrimitive.Cancel asChild><Button size="sm" variant="secondary" aria-label="Stop" title="Stop"><Square size={13} aria-hidden /></Button></ComposerPrimitive.Cancel>
               ) : (

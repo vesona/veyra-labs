@@ -18,6 +18,17 @@ windows** switch in the Linux quick settings sets always light or always dark.
 A message that sends you to Settings names the part (for example **Settings, AI server**) and shows a link to it. The
 list of places is `web/src/lib/fix.ts`; a message uses the same words.
 
+## Sending to an AI that is not on this computer
+
+- The lab partner asks once for each server address, at the first question, whether terminal text, app records, added pictures and the screen may go too. Until the yes, the server refuses them (`allowServer` must name the server in use). A no still lets questions through.
+- The answer is one setting (`web/src/lib/aiSharing.ts`, kept in the browser), also used by the change record review and shown in Settings and on the privacy page. Raise `KINDS` there when more kinds of data would go.
+- A cloud button by the model name says the AI is online and opens what is sent. A local AI shows none of this.
+
+## Privacy and data
+
+The page lists what is stored and every address the app goes to (`web/src/lib/online.json`). A test fails when the code
+names an address that is not listed. Short lines link to it beside connecting an AI, lab VMs, scripts and first start.
+
 ## Updates
 
 - Checking is off until you agree. It asks GitHub for the list of releases, at most once a day. **Check now** asks at any time.

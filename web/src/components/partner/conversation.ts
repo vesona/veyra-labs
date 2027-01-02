@@ -11,8 +11,6 @@ export type Include = { ticket: boolean; hypothesis: boolean; terminal: boolean;
 type State = {
   threads: Record<string, Msg[]>
   include: Include
-  /** The AI server the learner has agreed may receive text from the screen, when it is not this computer. */
-  allowed: string
   /** The conversation whose reply is being written, or empty. */
   running: string
   /** Tokens used by each conversation, as the server reported them. Cleared with the conversation. */
@@ -24,7 +22,6 @@ export type Spent = { sent: number; cached: number; received: number; silent: nu
 const THREADS = 'veyralabs.partner.threads'
 const SPENT = 'veyralabs.partner.spent'
 const INCLUDE = 'veyralabs.partner.include'
-const ALLOWED = 'veyralabs.partner.allowed-records'
 
 function stored<T>(storage: Storage, key: string, fallback: T): T {
   try {
@@ -40,7 +37,6 @@ const listeners = new Set<() => void>()
 const now = (): State => (state ??= {
   threads: stored<State['threads']>(sessionStorage, THREADS, {}),
   include: stored<Include>(localStorage, INCLUDE, { ticket: true, hypothesis: true, terminal: true }),
-  allowed: stored(localStorage, ALLOWED, ''),
   running: '',
   spent: stored<Record<string, Spent>>(sessionStorage, SPENT, {}),
 })
@@ -51,7 +47,6 @@ export function put(change: Partial<State>) {
   if (!state.running) sessionStorage.setItem(THREADS, JSON.stringify(state.threads, (name, value) => (name === 'sent' ? undefined : value)))
   if (change.spent) sessionStorage.setItem(SPENT, JSON.stringify(state.spent))
   if (change.include) localStorage.setItem(INCLUDE, JSON.stringify(state.include))
-  if (change.allowed !== undefined) localStorage.setItem(ALLOWED, JSON.stringify(state.allowed))
   listeners.forEach((listener) => listener())
 }
 

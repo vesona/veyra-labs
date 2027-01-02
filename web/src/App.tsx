@@ -50,6 +50,7 @@ const RealPage = preloaded(() => import('./pages/RealPage'))
 const ProjectsPage = preloaded(() => import('./pages/ProjectsPage'))
 const SettingsPage = preloaded(() => import('./pages/SettingsPage'))
 const StoragePage = preloaded(() => import('./pages/StoragePage'))
+const PrivacyPage = preloaded(() => import('./pages/PrivacyPage'))
 const SandboxPage = preloaded(() => import('./pages/SandboxPage'))
 const SocPage = preloaded(() => import('./pages/SocPage'))
 // Not fetched ahead: its 3D library is only worth downloading for someone who goes there.
@@ -212,6 +213,7 @@ export default function App() {
           <Route path="/settings/appearance" element={<AppearancePage />} />
           <Route path="/settings/advanced" element={<AdvancedSettingsPage />} />
           <Route path="/settings/storage" element={<StoragePage />} />
+          <Route path="/settings/privacy" element={<PrivacyPage />} />
           {myPages.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
           <Route path="*" element={<DashboardPage />} />
         </Routes>

@@ -9,6 +9,7 @@ const tabs = [
   { to: '/settings/advanced', label: 'Advanced' },
   { to: '/settings/storage', label: 'Storage' },
   { to: '/settings/all', label: 'All settings' },
+  { to: '/settings/privacy', label: 'Privacy and data' },
 ]
 
 /** A settings page: its tabs under the title, and what is on it in a column beside it, as beside a lesson. */

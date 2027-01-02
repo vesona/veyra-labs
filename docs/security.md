@@ -47,7 +47,8 @@ Veyra Labs is a single-user tool for your own computer.
 - A VM can be registered with an SSH key other than the lab key, as `tools/play.mjs` does. The app uses it only to sign
   in to that VM.
 - The 3D places keep their progress and reports in your browser. Delete data and progress export include them.
-- A remote AI endpoint receives your explanations and questions. Do not type real passwords or secrets into them.
+- A remote AI endpoint receives what you use with AI, such as your explanations and questions, and screen or terminal
+  text if you allow it. Do not type real passwords or secrets. The app's Privacy and data page lists every address.
 - Online AI services (OpenAI, Anthropic, Google Gemini) are off until you choose one and agree. It then receives what
   you use with AI: questions and writing, tickets, hints, your notes, app facts, and after a problem is finished its
   cause. The lab partner sends screen and terminal text only if you allow it, and is never sent the cause of an open
@@ -58,8 +59,8 @@ Veyra Labs is a single-user tool for your own computer.
 - A change record and the app's list of what changed are sent to a server that is not on this computer only after
   you tick the box beside the button, the same rule as the lab partner's screen text.
 - A PowerShell or Python script task runs your script on your computer, as you. It can change anything you can, so read it first.
-- Tasks about a web API start a small one for the length of one run. It listens on 127.0.0.1 only, on a free port, and wants
-  a token made for that run. It reads and writes no files.
   It is off until you allow it, and needs a code from a file that only your account can read. The code is
   new each time the app starts.
+- Tasks about a web API start a small one for the length of one run. It listens on 127.0.0.1 only, on a free port, and wants
+  a token made for that run. It reads and writes no files.
 - The setup script gives whoever holds the lab key root access to that VM. Read it before you run it.

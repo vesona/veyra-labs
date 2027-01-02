@@ -1,0 +1,20 @@
+[
+  { "host": "api.github.com", "group": "app", "when": "You turned update checks on (at most once a day), or press Check now.", "what": "Asks for the list of releases. Sends the name VeyraLabs and nothing about you." },
+  { "host": "github.com", "group": "app", "when": "You press Update now.", "what": "Downloads the new version and its signed list of checksums." },
+  { "host": "objects.githubusercontent.com", "group": "app", "when": "You press Update now.", "what": "GitHub may send the download from here." },
+  { "host": "release-assets.githubusercontent.com", "group": "app", "when": "You press Update now.", "what": "GitHub may send the download from here." },
+  { "host": "cloud-images.ubuntu.com", "group": "app", "when": "You download the Ubuntu image, or make a VM from an image that has not been checked yet.", "what": "Downloads the image, or its list of checksums." },
+  { "host": "download.rockylinux.org", "group": "app", "when": "You let the app make Rocky Linux practice machines.", "what": "Downloads the install disc, or its list of checksums." },
+  { "host": "api.openai.com", "group": "ai", "when": "Only if you choose OpenAI and agree.", "what": "Receives what you use with AI." },
+  { "host": "api.anthropic.com", "group": "ai", "when": "Only if you choose Anthropic and agree.", "what": "Receives what you use with AI." },
+  { "host": "generativelanguage.googleapis.com", "group": "ai", "when": "Only if you choose Google Gemini and agree.", "what": "Receives what you use with AI. On the free tier, Google may use it and people may read it." },
+  { "host": "archive.ubuntu.com", "group": "vm", "when": "An Ubuntu VM installs packages.", "what": "Ubuntu inside the VM fetches them." },
+  { "host": "security.ubuntu.com", "group": "vm", "when": "An Ubuntu VM installs updates.", "what": "Ubuntu inside the VM fetches them." },
+  { "host": "raw.githubusercontent.com", "group": "vm", "when": "You run the setup command the app shows, inside your own VM.", "what": "Downloads the setup script." },
+  { "host": "github.com", "group": "link", "when": "You click a link.", "what": "The source code, and the sources of some questions." },
+  { "host": "www.vmware.com", "group": "link", "when": "You click a link.", "what": "Where to get VMware Workstation." },
+  { "host": "rockylinux.org", "group": "link", "when": "You click a link.", "what": "Where to get the Rocky Linux disc yourself." },
+  { "host": "attack.mitre.org", "group": "link", "when": "You click a link.", "what": "Describes an attack technique." },
+  { "host": "learn.microsoft.com", "group": "link", "when": "You click a link.", "what": "Microsoft's documentation." },
+  { "host": "creativecommons.org", "group": "link", "when": "You click a link.", "what": "The license of some questions." }
+]

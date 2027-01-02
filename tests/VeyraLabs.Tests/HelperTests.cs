@@ -295,7 +295,7 @@ public sealed class HelperTests : IDisposable
         Assert.Equal(HttpStatusCode.Conflict, (await Ask(request)).StatusCode);
         Assert.Empty(_model.Requests);
         Assert.Equal(HttpStatusCode.OK, (await Ask(request with { })).StatusCode == HttpStatusCode.OK ? HttpStatusCode.OK
-            : (await Ask(new { mode = "ask", question = "What is this?", terminal = "output", allowRemote = true })).StatusCode);
+            : (await Ask(new { mode = "ask", question = "What is this?", terminal = "output", allowServer = "http://other.example" })).StatusCode);
     }
 
     private static string Used(HttpResponseMessage r) => Uri.UnescapeDataString(r.Headers.GetValues("X-Partner-Used").Single());
@@ -352,7 +352,7 @@ public sealed class HelperTests : IDisposable
     {
         await _http.PutAsJsonAsync("/api/ai/settings", new { endpoint = "http://other.example/v1", model = "m", temperature = 0.2, maxTokens = 1000, timeoutSeconds = 30 });
         Assert.Equal("", Used(await Ask(new { mode = "ask", question = "What level am I?" })));
-        Assert.Contains("skills", Used(await Ask(new { mode = "ask", question = "What level am I?", allowRemote = true })));
+        Assert.Contains("skills", Used(await Ask(new { mode = "ask", question = "What level am I?", allowServer = "http://other.example" })));
     }
 
     [Fact]

@@ -41,6 +41,8 @@ export type Review = { verdict: string; causeScore: number; strengths: string; g
 export type Exercise = {
   /** A real VM can run it. */
   onVm?: boolean
+  /** It changes the VM itself, also on one with containers. */
+  wholeVm?: boolean
   /** Has a simulation although its system mostly does not. */
   simulated?: boolean
   /** What it cannot do without. Shown with NeedsLabel. */

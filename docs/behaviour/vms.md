@@ -28,5 +28,10 @@
 
 ## Which is recommended
 
-Where a problem is started, a registered VM that can run it is selected and marked Recommended. Picking the simulator
-is remembered. With no VM, a short line says what one needs; it can be hidden for good. Projects are not changed.
+Where a problem or a project is started, a registered VM that can run it is selected and marked Recommended. Picking
+the simulator is remembered, for both. With no VM, a short line says what one needs; it can be hidden for good. The
+choice is one piece, `web/src/components/WhereToWork.tsx`.
+
+- Not recommended: a VM whose file is gone, and for a project a VM without containers.
+- A VM that is off has a Start button there. What it can do is asked once it is on.
+- Work on the whole VM (`wholeVm`) says so and asks for a yes, also on a VM with containers.

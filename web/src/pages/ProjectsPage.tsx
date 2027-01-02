@@ -4,7 +4,7 @@ import TimerChoice from '../components/TimerChoice'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { Alert, Button, Difficulty, Field, Loading, Modal, Note, Page, Title, Waiting } from '../components/ui'
+import { Alert, Button, Difficulty, Loading, Modal, Note, Page, Title } from '../components/ui'
 import { Hint } from '../components/disclosure'
 import ListActions, { MakeButton } from '../components/ListActions'
 import Filtered, { countOf, useFilters } from '../components/Filtered'
@@ -13,17 +13,18 @@ import ListAndSheet, { RowStatus, useWide } from '../components/ListAndSheet'
 import Sheet from '../components/Sheet'
 import MoreDelete from '../components/MoreDelete'
 import NewProject from '../components/NewProject'
-import { post, request, skillName, useApi, type Attempt, type Lab } from '../lib/api'
+import WhereToWork, { useWhereToWork } from '../components/WhereToWork'
+import { post, request, skillName, useApi, type Attempt } from '../lib/api'
 import { carried, carrySheet } from '../lib/morph'
 import { byLevel, byName, byNeeds, byState, byTopic, easiest, hardest, progressOf } from '../lib/facets'
 import { usePrefs } from '../lib/prefs'
 import { useSystemAsked } from '../lib/side'
 import { useRemembered } from '../lib/remember'
-import { simulationOf, systemName } from '../lib/systems'
+import { simulationOf } from '../lib/systems'
 
 type Project = {
   id: string; title: string; category: string; difficulty: number; estimatedMinutes: number; brief: string
-  prerequisites: string[]; requirements: number; skills: string[]; keywords: string[]; attempts: number; completed: boolean
+  prerequisites: string[]; requirements: number; skills: string[]; keywords: string[]; attempts: number; completed: boolean; onVm: boolean
   bestScore: number | null; openAttemptId: string | null; custom: boolean; wholeVm: boolean; onThisComputer: boolean; program: string | null
   needs?: NeedsKind | null
 }
@@ -31,27 +32,15 @@ type Project = {
 export default function ProjectsPage() {
   const system = usePrefs().prefs.system
   const { data, error, reload } = useApi<Project[]>('/api/projects')
-  const { data: allLabs } = useApi<Lab[]>('/api/labs')
-  const labs = allLabs?.filter((l) => l.os === system)
   const [chosen, setChosen] = useState<Project>()
-  const [picked, setLabId] = useState('')
   const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system)
   // A PowerShell or Python script runs on this computer, so there is nowhere to choose.
   const here = !!chosen?.onThisComputer
-  // Without a simulation the only place to build is a VM, so the first one is chosen.
-  const labId = here ? '' : picked || (simulation ? '' : labs?.[0]?.id ?? '')
+  const where = useWhereToWork({ work: here ? undefined : chosen, system, simulation, containers: chosen?.wholeVm ? 'never' : 'needed' })
+  const { lab, labId, boxed } = where
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
-  // Whether the chosen VM can give a project its own container. Unknown (undefined) while it is being asked.
-  const [boxes, setBoxes] = useState<{ labId: string; on: boolean }>()
-  useEffect(() => {
-    if (!labId) return
-    let current = true
-    request<boolean>(`/api/labs/${labId}/boxes`).then((on) => current && setBoxes({ labId, on }), () => current && setBoxes({ labId, on: false }))
-    return () => { current = false }
-  }, [labId])
-  const boxed = boxes?.labId === labId ? boxes.on : undefined
   // A link with ?start=id (from Ctrl+K) opens that project straight away.
   const [search, setSearch] = useSearchParams()
   const { hash } = useLocation()
@@ -82,7 +71,6 @@ export default function ProjectsPage() {
     requestAnimationFrame(() => document.getElementById(beside ? 'project' : `row-${id}`)?.scrollIntoView({ block: 'nearest' }))
   }
 
-  const lab = labs?.find((l) => l.id === labId)
   const start = async () => {
     setBusy(true)
     setFailure('')
@@ -143,28 +131,11 @@ export default function ProjectsPage() {
       </Filtered>
       <NewProject open={making} close={() => setMaking(false)} written={reload} />
 
-      <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to build it.'}>
+      <Modal open={!!chosen} onClose={() => !busy && setChosen(undefined)} title={chosen?.title ?? ''} description={here ? 'Your script runs on this computer.' : 'Choose where to work.'}>
         <div className="space-y-4">
           {here && <p className="text-sm text-muted">{chosen?.program} on this computer runs it, as you, in a new temporary folder. It can change anything you can.{chosen?.program === 'Python' && ' It needs Python 3.10 or newer, from python.org.'}</p>}
-          {!here && <Field>
-            Environment
-            <select value={labId} onChange={(e) => setLabId(e.target.value)} disabled={busy}>
-              {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
-              {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host})</option>)}
-            </select>
-          </Field>}
-          {!here && !lab && simulation && (
-            <p className="text-sm text-muted">
-              A built-in simulation of {simulation} with a limited command set.
-            </p>
-          )}
+          {!here && <WhereToWork where={where} what="project" busy={busy} />}
           {chosen && <AiNeeded needs={chosen.needs} />}
-          {!here && !lab && !simulation && (
-            <Note tone="warn" className="appear text-sm">
-              This project needs your own {systemName(system)} VM. <Link to="/settings" className="link">Set one up in Settings</Link>.
-            </Note>
-          )}
-          {lab && !chosen?.wholeVm && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && !chosen?.wholeVm && boxed && (
             <Note tone="accent" className="appear text-sm">
               The project gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>. The VM and its snapshots are not changed.
@@ -175,7 +146,7 @@ export default function ProjectsPage() {
               Projects on a VM need containers, and {lab.name} has none available. Install the systemd-container package inside it, or use the simulated server.
             </Note>
           )}
-          {lab && chosen?.wholeVm && (
+          {lab && chosen?.wholeVm && !where.asleep && (
             <Note tone="warn" className="appear text-sm">
               This project is built on <b>{lab.name}</b> itself. When you are done, restore the VM to its snapshot.
             </Note>
@@ -183,7 +154,7 @@ export default function ProjectsPage() {
           <Alert>{failure}</Alert>
           <WritingChoice />
           <TimerChoice />
-          <Button size="lg" className="w-full" onClick={start} disabled={busy || (!here && !lab && !simulation) || (!!lab && !chosen?.wholeVm && !boxed)}>
+          <Button size="lg" className="w-full" onClick={start} disabled={busy || (!here && !lab && !simulation) || (!!lab && (where.asleep || (!chosen?.wholeVm && !boxed)))}>
             {busy ? <><Loader2 size={18} className="animate-spin" /> Preparing the environment…</> : 'Start project'}
           </Button>
         </div>

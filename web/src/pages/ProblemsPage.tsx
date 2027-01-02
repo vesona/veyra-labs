@@ -13,8 +13,9 @@ import ProblemSearch from '../components/ProblemSearch'
 import Questions from '../components/Questions'
 import SectionTabs from '../components/SectionTabs'
 import TicketList, { about } from '../components/TicketList'
-import { Alert, Button, Field, Loading, Modal, Note, Page, Section, TextButton, Waiting } from '../components/ui'
-import { post, request, skillName, useApi, type Attempt, type Exercise, type Lab } from '../lib/api'
+import WhereToWork, { useWhereToWork } from '../components/WhereToWork'
+import { Alert, Button, Loading, Modal, Note, Page, Section, TextButton } from '../components/ui'
+import { post, request, skillName, useApi, type Attempt, type Exercise } from '../lib/api'
 import { isExam } from '../lib/rhcsa'
 import { carrySheet } from '../lib/morph'
 import { usePrefs } from '../lib/prefs'
@@ -29,8 +30,6 @@ export default function ProblemsPage() {
   const { system, problemLevel, hideSolved, tabPlaces } = prefs
   const { data, error, reload } = useApi<Exercise[]>('/api/exercises')
   const lessons = useApi<LessonList>('/api/lessons').data?.lessons
-  const { data: allLabs } = useApi<Lab[]>('/api/labs')
-  const labs = allLabs?.filter((l) => l.os === system)
   const removed = useApi<{ id: string; title: string }[]>('/api/exercises/removed')
   // Ids from a search, best first. Undefined while nothing has been searched for.
   const [found, setFound] = useRemembered<string[] | undefined>('problems.found', undefined)
@@ -48,9 +47,11 @@ export default function ProblemsPage() {
   const [chosen, setChosen] = useState<Exercise>()
   // A few problems of the other systems have a simulation of their own.
   const simulation = chosen?.needs === 'vm' ? undefined : simulationOf(system) ?? (chosen?.simulated ? systemName(system) : undefined)
-  // Undefined until something is picked in the window. An empty text is the simulator.
-  const [picked, setLabId] = useState<string>()
-  const [approved, setApproved] = useState(false)
+  const where = useWhereToWork({ work: chosen, system, simulation, containers: chosen?.wholeVm ? 'never' : 'used' })
+  const { lab, labId, boxed } = where
+  // The VM the learner agreed to have changed. Another one needs its own yes.
+  const [approvedOn, setApprovedOn] = useState('')
+  const approved = !!labId && approvedOn === labId
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
@@ -75,26 +76,10 @@ export default function ProblemsPage() {
     const exercise = data?.find((e) => e.id === wanted && !e.comingSoon)
     if (!exercise) return
     setChosen(exercise)
-    setApproved(false)
+    setApprovedOn('')
     setFailure('')
     setSearch({}, { replace: true })
   }, [data, wanted, setSearch])
-  // A real VM is the closest to the job, so where one can run the problem it is suggested, until the simulator is
-  // picked, which is then remembered. Without a simulator there is only the VM.
-  const [wantsSimulator, setWantsSimulator] = useState(() => localStorage.getItem('veyralabs.problem.on') === 'simulator')
-  const [noVmLine, setNoVmLine] = useState(() => localStorage.getItem('veyralabs.vm.line') === 'off')
-  const recommended = simulation && chosen?.onVm ? labs?.[0]?.id ?? '' : ''
-  const labId = picked ?? (simulation ? (wantsSimulator ? '' : recommended) : labs?.[0]?.id ?? '')
-  // Whether the chosen VM gives each problem its own container. Unknown (undefined) while it is being asked.
-  const [boxes, setBoxes] = useState<{ labId: string; on: boolean }>()
-  useEffect(() => {
-    if (!labId) return
-    let current = true
-    // A VM that cannot be asked is treated as having none, so starting still reports the real problem.
-    request<boolean>(`/api/labs/${labId}/boxes`).then((on) => current && setBoxes({ labId, on }), () => current && setBoxes({ labId, on: false }))
-    return () => { current = false }
-  }, [labId])
-  const boxed = boxes?.labId === labId ? boxes.on : undefined
   // A link can ask for one problem to be opened, as a case in the office does.
   const [query, setQuery] = useSearchParams()
   const asked = settled ? query.get('open') : null
@@ -107,19 +92,10 @@ export default function ProblemsPage() {
   if (asking) return <Questions />
   if (!data) return <Loading error={error} />
 
-  const lab = labs?.find((l) => l.id === labId)
   const open = (exercise: Exercise) => {
     setChosen(exercise)
-    setLabId(undefined)
-    setApproved(false)
+    setApprovedOn('')
     setFailure('')
-  }
-  const choose = (id: string) => {
-    setLabId(id)
-    setApproved(false)
-    setWantsSimulator(!id)
-    if (id) localStorage.removeItem('veyralabs.problem.on')
-    else localStorage.setItem('veyralabs.problem.on', 'simulator')
   }
   const start = async (walk = false) => {
     setBusy(true)
@@ -192,37 +168,8 @@ export default function ProblemsPage() {
           {chosen && (isExam(chosen.id)
             ? <p className="text-sm">You have {chosen.estimatedMinutes} minutes. The clock starts at once and does not stop. There are no hints and no AI until it ends.</p>
             : <p className="text-sm"><span className="font-semibold">Skills you will practice:</span> {chosen.skills.map(skillName).join(', ')}</p>)}
-          <Field>
-            Where to practice
-            <select value={labId} onChange={(e) => choose(e.target.value)} disabled={busy}>
-              {simulation ? <option value="">Simulated server (no VM needed)</option> : !labs?.length && <option value="">No {systemName(system)} VM registered yet</option>}
-              {labs?.map((l) => <option key={l.id} value={l.id}>Real VM: {l.name} ({l.host}){l.id === recommended && ' · Recommended'}</option>)}
-            </select>
-          </Field>
-          {simulation && chosen?.onVm && !!labs?.length && (
-            <p className="text-sm text-muted">A real VM behaves as a server on the job does. The simulator starts at once, needs no VM and cannot break anything on your computer.</p>
-          )}
+          <WhereToWork where={where} what="problem" busy={busy} />
           {chosen && <AiNeeded needs={chosen.needs} />}
-          {!lab && !simulation && (
-            <Note tone="warn" className="text-sm">
-              This problem needs your own {systemName(system)} VM.{' '}
-              <Link to="/settings" className="link">Set one up in Settings</Link>.
-            </Note>
-          )}
-          {!lab && simulation && <p className="text-sm text-muted">A built-in simulation of {simulation} with a limited command set.</p>}
-          {!lab && simulation && chosen?.onVm && allLabs && !labs?.length && !noVmLine && (
-            <Note as="div" tone="accent" className="text-sm">
-              <p>
-                A real VM is the closest to the job. It needs VMware Workstation (free), about 2 GB of memory while it is on and
-                up to about 25 GB of disk. The simulator is fine to start with.
-              </p>
-              <p className="mt-1 flex flex-wrap gap-x-4">
-                <Link to="/settings#automatic" className="link">Set up a VM</Link>
-                <TextButton onClick={() => { setNoVmLine(true); localStorage.setItem('veyralabs.vm.line', 'off') }}>Don't show this again</TextButton>
-              </p>
-            </Note>
-          )}
-          {lab && boxed === undefined && <Waiting className="text-sm">Checking {lab.name}…</Waiting>}
           {lab && boxed && (
             <Note tone="accent" className="appear text-sm">
               This problem gets its own container<Hint about="a container">A walled-off space inside the VM with its own files and services. Deleting it leaves the VM untouched.</Hint> on <b>{lab.name}</b>, with its own files and services. Other problems can stay
@@ -231,7 +178,7 @@ export default function ProblemsPage() {
           )}
           {lab && boxed === false && (
             <Note as="label" tone="warn" className="appear flex gap-3 text-sm">
-              <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} disabled={busy} />
+              <input type="checkbox" checked={approved} onChange={(e) => setApprovedOn(e.target.checked ? labId : '')} disabled={busy} />
               <span>
                 I approve changing <b>{lab.name}</b>. Veyra Labs will install a practice service and deliberately break it.
                 Restoring later takes the whole VM back to its baseline snapshot.<Hint about="a baseline snapshot">A saved copy of the VM in its clean state, made from Settings. Restoring returns to it.</Hint>

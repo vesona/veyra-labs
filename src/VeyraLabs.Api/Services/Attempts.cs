@@ -16,6 +16,8 @@ public sealed record ExerciseSummary(string Id, string Title, string Category, i
     public bool WritingOptional { get; init; }
     /// <summary>Whether a real VM can run it. Scripting tasks and changes to how a server starts cannot.</summary>
     public bool OnVm { get; init; }
+    /// <summary>It is about the whole machine, so on a VM it gets no container of its own.</summary>
+    public bool WholeVm { get; init; }
     public bool ComingSoon { get; init; }
     /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
     public string? Needs { get; init; }
@@ -60,6 +62,8 @@ public sealed record ProjectSummary(string Id, string Title, string Category, in
 {
     /// <summary>"vm", "ai" or nothing. See <see cref="Exercises.Needs"/>.</summary>
     public string? Needs { get; init; }
+    /// <summary>Whether a real VM can run it.</summary>
+    public bool OnVm { get; init; }
     /// <summary>What runs its script on this computer: "PowerShell" or "Python".</summary>
     public string? Program { get; init; }
     /// <summary>Narrower words it can be searched by. See <see cref="Families.Keywords"/>.</summary>
@@ -200,8 +204,11 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
         // The ticket is previewed with the first variable values; each attempt gets its own.
         return (system is null ? library.All.Concat(library.ComingSoon) : library.On(system)).Select(d => ExerciseLibrary.Instantiate(d, 0)).Select(d => new ExerciseSummary(d.Id, d.Title, d.Category,
             d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites, attempts[d.Id].Count(), attempts[d.Id].Any(a => a.Resolved),
-            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { OnVm = d.Script is null && !d.Operations.Any(o => OperationCatalog.SimulatedOnly(o.Op)), WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon, Needs = Needs.Of(d), Keywords = Families.Keywords(d), OpenAttemptId = open[d.Id].MaxBy(a => a.StartedAt)?.Id }).ToArray();
+            attempts[d.Id].Max(a => a.Score), library.IsCustom(d.Id), Families.Tools(d), Families.Skills(d), d.Simulated) { OnVm = RunsOnVm(d), WholeVm = d.WholeVm, WritingOptional = d.WritingOptional, ComingSoon = d.ComingSoon, Needs = Needs.Of(d), Keywords = Families.Keywords(d), OpenAttemptId = open[d.Id].MaxBy(a => a.StartedAt)?.Id }).ToArray();
     }
+
+    // Some set-up steps exist only on the simulated server, and so does the script editor.
+    private static bool RunsOnVm(ExerciseDefinition d) => d.Script is null && !d.Operations.Any(o => OperationCatalog.SimulatedOnly(o.Op));
 
     public ProjectSummary[] Projects()
     {
@@ -213,7 +220,7 @@ public sealed partial class AttemptService(Store store, ExerciseLibrary library,
             return new ProjectSummary(d.Id, d.Title, d.Category, d.Difficulty, d.EstimatedMinutes, d.Ticket, d.Prerequisites,
                 d.Checks.Length, d.Skills, done.Length, done.Any(a => a.Resolved), done.Max(a => a.Score),
                 attempts[d.Id].LastOrDefault(a => a.Status == "active")?.Id, library.IsCustom(d.Id), d.WholeVm,
-                d.Script?.OnThisComputer() == true) { Needs = Needs.Of(d), Keywords = Families.Keywords(d), Program = d.Script is { } script && script.OnThisComputer() ? ScriptProgram.Of(script).Name : null };
+                d.Script?.OnThisComputer() == true) { OnVm = RunsOnVm(d), Needs = Needs.Of(d), Keywords = Families.Keywords(d), Program = d.Script is { } script && script.OnThisComputer() ? ScriptProgram.Of(script).Name : null };
         }).ToArray();
     }
 

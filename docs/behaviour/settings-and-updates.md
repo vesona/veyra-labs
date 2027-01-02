@@ -13,6 +13,11 @@ or the internet always need your yes.
 desktop, style and problem: as the style has it, always as the system is, always light or always dark. The **Dark
 windows** switch in the Linux quick settings sets always light or always dark.
 
+## Warnings and errors that name a setting
+
+A message that sends you to Settings names the part (for example **Settings, AI server**) and shows a link to it. The
+list of places is `web/src/lib/fix.ts`; a message uses the same words.
+
 ## Updates
 
 - Checking is off until you agree. It asks GitHub for the list of releases, at most once a day. **Check now** asks at any time.

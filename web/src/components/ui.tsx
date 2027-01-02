@@ -12,6 +12,7 @@ import { Fragment, useRef, type ComponentProps, type ComponentPropsWithRef, type
 import { twMerge } from 'tailwind-merge'
 import { difficultyName } from '../lib/api'
 import { Chevron, useRemembered } from './disclosure'
+import { placesNamed } from '../lib/fix'
 
 export const cn = (...classes: ClassValue[]) => twMerge(clsx(classes))
 
@@ -134,6 +135,7 @@ export function Modal({ open, onClose, title, description, wide, children }:
                 <Dialog.Close asChild><IconButton label="Close"><X size={18} /></IconButton></Dialog.Close>
               </div>
               {shown.description && <Dialog.Description className="mt-1 text-muted">{shown.description}</Dialog.Description>}
+              {shown.description && <FixLinks text={shown.description} onClick={onClose} />}
               <div className="mt-5">{shown.children}</div>
             </div>
           </div>
@@ -330,9 +332,14 @@ export function Note<T extends ElementType = 'p'>({ as, tone, className, ...prop
   return <Tag className={cn('note', tone && tones[tone], className)} {...props} />
 }
 
+/** A link for each place in Settings that a message names. */
+export function FixLinks({ text, onClick }: { text: string; onClick?: () => void }) {
+  return placesNamed(text).map((place) => <Link key={place.to} to={place.to} onClick={onClick} className="link mt-1 block w-fit">{place.label}</Link>)
+}
+
 /** Something failed. */
 export function Alert({ children }: { children: ReactNode }) {
-  return children ? <Note role="alert" tone="bad" className="appear text-bad">{children}</Note> : null
+  return children ? <Note role="alert" tone="bad" className="appear text-bad">{children}{typeof children === 'string' && <FixLinks text={children} />}</Note> : null
 }
 
 /** Something was saved or finished. */

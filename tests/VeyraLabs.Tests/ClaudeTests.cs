@@ -114,7 +114,7 @@ public sealed class ClaudeTests
     [InlineData("refusal", "declined")]
     [InlineData("max_tokens", "thinking")]
     public async Task An_answer_that_never_came_says_why(string stop, string expected) =>
-        Assert.Contains(expected, (await Assert.ThrowsAsync<LabException>(() => Ask(new Stand((200, Events(stop)))))).Message);
+        Assert.Contains(expected, (await Assert.ThrowsAnyAsync<LabException>(() => Ask(new Stand((200, Events(stop)))))).Message);
 
     [Fact]
     public async Task A_broken_stream_is_not_passed_off_as_whole()

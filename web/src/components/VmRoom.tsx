@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../lib/api'
-import VmLimitsForm from './VmLimitsForm'
+import VmLimitsForm, { limitsText } from './VmLimitsForm'
 import { PowerButton, type Vm } from './VmSwitch'
 import { Button, Modal } from './ui'
 
@@ -34,7 +34,7 @@ export default function VmRoom({ memory, disk, onChanged }: { memory: boolean; d
         </p>
       )}
       <Modal open={open} onClose={() => setOpen(false)} title="Change the limit"
-        description="What must stay free once a new VM is running and its disk is full. The larger of each pair applies.">
+        description={limitsText}>
         <VmLimitsForm onSaved={() => { setOpen(false); onChanged() }} />
       </Modal>
     </div>

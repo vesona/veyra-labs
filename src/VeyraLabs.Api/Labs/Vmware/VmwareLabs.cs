@@ -221,7 +221,7 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
         var guest = Guest(lab.Os);
         using var task = Activity.Begin("Checking the VM and its snapshot.");
         if (!(await ListSnapshotsAsync(lab.VmxPath, cancel)).Contains(Snapshot))
-            throw new LabException($"No '{Snapshot}' snapshot. Create the baseline snapshot in Settings first.");
+            throw new LabException($"No '{Snapshot}' snapshot. Create the baseline snapshot in Settings, Real lab VMs, first.");
         using var connection = await ConnectVerifiedAsync(lab, cancel);
         changing?.Invoke(); // from here on the VM may differ from its snapshot
         Activity.Step("Setting up the exercise on the VM.");
@@ -245,7 +245,7 @@ public sealed partial class VmwareLabs(IVmrun vmrun, ISshConnector ssh, Store st
     {
         var inspection = VmxInspector.Inspect(vmxPath, os);
         var failed = inspection.Findings.Where(f => !f.Passed).Select(f => $"{f.Label}: {f.Detail}").ToArray();
-        return failed.Length == 0 ? inspection : throw new LabException("This VM is not safe to use yet. " + string.Join(" ", failed));
+        return failed.Length == 0 ? inspection : throw new LabException("Veyra Labs will not use this VM until this is fixed. " + string.Join(" ", failed));
     }
 
     private string RequireHostOnly(string host)

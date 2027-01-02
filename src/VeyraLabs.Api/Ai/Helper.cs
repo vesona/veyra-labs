@@ -287,10 +287,11 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
             answered = true;
             yield return piece;
         }
-        if (!answered) throw NoAnswer();
+        if (!answered) throw NoAnswer(prepared.Settings);
     }
 
-    private static LabException NoAnswer() => new("The model returned no answer. Raise the output limit or pick another model.", 502);
+    private static LabException NoAnswer(AiSettings settings) =>
+        new($"The model returned no answer. Try another model, or {AiClient.RaiseReply(settings)}.", 502);
 
     // The whole reply, asked for once more if it names a right choice, and replaced if it still does.
     private async Task<string> CheckedAsync(Prepared prepared, CancellationToken cancel)
@@ -299,7 +300,7 @@ public sealed partial class Helper(AiClient ai, Store store, AttemptService atte
         {
             var whole = new StringBuilder();
             await foreach (var piece in WordsAsync(prepared, messages, cancel)) whole.Append(piece);
-            return whole.Length > 0 ? whole.ToString() : throw NoAnswer();
+            return whole.Length > 0 ? whole.ToString() : throw NoAnswer(prepared.Settings);
         }
 
         var reply = await Whole(prepared.Messages);

@@ -162,7 +162,7 @@ public sealed partial class Studio(AiClient ai, Store store, ExerciseLibrary lib
         try { answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think); }
         // A small model can go round in circles until the limit, and more room does not help it. Without thinking it
         // answers in seconds, so ask again that way.
-        catch (LabException e) when (think && capabilities.Thinking && e.Message == AiClient.ThoughtTooLong)
+        catch (ThoughtTooLongException) when (think && capabilities.Thinking)
         {
             (think, gaveUpThinking) = (false, true);
             answered = await ai.CompleteJsonAsync(roomy, model, messages, "exercise_turn", Schema, cancel, think);

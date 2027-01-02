@@ -41,6 +41,10 @@ public sealed record AiSettings(string Endpoint = "http://localhost:1234/v1", st
 }
 
 /// <summary>Answered is the server's status code, or 0 when nothing answered.</summary>
+/// <summary>The model spent its longest reply on thinking and wrote no answer.</summary>
+public sealed class ThoughtTooLongException(AiSettings settings) : LabException(
+    $"The model used its longest reply on thinking and wrote no answer. To give it more room, {AiClient.RaiseReply(settings)}, or pick a model that thinks less.", 502);
+
 public sealed class AiServerException(string message, int answered, int status = 502) : LabException(message, status)
 {
     public int Answered { get; } = answered;
@@ -79,6 +83,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
     /// <summary>Why no model may be asked anything at the moment, or null. Every question to a model passes it.</summary>
     public Func<string?> Closed { get; set; } = () => null;
 
+    private static readonly HttpRequestOptionsKey<int> ReplyWait = new("veyralabs.timeout");
+
     private static HttpRequestMessage Request(AiSettings settings, HttpMethod method, string path, JsonObject? body = null)
     {
         var request = new HttpRequestMessage(method, settings.Endpoint + path);
@@ -89,6 +95,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         }
         else if (settings.ApiKey.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
         if (body is not null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Options.Set(ReplyWait, settings.TimeoutSeconds);
         return request;
     }
 
@@ -130,7 +137,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         };
     }
 
-    internal const string CannotTellLoaded = "This server does not say which model is loaded. Choose one in Settings.";
+    internal const string CannotTellLoaded = "This server does not say which model is loaded. Choose one in Settings, AI server.";
 
     /// <summary>The model that would be chosen, loaded or not. For asking about it, never for running it.</summary>
     public async Task<string> PreferredModelAsync(AiSettings settings, CancellationToken cancel)
@@ -147,8 +154,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
 
     /// <summary>Why an online service cannot be used yet, or empty. It costs money, so nothing is picked for the learner.</summary>
     public static string CloudMissing(AiSettings settings, CloudProvider cloud) =>
-        settings.ApiKey.Length == 0 ? $"Add your {cloud.Name} key in Settings."
-        : settings.Model.Length == 0 ? $"Choose a model for {cloud.Name} in Settings." : "";
+        settings.ApiKey.Length == 0 ? $"Add your {cloud.Name} key in Settings, AI server."
+        : settings.Model.Length == 0 ? $"Choose a model for {cloud.Name} in Settings, AI server." : "";
 
     private static string CloudModel(AiSettings settings, CloudProvider cloud) =>
         CloudMissing(settings, cloud) is { Length: > 0 } why ? throw new LabException(why, 409) : settings.Model;
@@ -239,7 +246,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         body["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false };
     }
 
-    internal const string ThoughtTooLong = "The model used its whole reply limit on thinking. Raise the longest reply in Settings, or pick a model that thinks less.";
+    /// <summary>How a message names the setting that caps a reply, with its value now.</summary>
+    internal static string RaiseReply(AiSettings settings) => $"raise Longest reply (now {settings.MaxTokens} tokens) in Settings, Advanced, AI generation";
 
     // Basalt, llama.cpp and LM Studio send thinking apart from the answer under the first name, Ollama under the second.
     private static bool Thought(JsonElement message) => new[] { "reasoning_content", "reasoning" }.Any(name =>
@@ -373,7 +381,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         // Unsloth lets a key that may only chat list the models and nothing more.
         if (response.StatusCode == HttpStatusCode.Forbidden
             && (await response.Content.ReadAsStringAsync(limit.Token)).Contains("inference only", StringComparison.OrdinalIgnoreCase))
-            throw new AiServerException("This key can only chat. Make a full access key in Unsloth, under Settings, API, and save it under AI server.", 403);
+            throw new AiServerException("This key can only chat. Make a full access key in Unsloth (its own Settings, then API), and save it in Settings, AI server.", 403);
         await RequireSuccessAsync(response, limit.Token);
         LateFailure(await response.Content.ReadAsStringAsync(limit.Token), settings.ApiKey);
     }
@@ -508,10 +516,10 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             if (ExtractObject(text) is { } result) return result;
             if (text.Length == 0 && choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0 && CutOff(choices[0])
                 && choices[0].TryGetProperty("message", out var spent) && (Thought(spent) || settings.Cloud() is not null))
-                throw new LabException(ThoughtTooLong, 502);
+                throw new ThoughtTooLongException(settings);
             if (!enforce) break;
         }
-        throw new LabException("The model did not return a usable answer. Try again, raise the output limit, or pick another model.", 502);
+        throw new LabException($"The model did not return a usable answer. Try again, {RaiseReply(settings)}, or pick another model.", 502);
     }
 
     /// <summary>Finds the JSON object in a reply that may include reasoning or code fences around it.</summary>
@@ -581,7 +589,7 @@ public sealed partial class AiClient(HttpMessageHandler handler)
             Record(count, claude: false, counted);
         }
         // Online services mostly keep their thinking to themselves: nothing said and cut off means the same.
-        if (!said && cut && (thought || settings.Cloud() is not null)) throw new LabException(ThoughtTooLong, 502);
+        if (!said && cut && (thought || settings.Cloud() is not null)) throw new ThoughtTooLongException(settings);
     }
 
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, HttpCompletionOption option,
@@ -592,12 +600,15 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         {
             var at = request.RequestUri?.GetLeftPart(UriPartial.Authority) ?? "";
             throw new AiServerException($"Could not reach the AI server at {at}. " + (CloudProviders.At(at) is null
-                ? "Start it (in LM Studio, its local server), or check the address in Settings."
+                ? "Start it (in LM Studio, its local server), or check the address in Settings, AI server."
                 : "Check your internet connection."), 0);
         }
         catch (OperationCanceledException) when (!caller.IsCancellationRequested)
         {
-            throw new AiServerException("The AI server took too long to answer. Raise the timeout or pick a smaller model.", 0, 504);
+            request.Options.TryGetValue(ReplyWait, out var seconds);
+            throw new AiServerException(request.Method == HttpMethod.Post
+                ? $"The AI server took too long to answer. You can raise Model timeout (now {seconds} seconds) in Settings, Advanced, AI generation, or pick a smaller model."
+                : "The AI server did not answer. Check that it is running, and its address in Settings, AI server.", 0, 504);
         }
     }
 
@@ -613,8 +624,8 @@ public sealed partial class AiClient(HttpMessageHandler handler)
         var status = (int)response.StatusCode;
         if (claude) throw new AiServerException(ClaudeTrouble(response, detail), status);
         throw new AiServerException(status is 401 or 403
-            ? string.IsNullOrEmpty(key) ? "The AI server asks for a key. Paste it under AI server in Settings."
-                : $"The AI server did not accept the key (error {status}). Check the key in Settings."
+            ? string.IsNullOrEmpty(key) ? "The AI server asks for a key. Paste it in Settings, AI server."
+                : $"The AI server did not accept the key (error {status}). Check the key in Settings, AI server."
             : $"The AI server could not answer (error {status}).{LabException.Said("It", Reason(detail))} Try again or pick another model.", status);
     }
 
@@ -635,12 +646,12 @@ public sealed partial class AiClient(HttpMessageHandler handler)
     private static JsonDocument ParseLine(string data)
     {
         try { return JsonDocument.Parse(data); }
-        catch (JsonException) { throw new LabException("The AI server sent a reply that Veyra Labs could not read. Check the address in Settings.", 502); }
+        catch (JsonException) { throw new LabException("The AI server sent a reply that Veyra Labs could not read. Check the address in Settings, AI server.", 502); }
     }
 
     private static async Task<JsonDocument> ParseAsync(HttpResponseMessage response, CancellationToken cancel)
     {
         try { return JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancel)); }
-        catch (JsonException) { throw new LabException("The AI server sent a reply that Veyra Labs could not read. Check the address in Settings.", 502); }
+        catch (JsonException) { throw new LabException("The AI server sent a reply that Veyra Labs could not read. Check the address in Settings, AI server.", 502); }
     }
 }

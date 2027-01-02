@@ -12,6 +12,9 @@ const fields: { key: keyof Limits; label: string; min: number; max: number }[] =
   { key: 'diskKeepPercent', label: 'Disk, or this share (%)', min: 0, max: 90 },
 ]
 
+/** What the four numbers mean, said the same wherever they can be changed. */
+export const limitsText = 'What must stay free while a VM runs, even with its disk full. The larger of each pair applies.'
+
 /** The four numbers of what a new VM must leave free, in Settings and wherever a warning names them. */
 export default function VmLimitsForm({ onSaved }: { onSaved?: () => void }) {
   const status = useApi<Status>('/api/provision')

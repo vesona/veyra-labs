@@ -117,7 +117,7 @@ builder.Services.AddSingleton(p =>
     return new IdleShutdown(p.GetRequiredService<Store>(), (lab, cancel) => labs.IsRunningAsync(lab.VmxPath, cancel),
         () => labs.Activity.Status.Step is not null, p.GetRequiredService<TerminalRegistry>().InUse,
         (lab, minutes) => log.TrackAsync("Shutting down an idle VM",
-            $"{lab.Name} was not used for {minutes} minutes. Change this under Settings, Advanced.", true,
+            $"{lab.Name} was not used for {minutes} minutes. Change this in Settings, Advanced, Idle VMs.", true,
             () => labs.ShutDownVmAsync(lab, confirmed: true, CancellationToken.None)),
         p.GetRequiredService<ILogger<IdleShutdown>>());
 });

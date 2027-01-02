@@ -132,7 +132,7 @@ public sealed class Tutor(AiClient ai, Store store, AttemptService attempts, Exe
                 store.AddTutorMessage(attemptId, new("assistant", answer.ToString(), DateTimeOffset.UtcNow));
             }
         }
-        if (answer.Length == 0) throw new LabException("The model returned no answer. Raise the output limit or pick another model.", 502);
+        if (answer.Length == 0) throw new LabException($"The model returned no answer. Try another model, or {AiClient.RaiseReply(settings)}.", 502);
     }
 
     private AttemptView Finished(string attemptId)

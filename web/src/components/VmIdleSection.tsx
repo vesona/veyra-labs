@@ -11,7 +11,7 @@ export default function VmIdleSection() {
   const [failure, setFailure] = useState('')
   const [notice, setNotice] = useState('')
   useEffect(() => setForm(saved.data), [saved.data])
-  if (!form) return <Section title="Idle VMs"><Alert>{saved.error}</Alert></Section>
+  if (!form) return <Section id="idle" title="Idle VMs"><Alert>{saved.error}</Alert></Section>
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
@@ -26,7 +26,7 @@ export default function VmIdleSection() {
   }
 
   return (
-    <Section title="Idle VMs">
+    <Section id="idle" title="Idle VMs">
       <form onSubmit={save} className="space-y-3">
         <Toggle label="Shut down VMs that are not being used" checked={form.enabled} onChange={(enabled) => setForm({ ...form, enabled })}
           help="Only VMs registered in Veyra Labs. You are warned 2 minutes before, and the VM is shut down properly, not switched off." />

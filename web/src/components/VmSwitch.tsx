@@ -2,8 +2,8 @@ import { Server } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useOverlayHost } from '../lib/overlayHost'
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { post, request } from '../lib/api'
+import { Link, useLocation } from 'react-router'
+import { post, request, useApi } from '../lib/api'
 import ConfirmButton from './ConfirmButton'
 import { Alert, Button, Modal, cn } from './ui'
 
@@ -13,12 +13,15 @@ const wantsNotice = () => typeof Notification !== 'undefined' && Notification.pe
 
 /** Start or Shut down, whichever the VM's state calls for. Both say what will happen and ask first. */
 export function PowerButton({ vm, size = 'sm', onDone }: { vm: Vm; size?: 'sm' | 'md'; onDone: () => void }) {
+  const idle = useApi<{ enabled: boolean; minutes: number }>('/api/vms/idle').data
   const act = (verb: 'start' | 'shutdown') => async () => {
     await post(`/api/vms/${vm.id}/${verb}`, { confirmed: true })
     onDone()
   }
   const holding = vm.openProblems === 0 ? ''
     : ` ${vm.openProblems} open problem${vm.openProblems === 1 ? ' is' : 's are'} on it: files are kept, but running programs and open terminals end.`
+  const startText = 'The VM is powered on in the background and uses this computer\'s memory while it is on.'
+    + (idle?.enabled ? ` If nothing uses it for ${idle.minutes} minutes, Veyra Labs shuts it down. You can change that in Settings, Advanced, Idle VMs.` : '')
   return vm.running ? (
     <ConfirmButton size={size} title={`Shut down ${vm.name}?`} confirm="Shut down"
       description={`The VM is powered off.${holding}`} action={act('shutdown')}>
@@ -26,7 +29,7 @@ export function PowerButton({ vm, size = 'sm', onDone }: { vm: Vm; size?: 'sm' |
     </ConfirmButton>
   ) : (
     <ConfirmButton size={size} title={`Start ${vm.name}?`} confirm="Start"
-      description="The VM is powered on in the background and uses this computer's memory until you shut it down." action={act('start')}>
+      description={startText} action={act('start')}>
       Start
     </ConfirmButton>
   )
@@ -84,6 +87,10 @@ export default function VmSwitch() {
     const timer = setInterval(reload, open ? 3000 : 15000)
     return () => clearInterval(timer)
   }, [reload, open])
+
+  // A link in one of its questions goes to another page, and the list should not stay over it.
+  const { pathname, hash } = useLocation()
+  useEffect(() => setOpen(false), [pathname, hash])
 
   const closing = vms.filter((v) => v.running && v.shutsDownAt)
   const closingIds = closing.map((v) => v.id).join()

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { post, request } from '../lib/api'
 import { cardNearlyFull, type Gpu } from '../lib/gpu'
 import { inUse } from '../places/inUse'
@@ -108,10 +108,11 @@ export default function SlowNotice() {
   return (
     // Along the bottom edge and one line high, out of the way of the room. A new message goes above it, and the phone in front.
     <CornerNote data-slow-notice className="[body:has(.phone-up)_&]:hidden right-2 bottom-2 left-auto max-w-[calc(100vw-1rem)] flex-row flex-wrap items-center gap-x-3 gap-y-1 py-1 pr-1 pl-3">
-      <p>{!model ? 'This place is running slowly. A lower 3D quality, under Settings in the menu, would help.'
+      <p>{!model ? 'This place is running slowly. A lower 3D quality would help.'
         : failure || (model.slow
           ? `This place is running slowly. The AI model ${model.model.name} may be using the graphics card.`
           : `The AI model ${model.model.name} has nearly filled the graphics memory.`)}</p>
+      {!model && <Link to="/settings/all?q=nightQuality" className="link" onClick={dismiss}>Change 3D quality</Link>}
       {model?.unloads && <Button size="sm" variant="secondary" disabled={busy} onClick={() => void unload()}>{busy ? 'Unloading…' : 'Unload'}</Button>}
       <CloseX close={dismiss} label="Dismiss" title={model ? 'Do not say this again for this model' : 'Dismiss'} />
     </CornerNote>

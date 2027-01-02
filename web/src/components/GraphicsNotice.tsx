@@ -51,8 +51,9 @@ export default function GraphicsNotice() {
         ? 'The 3D view stopped because the graphics were lost, often when memory runs short. Your saved work is safe.'
         : shown === 'software'
           ? `This computer draws 3D without a real graphics card, so the places will be slow${prefs.nightQuality === 'auto' ? ' and are set to low quality' : ''}. The rest of Veyra Labs does not need a graphics card.`
-          : 'The 3D places are demanding, and powerful hardware is recommended. The rest of Veyra Labs, terminals included, does not need a graphics card.'}</p>
+          : 'The 3D places work a graphics card hard. If they stutter, lower the 3D quality. The rest of Veyra Labs, terminals included, does not need a graphics card.'}</p>
       <Without3d onClick={() => setShown(undefined)} />
+      {!lost && <Link to="/settings/all?q=nightQuality" className="link" onClick={() => setShown(undefined)}>Change 3D quality</Link>}
       {!lost && prefs.tabPlaces && <Link to="/settings/appearance#tabs" className="link" onClick={() => setShown(undefined)}>Hide the Places tab</Link>}
       {lost
         ? <Button size="sm" onClick={() => location.reload()}>Reload</Button>

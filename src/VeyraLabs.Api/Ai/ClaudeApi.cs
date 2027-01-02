@@ -109,7 +109,7 @@ public sealed partial class AiClient
             var text = json.RootElement.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array
                 ? content.EnumerateArray().Where(b => Named(b, "type") == "text").Select(b => Named(b, "text")).LastOrDefault() ?? "" : "";
             if (stop != "schema_enforcement_failed" && ExtractObject(text) is { } result) return result;
-            if (stop == "max_tokens") throw new LabException(ThoughtTooLong, 502);
+            if (stop == "max_tokens") throw new ThoughtTooLongException(settings);
         }
         throw new LabException("Claude did not return a usable answer. Try again, or pick another model.", 502);
     }
@@ -157,7 +157,7 @@ public sealed partial class AiClient
             Record(count, claude: true, counted);
         }
         if (stop == "refusal") throw Declined();
-        if (!said && stop == "max_tokens") throw new LabException(ThoughtTooLong, 502);
+        if (!said && stop == "max_tokens") throw new ThoughtTooLongException(settings);
         if (!finished) throw new LabException("The answer from Claude was cut off before the end. Ask again.", 502);
     }
 
@@ -178,10 +178,10 @@ public sealed partial class AiClient
             ? $"Wait {seconds} second{(seconds == 1 ? "" : "s")}" : "Wait a minute";
         return (status, type) switch
         {
-            (401, _) or (_, "authentication_error") => "Anthropic did not accept the key. Check it in Settings.",
+            (401, _) or (_, "authentication_error") => "Anthropic did not accept the key. Check it in Settings, AI server.",
             (402, _) or (_, "billing_error") => "Anthropic reports a billing problem. Add credit or check your payment in the Claude Console.",
             (403, _) or (_, "permission_error") => $"This key is not allowed to do that.{said}",
-            (404, _) => "Anthropic does not offer that model to your account. Choose another in Settings.",
+            (404, _) => "Anthropic does not offer that model to your account. Choose another in Settings, AI server.",
             (429, _) when spent => "You have reached your spending limit at Anthropic. Check the limits in the Claude Console.",
             (429, _) or (_, "rate_limit_error") => $"Anthropic is limiting how fast you can ask. {wait}, then try again.",
             (>= 500, _) or (_, "overloaded_error") or (_, "api_error") => "Claude is busy or having trouble. Try again in a minute.",

@@ -38,7 +38,7 @@ export function fit(model: Model, { ram, gpus }: Machine) {
       ? { level: 'warn', text: `${about} Only ${gb(onCard)} of graphics memory is free, so part of it would use system memory and reply more slowly.` }
       : { level: 'ok', text: `${about} Fits in free memory.` }
   }
-  return { level: 'bad', text: `${about} Only ${gb(onCard + spare)} is free for it. Loading may fail or slow the whole computer down. Unload a model or close programs first.` }
+  return { level: 'bad', text: `${about} Only ${gb(onCard + spare)} is free for it, with 2 GB left aside for the rest of the computer. Loading may fail or slow the whole computer down. Unload a model or close programs first.` }
 }
 
 /** The model to use, and why, judged by what would be free once other models are unloaded. */

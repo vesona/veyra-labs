@@ -109,9 +109,10 @@ public sealed partial class DataCleaner(string folder, Store store, ExerciseLibr
         var mine = all.Where(a => Kind(a) == id).ToArray();
         var onVm = mine.Where(a => a.LabId is not null && (a.Status is "active" or "paused" || a.SaveName.Length > 0)).ToArray();
         var warning = onVm.Length == 0 ? ""
-            : $"{Count(onVm.Length, "one is", "are")} open or saved on a VM " +
+            : $"{(onVm.Length == 1 ? "One is" : $"{onVm.Length} are")} open or saved on a VM " +
               $"({string.Join(", ", onVm.Select(a => library.Find(a.ExerciseId)?.Title ?? a.ExerciseId).Distinct())}). " +
-              "It stays on the VM and Veyra Labs forgets it. Restore the VM from its snapshot to clean it.";
+              (onVm.Length == 1 ? "It stays on the VM, and Veyra Labs forgets it. " : "They stay on the VM, and Veyra Labs forgets them. ") +
+              "To clean the VM, restore it from its snapshot.";
         var bytes = Bytes(mine.Select(a => a.Id).ToHashSet()) + extra;
         return new(id, Work, label, Count(mine.Length, one, many), note, bytes, mine.Length == 0 && extra == 0, warning);
     }

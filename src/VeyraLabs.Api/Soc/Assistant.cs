@@ -153,6 +153,6 @@ public sealed class SocAssistant(AiClient ai, Store store, CaseStore cases, SocS
             any = true;
             yield return rest;
         }
-        if (!any) throw new LabException("The model returned no answer. Raise the output limit or pick another model.", 502);
+        if (!any) throw new LabException($"The model returned no answer. Try another model, or {AiClient.RaiseReply(settings)}.", 502);
     }
 }

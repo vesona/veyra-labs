@@ -203,8 +203,8 @@ export default function AiSettingsCard({ advanced }: { advanced?: boolean }) {
         </>}
         {advanced && <>
         {number('temperature', 'Temperature', 'How varied the replies are. Low values are steadier, which suits grading.', 0, 2, 0.1)}
-        {number('maxTokens', 'Max output tokens', 'The longest reply allowed. A token is about three quarters of a word.', 200, 32000, 100)}
-        {number('timeoutSeconds', 'Timeout (seconds)', 'How long to wait for a reply before giving up.', 10, 900, 10)}
+        {number('maxTokens', 'Longest reply (tokens)', 'The longest reply allowed. A token is about three quarters of a word.', 200, 32000, 100)}
+        {number('timeoutSeconds', 'Model timeout (seconds)', 'How long to wait for a reply before giving up.', 10, 900, 10)}
         {/* What can be chosen depends on the model that is saved, not on what is typed in the other card. */}
         <div className="sm:col-span-3">
           <ThinkingSelect id="ai-thinking" key={`${saved.data?.endpoint}|${saved.data?.model}`} model={saved.data?.model ?? ''} value={form.thinking} onChange={(thinking) => setForm({ ...form, thinking })} />

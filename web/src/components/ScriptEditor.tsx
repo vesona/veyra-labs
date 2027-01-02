@@ -194,7 +194,7 @@ export default function ScriptEditor({ attemptId }: { attemptId: string }) {
       </form>
       {here && (!file.available ? (
         <Note tone="warn" className="m-0 text-sm">
-          Running {program} is switched off, because this copy of Veyra Labs can be reached from other computers.
+          Running {program} is switched off, because this copy of Veyra Labs can be reached from other computers. Start it the usual way, so only this computer can reach it.
         </Note>
       ) : file.missing ? (
         <Note as="div" tone="warn" className="text-sm">

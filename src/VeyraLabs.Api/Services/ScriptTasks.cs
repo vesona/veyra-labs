@@ -105,7 +105,8 @@ public sealed partial class AttemptService
         finally { gate.Release(); }
     }
 
-    private const string SwitchedOff = "Running scripts on this computer is switched off, because this copy of Veyra Labs can be reached from other computers.";
+    private const string SwitchedOff = "Running scripts on this computer is switched off, because this copy of Veyra Labs can be reached from other computers. " +
+        "Start it the usual way, so only this computer can reach it.";
 
     private void RequireCode(string? code)
     {

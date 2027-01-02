@@ -31,7 +31,7 @@ public sealed class SshConnector : ISshConnector
 {
     public async Task<ISshConnection> ConnectAsync(SshTarget target, CancellationToken cancel)
     {
-        if (!File.Exists(target.KeyPath)) throw new LabException("The SSH key for this VM is missing, so it cannot be reached. Create the lab key in Settings.");
+        if (!File.Exists(target.KeyPath)) throw new LabException("The SSH key for this VM is missing, so it cannot be reached. Create the lab key in Settings, Real lab VMs.");
         PrivateKeyFile key;
         try { key = new PrivateKeyFile(target.KeyPath); }
         catch (SshException) { throw new LabException("The SSH key could not be read. Use a key with no passphrase."); }

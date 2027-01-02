@@ -1,0 +1,19 @@
+{
+  "id": "docker",
+  "name": "Docker Engine",
+  "why": "Runs each router, the PC and the server as a small container. It may bring a newer system kernel, about 200 MB more, and then the machine restarts once.",
+  "downloadMb": 110,
+  "diskMb": 400,
+  "memoryMb": 150,
+  "from": "download.docker.com",
+  "check": "docker version --format '{{.Server.Version}}'",
+  "install": [
+    "dnf -y -q install dnf-plugins-core",
+    "dnf -y -q config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo",
+    "dnf -y -q install docker-ce docker-ce-cli containerd.io iptables-nft",
+    "systemctl enable docker",
+    "[ \"$(uname -r)\" = \"$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\\n' | sort -V | tail -n 1)\" ] || { done=1; systemctl reboot; exit 0; }",
+    "systemctl try-restart firewalld",
+    "systemctl start docker"
+  ]
+}

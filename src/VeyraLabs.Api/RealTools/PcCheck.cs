@@ -61,12 +61,14 @@ public sealed class PcCheck(IVmrun vmrun, IVmHost host, Func<string, string?> fi
         else
         {
             var disk = host.Disk(vmFolder);
-            var atLeast = exercise.Machines.Length * InstalledGb * 1024L + downloadMb;
+            // What is installed inside the machine later takes room on this drive too.
+            var programsMb = exercise.Programs.Sum(p => p.DiskMb);
+            var atLeast = exercise.Machines.Length * InstalledGb * 1024L + programsMb + downloadMb;
             var keep = limits.DiskKeepMb(disk);
             var full = exercise.DiskGb * 1024L + downloadMb;
             var within = disk.FreeMb - keep >= full;
             lines.Add(new("Free disk space", within,
-                $"{Gb(disk.FreeMb)} free. The machines take about {Gb(atLeast - downloadMb)} at first and can grow to {exercise.DiskGb} GB."));
+                $"{Gb(disk.FreeMb)} free. {(exercise.Machines.Length == 1 ? "The machine takes" : "The machines take")} about {Gb(atLeast - downloadMb)} at first and can grow to {exercise.DiskGb} GB."));
             if (disk.FreeMb < atLeast + VmPolicy.DiskFloorGb * 1024L)
                 blockers.Add($"Only {Gb(disk.FreeMb)} is free on the drive for new VMs. Free some space or choose another drive.");
             else if (!within)

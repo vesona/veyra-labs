@@ -1,0 +1,13 @@
+{
+  "id": "frr",
+  "name": "FRR router image",
+  "why": "The router software that runs in the containers.",
+  "downloadMb": 92,
+  "diskMb": 300,
+  "memoryMb": 250,
+  "from": "quay.io/frrouting",
+  "check": "docker image inspect quay.io/frrouting/frr:10.6.2 >/dev/null && echo 10.6.2",
+  "install": [
+    "docker pull -q quay.io/frrouting/frr:10.6.2"
+  ]
+}

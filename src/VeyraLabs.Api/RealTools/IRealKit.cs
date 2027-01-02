@@ -30,10 +30,19 @@ public interface IRealKit
     byte[] Disc(string machine, string publicKey);
     /// <summary>The account the app signs in as.</summary>
     string User { get; }
+    /// <summary>That account's password, for what only root may do.</summary>
+    string Password { get; }
     /// <summary>A command that succeeds once a new machine has finished setting itself up.</summary>
     string Ready { get; }
     Task PowerOffAsync(ISshConnection machine, CancellationToken cancel);
     Task<RealResult> StartAsync(ISshConnection machine, string task, CancellationToken cancel);
     Task<RealResult> CheckAsync(ISshConnection machine, string task, CancellationToken cancel);
     Task RestartAsync(ISshConnection machine, CancellationToken cancel);
+}
+
+public static class RealKits
+{
+    /// <summary>Runs a script as root. The password and the script go in as input, never on the command line.</summary>
+    public static Task<SshResult> RootAsync(this IRealKit kit, ISshConnection machine, string script, CancellationToken cancel) =>
+        machine.RunAsync("sudo -k -S -p '' bash -s", cancel, $"{kit.Password}\n{script}");
 }

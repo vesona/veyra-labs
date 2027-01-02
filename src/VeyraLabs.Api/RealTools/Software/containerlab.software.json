@@ -1,0 +1,15 @@
+{
+  "id": "containerlab",
+  "name": "Containerlab",
+  "why": "Builds the network from one file: the containers and the cables between them.",
+  "downloadMb": 33,
+  "diskMb": 130,
+  "memoryMb": 0,
+  "from": "github.com/srl-labs/containerlab",
+  "check": "containerlab version | awk '$1==\"version:\" {print $2}' | grep .",
+  "install": [
+    "curl -sSfL -o /tmp/containerlab.rpm https://github.com/srl-labs/containerlab/releases/download/v0.84.0/containerlab_0.84.0_linux_amd64.rpm",
+    "echo '214053bca1c6ff99653615ea9fed0204be3d50f91c2306c14c010ad8afe1318c  /tmp/containerlab.rpm' | sha256sum -c",
+    "dnf -y -q install /tmp/containerlab.rpm"
+  ]
+}

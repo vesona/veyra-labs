@@ -19,10 +19,14 @@ public sealed record SetupStep(string Title, string Text, string? Link = null);
 /// Written as a file in RealTools/Content: see docs/agents/real-exercise.md.
 /// </summary>
 /// <param name="Tools">The programs the computer must have, by their names in <see cref="PcCheck"/>.</param>
+/// <param name="Software">The programs the machine to work on must have, by their names in RealTools/Software.</param>
+/// <param name="SignIn">What the learner is told about the accounts of the machines.</param>
 public sealed record RealExercise(string Id, string Title, string Summary, string Os, int Difficulty, string[] Skills,
-    string Kit, string[] Tools, RealMachine[] Machines, RealDownload? Download, SetupStep[] Steps)
+    string Kit, string[] Tools, RealMachine[] Machines, RealDownload? Download, SetupStep[] Steps, string[]? Software = null,
+    string? SignIn = null)
 {
     [JsonIgnore] public int MemoryMb => Machines.Sum(m => m.MemoryMb);
+    [JsonIgnore] public GuestSoftware[] Programs => [.. (Software ?? []).Select(GuestSoftware.Get)];
     /// <summary>What the disks can grow to together.</summary>
     [JsonIgnore] public int DiskGb => Machines.Sum(m => m.DisksGb.Sum());
 
@@ -44,5 +48,6 @@ public sealed record RealExercise(string Id, string Title, string Summary, strin
 
     private static bool Valid(RealExercise e) =>
         e.Id.Length > 0 && e.Title.Length > 0 && e.Difficulty is >= 1 and <= 4 && e.Steps.Length > 0 && e.Tools.All(PcCheck.Knows)
+        && (e.Software ?? []).All(s => GuestSoftware.All.Any(p => p.Id == s))
         && e.Machines.Length > 0 && e.Machines.All(m => m.Cpus > 0 && m.MemoryMb > 0 && m.DisksGb.Length > 0);
 }

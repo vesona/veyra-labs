@@ -9,7 +9,7 @@ const pages = [
   '/winserver/starters', '/cloud/repair', '/security/patch', '/security/bounces', '/security/guessing', '/learn/password-guessing', '/security/leaver', '/learn/account-takeover', '/networks/ring',
   '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge', '/skills', '/skills/job', '/history', '/create', '/operations', '/operations/places', '/operations/learn', '/operations/security', '/operations/drills', '/operations/cloud', '/operations/progress', '/soc', '/soc?view=investigations',
   '/soc?view=tuning', '/soc?view=logs', '/learn/log-queries', '/noc', '/builder', '/bench', '/building', '/case/win-share-cannot-save', '/places', '/settings',
-  '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines',
+  '/settings/appearance', '/settings/advanced', '/settings/storage', '/settings/all', '/real/rhcsa-two-machines', '/real/real-routers',
 ]
 
 // Screens that only appear after doing something. The tests share one database, so a shift is started once.

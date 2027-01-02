@@ -48,7 +48,7 @@ public sealed class RealToolsTests : IDisposable
         var image = new UbuntuImage(new Published(), Path.Combine(_data, "images"));
         var provisioner = new Provisioner(labs, _machines, _host, image, null!, store, _ => true, _data, KeyPath);
         provisioner.Save(new(false, VmFolder, new VmLimits(1, 0, 5, 0)));
-        return new RealLabs([Kit(Path.Combine(_data, "images"))], provisioner, Pc, labs, _machines, _host, _machines, _data, KeyPath)
+        return new RealLabs([Kit(Path.Combine(_data, "images")), Routers], provisioner, Pc, labs, _machines, _host, _machines, _data, KeyPath)
         {
             PollInterval = TimeSpan.Zero,
             SetupPolls = 5,
@@ -65,7 +65,7 @@ public sealed class RealToolsTests : IDisposable
     [Fact]
     public void Every_real_exercise_has_a_kit_and_every_task_a_name()
     {
-        Assert.All(RealExercise.All, e => Assert.Equal("rocky", e.Kit));
+        Assert.All(RealExercise.All, e => Assert.Contains(e.Kit, new[] { "rocky" }.Concat(LinuxKit.Folders())));
         var tasks = Kit().Tasks;
         Assert.Equal(23, tasks.Length);
         Assert.All(tasks, t =>
@@ -103,6 +103,78 @@ public sealed class RealToolsTests : IDisposable
         Assert.Contains("serverb/setup-serverb.sh", files.Keys);
         Assert.Equal(Kit().Tasks.Length, files.Keys.Count(f => f.StartsWith("exercises/", StringComparison.Ordinal)));
         Assert.DoesNotContain("tar x", script);
+    }
+
+    private static LinuxKit Routers => new("routers", new RockyImage(new Published(), "unused"));
+
+    [Fact]
+    public void A_kit_made_of_content_has_its_tasks_and_sends_all_its_files()
+    {
+        var task = Assert.Single(Routers.Tasks);
+        Assert.Equal(("networking", false), (task.Area, task.Restart));
+
+        var script = Routers.Script("check", task.Id);
+        var files = Regex.Matches(script, "base64 -d > /opt/veyra/routers/kit/(\\S+) <<'KIT'\n(.*?)\nKIT\n", RegexOptions.Singleline)
+            .ToDictionary(m => m.Groups[1].Value, m => Encoding.UTF8.GetString(Convert.FromBase64String(m.Groups[2].Value)));
+        Assert.Contains("run.sh", files.Keys);
+        Assert.Contains("net/net.clab.yml", files.Keys);
+        Assert.EndsWith($"run.sh check {task.Id}\n", script);
+        Assert.DoesNotContain("\r", script);
+        Assert.All(files.Values, f => Assert.DoesNotContain("\r", f));
+
+        // The image the network is built from is the one the app installs.
+        var image = Regex.Match(files[$"exercises/{task.Id}.sh"], "^FRR_IMAGE=(\\S+)$", RegexOptions.Multiline).Groups[1].Value;
+        Assert.Contains(GuestSoftware.Get("frr").Install, c => c.EndsWith(image, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_disc_of_a_plain_server_holds_the_key_and_nothing_left_to_fill_in()
+    {
+        var disc = Routers.Disc("netlab", Key);
+        var script = Encoding.UTF8.GetString(disc, 25 * 2048, disc.Length - 25 * 2048).TrimEnd('\0');
+        Assert.Contains($"sshkey --username=student \"{Key}\"", script);
+        Assert.Contains("--hostname=netlab", script);
+        Assert.DoesNotContain("@NAME@", script);
+        Assert.DoesNotContain("\r", script);
+        Assert.Throws<LabException>(() => Routers.Disc("netlab", "ssh-ed25519 AAAA\"\n%post\nrm -rf /"));
+    }
+
+    [Fact]
+    public void What_the_machine_has_is_read_from_its_answer()
+    {
+        var programs = RealExercise.Get("real-routers").Programs;
+        Assert.Equal(["docker", "containerlab", "frr"], programs.Select(p => p.Id));
+
+        var some = GuestSetup.Read(programs, "have docker 29.1.0\nmissing containerlab\nmissing frr\nfailed\nno space left\n", "ssh x");
+        Assert.Equal([true, false, false], some.Lines.Select(l => l.Have));
+        Assert.Equal("29.1.0", some.Lines[0].Version);
+        Assert.Equal("no space left", some.Problem);
+        Assert.False(some.Installing);
+        Assert.True(GuestSetup.Read(programs, "installing\nmissing docker\n", "").Installing);
+
+        var script = GuestSetup.InstallScript(some.Lines.Where(l => !l.Have).Select(l => l.Program));
+        Assert.DoesNotContain("dnf-plugins-core", script);
+        Assert.Contains("docker pull", script);
+        Assert.DoesNotContain("\r", script);
+    }
+
+    [Fact]
+    public async Task Software_is_installed_only_where_it_is_missing_and_the_password_stays_off_the_command_line()
+    {
+        var real = Real();
+        await real.ConnectAsync("real-routers", "192.168.40.128", CancellationToken.None);
+        _machines.Commands.Clear();
+        _machines.CheckAnswer = new(0, "have docker 29.1.0\nmissing containerlab\nmissing frr\n", "");
+        _machines.Inputs.Clear();
+
+        var report = await real.InstallAsync("real-routers", CancellationToken.None);
+        Assert.True(report.Installing);
+        Assert.Equal("ssh student@192.168.40.128", report.SignIn);
+        Assert.All(_machines.Commands, c => Assert.Equal("sudo -k -S -p '' bash -s", c));
+        Assert.Equal(2, _machines.Inputs.Count); // a look, then the installation
+        Assert.All(_machines.Inputs, i => Assert.StartsWith("student\n", i));
+        Assert.Contains("docker pull", _machines.Inputs[1]);
+        Assert.DoesNotContain("docker-ce.repo", _machines.Inputs[1]);
     }
 
     [Fact]
@@ -320,7 +392,7 @@ public sealed class RealToolsTests : IDisposable
         using var app = new AppFactory();
         var http = app.CreateClient(new() { BaseAddress = new Uri("http://localhost") });
         var listed = await http.GetFromJsonAsync("/api/practice", PracticeJson.Default.PracticeView);
-        var item = Assert.Single(listed!.Items, i => i.From == "machines");
+        var item = Assert.Single(listed!.Items, i => i.From == "machines" && i.Id == Id);
         Assert.Equal(("vm", $"/real/{Id}", "rocky"), (item.Needs, item.To, item.Os));
 
         var view = await http.GetFromJsonAsync($"/api/real/{Id}", RealToolsJson.Default.RealView);
@@ -386,6 +458,7 @@ public sealed class RealToolsTests : IDisposable
         public int Snapshots;
         public List<string> Starts { get; } = [];
         public List<string> Commands { get; } = [];
+        public List<string> Inputs { get; } = [];
         public SshResult CheckAnswer = new(0, "", "");
         public bool Available => Installed;
         public string Fingerprint => "SHA256:fake";
@@ -418,7 +491,10 @@ public sealed class RealToolsTests : IDisposable
         public Task<SshResult> RunAsync(string command, CancellationToken cancel, string? input = null)
         {
             Commands.Add(command);
+            if (input is not null) Inputs.Add(input);
+            if (command.StartsWith("sudo -k")) return Task.FromResult(CheckAnswer);
             if (command.EndsWith("systemctl poweroff") && !Has("does not shut down")) _running.Remove(_latest);
+            if (command.StartsWith("test -f /etc/veyra-lab.conf")) return Result(0);
             if (command.StartsWith("test -f /etc/rhcsa-kit.conf")) return Result(_latest.Contains(NeverReady) || Has("no address after") ? 1 : 0);
             return Task.FromResult(command.Contains("rhcsa check") ? CheckAnswer : new SshResult(0, "", ""));
         }

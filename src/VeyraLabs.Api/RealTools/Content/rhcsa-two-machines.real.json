@@ -6,6 +6,7 @@
   "difficulty": 3,
   "skills": ["Boot process", "Storage", "Networking", "SELinux"],
   "kit": "rocky",
+  "signIn": "The account is student with the password student. The root password is redhat.",
   "tools": ["vmware", "openssh"],
   "machines": [
     { "name": "serverb", "note": "The second server. It shares files and packages.", "cpus": 2, "memoryMb": 2048, "disksGb": [20] },

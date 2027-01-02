@@ -1,0 +1,22 @@
+{
+  "id": "real-routers",
+  "title": "Practice on real routers",
+  "summary": "A small network of real routers (FRR) with IPv4 and IPv6 on one practice server. Find what is wrong and fix it. The result is checked on the routers themselves.",
+  "os": "rocky",
+  "difficulty": 3,
+  "skills": ["Networking"],
+  "kit": "routers",
+  "tools": ["vmware", "openssh"],
+  "machines": [
+    { "name": "netlab", "note": "One Rocky Linux server. The routers, a PC and a file server run on it as containers.", "cpus": 2, "memoryMb": 2048, "disksGb": [20] }
+  ],
+  "download": { "name": "Rocky Linux 10 minimal install disc", "sizeMb": 1520, "from": "download.rockylinux.org" },
+  "software": ["docker", "containerlab", "frr"],
+  "signIn": "The account on netlab is student with the password student. It uses sudo.",
+  "steps": [
+    { "title": "Get the install discs", "text": "Download Rocky Linux 10 minimal (x86_64), and the netlab disc from this page. The netlab disc holds the key this app signs in with.", "link": "https://rockylinux.org/download" },
+    { "title": "Make netlab", "text": "In VMware, make a new VM: Red Hat Enterprise Linux 10 64-bit, 2 processors, 2048 MB, one 20 GB disk, network NAT. Add two CD drives, one with the Rocky disc and one with the netlab disc." },
+    { "title": "Let it install", "text": "Power it on and leave it. It installs and restarts by itself, then needs the internet once. Wait for the line that starts with Done." },
+    { "title": "Tell the app where netlab is", "text": "On its console, sign in and run hostname -I. Enter the first address below." }
+  ]
+}

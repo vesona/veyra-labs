@@ -8,6 +8,14 @@
 - A new job, "The password in the script": move a database password into Secrets Manager under your own key. A lesson
   goes with it, "Keys and secrets in AWS".
 
+## 0.6.9 (not released)
+
+**Real routers**
+- Find practice and the Problems menu have a new exercise: a small network of real routers (FRR) with IPv4 and IPv6,
+  with something wrong in it. It runs on one Rocky Linux server in VMware, and the routers themselves are checked.
+- An exercise now names the software its machine needs. The page shows what is missing and what it costs, installs it
+  when you say yes, and lists the commands if you would rather do it yourself.
+
 ## 0.6.8 (2027-01-01, pre-release)
 
 **The bench**

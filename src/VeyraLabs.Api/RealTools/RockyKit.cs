@@ -25,14 +25,13 @@ public sealed partial class RockyImage(HttpMessageHandler handler, string folder
 public sealed partial class RockyKit(RockyImage image) : IRealKit
 {
     private const string Files = "rocky-kit/";
-    // The accounts of these throwaway machines, as the kit's guide gives them.
-    private const string Password = "student";
-
     public string Id => "rocky";
     public OsImage System => image;
     public string GuestOs => "rhel9-64";
     public string WorkOn => "servera";
     public string User => "student";
+    // The accounts of these throwaway machines, as the kit's guide gives them.
+    public string Password => "student";
     public string Ready => "test -f /etc/rhcsa-kit.conf";
 
     public RealTask[] Tasks { get; } = [.. Names().Where(n => n.StartsWith(Files + "exercises/", StringComparison.Ordinal))
@@ -60,10 +59,16 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
 
     public byte[] Disc(string machine, string publicKey)
     {
-        if (!PublicKey().IsMatch(publicKey)) throw new LabException("The lab key could not be read. Delete it, then make it again.");
+        RequireKey(publicKey);
         var script = Text(Files + "ks.cfg").Replace("@ROLE@", machine).Replace("@KEY@", publicKey).Replace("@KIT@", WriteKit());
         // The installer looks for a disc with this label.
         return Iso.Build("OEMDRV", "ks.cfg", Encoding.UTF8.GetBytes(script));
+    }
+
+    /// <summary>The key goes into an install script, so nothing that is not a key may pass.</summary>
+    public static void RequireKey(string publicKey)
+    {
+        if (!PublicKey().IsMatch(publicKey)) throw new LabException("The lab key could not be read. Delete it, then make it again.");
     }
 
     // One command to a file, with what only a minimal server has: it has no tar or gzip to unpack an archive with.
@@ -79,7 +84,7 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
         return script.ToString().TrimEnd('\n');
     }
 
-    private static Task<SshResult> SudoAsync(ISshConnection machine, string command, CancellationToken cancel) =>
+    private Task<SshResult> SudoAsync(ISshConnection machine, string command, CancellationToken cancel) =>
         machine.RunAsync($"sudo -S -p '' {command}", cancel, Password + "\n");
 
     private string Known(string task) => Tasks.Any(t => t.Id == task) ? task : throw new LabException("Unknown task.", 404);
@@ -124,7 +129,7 @@ public sealed partial class RockyKit(RockyImage image) : IRealKit
 
     public Task RestartAsync(ISshConnection machine, CancellationToken cancel) => Leaving(machine, "systemctl reboot", cancel);
 
-    private static async Task Leaving(ISshConnection machine, string command, CancellationToken cancel)
+    private async Task Leaving(ISshConnection machine, string command, CancellationToken cancel)
     {
         try { await SudoAsync(machine, command, cancel); }
         catch (LabException) { } // the connection goes with the machine

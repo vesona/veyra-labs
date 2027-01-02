@@ -77,7 +77,8 @@ public sealed class SshConnector : ISshConnector
             try
             {
                 var task = run.ExecuteAsync(limit.Token);
-                if (input is not null)
+                // A command that is already over, as when the page that asked was closed, takes no input any more.
+                if (input is not null && !task.IsCompleted)
                 {
                     await using var stdin = run.CreateInputStream();
                     await stdin.WriteAsync(Encoding.UTF8.GetBytes(input), limit.Token);

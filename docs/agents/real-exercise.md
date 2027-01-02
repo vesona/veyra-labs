@@ -12,7 +12,20 @@ the page is `web/src/pages/RealPage.tsx`.
 
 **A new program the computer needs** is one entry in `Tools` in `PcCheck.cs`: a name, how to get it, and how to find it.
 
-**A new kit** is a class that implements `IRealKit`, registered in `RealToolsApi.AddRealTools`: the tasks, the system's
+**A new program the machine needs** (Docker, Containerlab, Ansible) is one file, `RealTools/Software/<id>.software.json`:
+why it is needed, what it costs (download, disk, memory), a `check` that fails when it is missing and prints its version,
+and the `install` commands. Name it in the exercise's `software`. The page shows what is missing with its sizes, installs
+it after the learner says yes, and lists the same commands for doing it by hand. The installation is a service on the
+machine: a command may restart the machine, and it goes on afterwards, so each command must be safe to run twice.
+
+**A new Linux exercise needs no C#.** Make a folder `RealTools/LinuxKit/<kit>/` with `exercises/<task>.sh` (the top of
+`LinuxKit/run.sh` gives the form) and any files the task needs, and name the folder as the `kit` in the exercise. The
+machine is a plain Rocky server (`LinuxKit/ks.cfg`), and the folder is sent to it each time a task is started or checked.
+Copy `LinuxKit/routers`. A task file gives answers away.
+
+**Another system** (OPNsense, Windows) still needs a class that implements `IRealKit`.
+
+**A new kit on another system** is a class that implements `IRealKit`, registered in `RealToolsApi.AddRealTools`: the tasks, the system's
 install image (`OsImage`, with its maker's checksum list), the disc that sets a machine up by itself, and how a task is
 started and checked. Copy `RockyKit.cs`. The check reads the state of the real thing, never what was typed. A tool that
 needs no VM (a local Terraform, say) will need `RealLabs` to run without machines: that does not exist yet.

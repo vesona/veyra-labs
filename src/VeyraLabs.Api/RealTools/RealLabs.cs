@@ -22,9 +22,10 @@ public sealed record RealState(string[] Vmx, string Address = "", string? Finger
 public sealed record RealTaskView(string Id, string Title, string Area, int Minutes, bool Restart, bool Passed);
 
 /// <param name="Setup">"none", "building", "interrupted" or "ready".</param>
+/// <param name="WorkOn">The machine the learner works on.</param>
 /// <param name="KeyCommand">For machines made without this app's disc: lets the app sign in. Empty until there is a key.</param>
 public sealed record RealView(RealExercise Exercise, RealTaskView[] Tasks, PcReport Pc, string Setup, bool Made,
-    string[] Machines, string Address, string VmFolder, bool SystemDiscHere, string KeyCommand);
+    string[] Machines, string Address, string VmFolder, bool SystemDiscHere, string KeyCommand, string WorkOn, GuestSoftware[] Software);
 
 /// <summary>
 /// Sets up the machines of a real exercise, by hand or for the learner, and starts and checks its tasks on them.
@@ -85,7 +86,8 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
             setup, state?.Vmx.Length > 0, state?.Vmx ?? [], state?.Address ?? "", chosen.Folder!, kit.System.Ready,
             File.Exists(keyPath + ".pub")
                 ? $"""ssh {kit.User}@ADDRESS "mkdir -m 700 -p .ssh; echo '{File.ReadAllText(keyPath + ".pub").Trim()}' >> .ssh/authorized_keys; chmod 600 .ssh/authorized_keys" """.Trim()
-                : "");
+                : "",
+            kit.WorkOn, exercise.Programs);
     }
 
     private async Task<string> PublicKeyAsync(CancellationToken cancel)
@@ -302,7 +304,7 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
     {
         var exercise = RealExercise.Get(id);
         var state = State(id);
-        return state is { Ready: true } ? (exercise, Kit(exercise), state) : throw new LabException("Set up the machines first.", 409);
+        return state is { Ready: true } ? (exercise, Kit(exercise), state) : throw new LabException(exercise.Machines.Length == 1 ? "Set up the machine first." : "Set up the machines first.", 409);
     }
 
     /// <summary>Starts the machines the app made. The one to work on opens in its own window, for its console.</summary>
@@ -327,7 +329,7 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
         return View(id);
     });
 
-    private async Task<ISshConnection> WorkAsync(RealExercise exercise, IRealKit kit, RealState state, CancellationToken cancel)
+    private async Task<(ISshConnection, string Address)> WorkAsync(RealExercise exercise, IRealKit kit, RealState state, CancellationToken cancel)
     {
         // A machine the app made may have a new address after each start; its host key shows it is the same one.
         var at = state.Address;
@@ -336,20 +338,52 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
             var index = Array.FindIndex(exercise.Machines, m => m.Name == kit.WorkOn);
             at = (await vmrun.AddressAsync(state.Vmx[index], Private, cancel)).ToString();
         }
-        return await ssh.ConnectAsync(new(at, 22, kit.User, keyPath, state.Fingerprint), cancel);
+        return (await ssh.ConnectAsync(new(at, 22, kit.User, keyPath, state.Fingerprint), cancel), at);
+    }
+
+    /// <summary>Which of the exercise's programs the machine has. It only reads, so it need not wait its turn.</summary>
+    public async Task<SoftwareReport> SoftwareAsync(string id, CancellationToken cancel)
+    {
+        var (exercise, kit, state) = Ready(id);
+        var (machine, address) = await WorkAsync(exercise, kit, state, cancel);
+        using var connection = machine;
+        return await LookAsync(exercise, kit, connection, address, cancel);
+    }
+
+    /// <summary>Installs what the machine lacks. It runs on the machine by itself: ask <see cref="SoftwareAsync"/> how far it is.</summary>
+    public Task<SoftwareReport> InstallAsync(string id, CancellationToken cancel) => AloneAsync(async () =>
+    {
+        var (exercise, kit, state) = Ready(id);
+        var (machine, address) = await WorkAsync(exercise, kit, state, cancel);
+        using var connection = machine;
+        var before = await LookAsync(exercise, kit, connection, address, cancel);
+        GuestSoftware[] missing = [.. before.Lines.Where(l => !l.Have).Select(l => l.Program)];
+        if (before.Installing || missing.Length == 0) return before;
+        var ran = await kit.RootAsync(connection, GuestSetup.InstallScript(missing), cancel);
+        if (ran.ExitCode != 0) throw new LabException($"The installation could not be started.{LabException.Said("The machine", $"{ran.Output}\n{ran.Error}".Trim())}", 502);
+        return before with { Installing = true, Problem = "" };
+    });
+
+    private static async Task<SoftwareReport> LookAsync(RealExercise exercise, IRealKit kit, ISshConnection connection, string address, CancellationToken cancel)
+    {
+        var ran = await kit.RootAsync(connection, GuestSetup.StatusScript(exercise.Programs), cancel);
+        if (ran.ExitCode != 0) throw new LabException($"The machine could not be checked.{LabException.Said("The machine", $"{ran.Output}\n{ran.Error}".Trim())}", 502);
+        return GuestSetup.Read(exercise.Programs, ran.Output, $"ssh {kit.User}@{address}");
     }
 
     public Task<RealResult> StartTaskAsync(string id, string task, CancellationToken cancel) => AloneAsync(async () =>
     {
         var (exercise, kit, state) = Ready(id);
-        using var connection = await WorkAsync(exercise, kit, state, cancel);
+        var (machine, _) = await WorkAsync(exercise, kit, state, cancel);
+        using var connection = machine;
         return await kit.StartAsync(connection, task, cancel);
     });
 
     public Task<RealResult> CheckAsync(string id, string task, CancellationToken cancel) => AloneAsync(async () =>
     {
         var (exercise, kit, state) = Ready(id);
-        using var connection = await WorkAsync(exercise, kit, state, cancel);
+        var (machine, _) = await WorkAsync(exercise, kit, state, cancel);
+        using var connection = machine;
         var result = await kit.CheckAsync(connection, task, cancel);
         if (result.Passed) Save(id, state with { Passed = [.. (state.Passed ?? []).Append(task).Distinct()] });
         return result;
@@ -358,7 +392,8 @@ public sealed class RealLabs(IEnumerable<IRealKit> kits, Provisioner settings, P
     public Task<RealView> RestartAsync(string id, CancellationToken cancel) => AloneAsync(async () =>
     {
         var (exercise, kit, state) = Ready(id);
-        using var connection = await WorkAsync(exercise, kit, state, cancel);
+        var (machine, _) = await WorkAsync(exercise, kit, state, cancel);
+        using var connection = machine;
         await kit.RestartAsync(connection, cancel);
         return View(id);
     });

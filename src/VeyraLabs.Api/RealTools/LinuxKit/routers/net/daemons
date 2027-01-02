@@ -1,0 +1,4 @@
+zebra=yes
+ospfd=yes
+ospf6d=yes
+vtysh_enable=yes

@@ -7,9 +7,13 @@ namespace VeyraLabs.Api.RealTools;
 public sealed record RealCreate(bool Confirmed = false, bool OverrideLimits = false, string? SystemDisc = null);
 public sealed record RealConnect(string? Address);
 public sealed record RealPower(bool OverrideLimits = false);
+public sealed record RealInstall(bool Confirmed = false);
 
 [JsonSerializable(typeof(RealExercise))]
 [JsonSerializable(typeof(RealView))]
+[JsonSerializable(typeof(GuestSoftware))]
+[JsonSerializable(typeof(SoftwareReport))]
+[JsonSerializable(typeof(RealInstall))]
 [JsonSerializable(typeof(RealResult))]
 [JsonSerializable(typeof(RealCreate))]
 [JsonSerializable(typeof(RealConnect))]
@@ -27,6 +31,8 @@ public static class RealToolsApi
         services.AddSingleton(p => new RockyImage(new SocketsHttpHandler(), Path.Combine(dataDirectory, "images"),
             () => p.GetRequiredService<Provisioner>().Settings().ImageFolder, path => Data.MadeFiles.Add(dataDirectory, path)));
         services.AddSingleton<IRealKit, RockyKit>();
+        foreach (var folder in LinuxKit.Folders())
+            services.AddSingleton<IRealKit>(p => new LinuxKit(folder, p.GetRequiredService<RockyImage>()));
         services.AddSingleton(p => new PcCheck(p.GetRequiredService<IVmrun>(), p.GetRequiredService<IVmHost>(), name => Programs.Find(name)));
         services.AddSingleton(p => new RealLabs(p.GetServices<IRealKit>(), p.GetRequiredService<Provisioner>(), p.GetRequiredService<PcCheck>(),
             p.GetRequiredService<VmwareLabs>(), p.GetRequiredService<IVmrun>(), p.GetRequiredService<IVmHost>(),
@@ -45,6 +51,10 @@ public static class RealToolsApi
         api.MapPost("/real/{id}/connect", (string id, RealConnect r, RealLabs real, CancellationToken cancel) => real.ConnectAsync(id, r.Address, cancel));
         api.MapDelete("/real/{id}", (string id, RealLabs real) => real.ForgetAsync(id));
         api.MapPost("/real/{id}/power", (string id, RealPower r, RealLabs real) => real.PowerOnAsync(id, r.OverrideLimits, CancellationToken.None));
+        api.MapGet("/real/{id}/software", (string id, RealLabs real, CancellationToken cancel) => real.SoftwareAsync(id, cancel));
+        api.MapPost("/real/{id}/software", (string id, RealInstall r, RealLabs real) => r.Confirmed
+            ? real.InstallAsync(id, CancellationToken.None)
+            : throw new LabException("Installing needs your explicit approval."));
         api.MapPost("/real/{id}/restart", (string id, RealLabs real) => real.RestartAsync(id, CancellationToken.None));
         api.MapPost("/real/{id}/tasks/{task}/start", (string id, string task, RealLabs real) => real.StartTaskAsync(id, task, CancellationToken.None));
         api.MapPost("/real/{id}/tasks/{task}/check", (string id, string task, RealLabs real) => real.CheckAsync(id, task, CancellationToken.None));

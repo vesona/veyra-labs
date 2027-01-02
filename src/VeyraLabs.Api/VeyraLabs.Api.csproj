@@ -74,6 +74,8 @@
     <EmbeddedResource Include="Ai\Guide.md" LogicalName="VeyraLabs.Api.Ai.Guide.md" />
     <EmbeddedResource Include="..\..\deploy\lab-box.sh" LogicalName="lab-box.sh" />
     <EmbeddedResource Include="RealTools\Content\*.real.json" />
+    <EmbeddedResource Include="RealTools\Software\*.software.json" />
+    <EmbeddedResource Include="RealTools\LinuxKit\**\*" LogicalName="linux-kit/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="RealTools\RockyKit\**\*" Exclude="RealTools\RockyKit\README.md" LogicalName="rocky-kit/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 

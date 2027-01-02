@@ -3,9 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { Alert, Button, Modal } from './ui'
 
 /** A button for something that changes a VM or discards work: it says what will happen and asks first. */
-export default function ConfirmButton({ children, title, description, confirm, action, variant = 'secondary', size = 'md' }: {
+export default function ConfirmButton({ children, title, description, confirm, action, variant = 'secondary', size = 'md', disabled }: {
   children: ReactNode; title: string; description: string; confirm: string; action: () => Promise<void>
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; size?: 'sm' | 'md'; disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -26,7 +26,7 @@ export default function ConfirmButton({ children, title, description, confirm, a
 
   return (
     <>
-      <Button variant={variant} size={size} onClick={() => { setFailure(''); setOpen(true) }}>{children}</Button>
+      <Button variant={variant} size={size} disabled={disabled} onClick={() => { setFailure(''); setOpen(true) }}>{children}</Button>
       <Modal open={open} onClose={() => !busy && setOpen(false)} title={title} description={description}>
         <Alert>{failure}</Alert>
         <div className="mt-3 flex justify-end gap-2">

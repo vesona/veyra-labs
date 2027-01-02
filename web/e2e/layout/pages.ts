@@ -11,7 +11,7 @@ const examples: Record<string, string[]> = {
   '/cloud/:id': ['/cloud/repair'],
   '/security/:id': ['/security/patch', '/security/bounces', '/security/guessing', '/security/leaver'],
   '/networks/:id': ['/networks/ring', '/networks/rules', '/networks/floors', '/networks/spare', '/networks/edge'],
-  '/real/:id': ['/real/rhcsa-two-machines'],
+  '/real/:id': ['/real/rhcsa-two-machines', '/real/real-routers'],
   '/case/:id': ['/case/win-share-cannot-save'],
   '/builder/:job?': ['/builder'],
   // These need work to be started or a model to answer: see screens below.

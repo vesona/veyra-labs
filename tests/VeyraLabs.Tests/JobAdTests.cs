@@ -115,6 +115,9 @@ public sealed class JobAdTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         Assert.Contains("not on this computer", await refused.Content.ReadAsStringAsync());
+        // A yes given for one server does not count for another.
+        var other = await http.PostAsJsonAsync("/api/jobad", new { ad = "Linux", useModel = true, allowServer = "http://192.0.2.9:1234" });
+        Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
     }
 
     private static async Task<Dictionary<string, JobRow>> Rows(HttpClient http, string ad)

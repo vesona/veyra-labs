@@ -39,15 +39,15 @@ export default function JobAdPage() {
   const [failure, setFailure] = useState('')
   const [agreed, setAgreed] = useState(false)
   const { ready } = useAiReady()
-  const ai = useApi<{ endpoint: string }>('/api/ai/settings')
+  const ai = useApi<{ server: string; local: boolean }>('/api/helper/context')
   const { data: practice } = usePractice()
-  const local = !ai.data || /^https?:\/\/(localhost|127\.|\[::1\])/i.test(ai.data.endpoint)
+  const local = !ai.data || ai.data.local
 
   const run = async (useModel: boolean) => {
     setBusy(useModel ? 'model' : 'words')
     setFailure('')
     try {
-      setRead({ ad, report: await post<Report>('/api/jobad', { ad, useModel, allowRemote: !local && agreed }) })
+      setRead({ ad, report: await post<Report>('/api/jobad', { ad, useModel, allowServer: !local && agreed ? ai.data!.server : undefined }) })
     } catch (e) {
       setFailure((e as Error).message)
     }
@@ -84,7 +84,7 @@ export default function JobAdPage() {
       <p className="mt-2 text-sm text-muted">
         {local ? 'The ad stays on this computer. It is not saved.' : 'Reading the ad without AI keeps it on this computer.'}
       </p>
-      {!local && <Tick checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>Send this ad to my AI server, which is not on this computer ({ai.data!.endpoint})</Tick>}
+      {!local && <Tick checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>Send this ad to my AI server, which is not on this computer ({ai.data!.server})</Tick>}
       <ModelNeeded />
       <Alert>{failure}</Alert>
 

@@ -13,8 +13,8 @@ using VeyraLabs.Api.Soc;
 namespace VeyraLabs.Api.Learning;
 
 /// <param name="UseModel">Also ask the AI model to read the ad.</param>
-/// <param name="AllowRemote">The learner agreed to send it to a server that is not on this computer.</param>
-public sealed record JobAdRequest(string Ad, bool UseModel = false, bool AllowRemote = false);
+/// <param name="AllowServer">The server that is not on this computer that the learner agreed to send it to.</param>
+public sealed record JobAdRequest(string Ad, bool UseModel = false, string? AllowServer = null);
 
 /// <summary>Where in the ad something was found, as a position in its text.</summary>
 /// <param name="ByModel">Found by the AI model, not by the word list.</param>
@@ -194,7 +194,7 @@ public sealed partial class JobAds(AiClient ai, Store store, ExerciseLibrary lib
 
         var found = Match(ad);
         var names = new Dictionary<string, string>();
-        if (request.UseModel) await AskModelAsync(ad, request.AllowRemote, found, names, cancel);
+        if (request.UseModel) await AskModelAsync(ad, request.AllowServer, found, names, cancel);
         return Report(ad, found, names);
     }
 
@@ -239,10 +239,11 @@ public sealed partial class JobAds(AiClient ai, Store store, ExerciseLibrary lib
 
     // ---- A model's reading ----
 
-    private async Task AskModelAsync(string ad, bool allowRemote, Dictionary<string, List<JobSpan>> found, Dictionary<string, string> names, CancellationToken cancel)
+    private async Task AskModelAsync(string ad, string? allowServer, Dictionary<string, List<JobSpan>> found, Dictionary<string, string> names, CancellationToken cancel)
     {
         var settings = store.AiSettings();
-        if (!allowRemote && !new Uri(settings.Endpoint).IsLoopback)
+        var server = new Uri(settings.Endpoint);
+        if (!server.IsLoopback && allowServer != server.GetLeftPart(UriPartial.Authority))
             throw new LabException("Your AI server is not on this computer. Tick the box to send it the ad.", 409);
         var model = await ai.ResolveModelAsync(settings, cancel);
 

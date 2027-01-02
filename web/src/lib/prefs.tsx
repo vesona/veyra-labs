@@ -52,6 +52,8 @@ export type Prefs = {
   terminalSuggestions: boolean
   terminalScrollback: number
   reduceMotion: boolean
+  /** Read by the app when it starts: off removes the program from before the last update. */
+  keepPreviousVersion: boolean
   celebrations: boolean
   sound: boolean
   typingSound: boolean

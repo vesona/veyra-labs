@@ -117,6 +117,20 @@ public sealed class UpdaterTests : IDisposable
     }
 
     [Fact]
+    public void Dropping_the_previous_program_removes_only_that()
+    {
+        var files = Installed();
+        File.WriteAllText(files.Next, "new");
+        files.Swap();
+
+        files.DropPrevious();
+        files.DropPrevious(); // Nothing there is not a fault.
+
+        Assert.False(File.Exists(files.Previous));
+        Assert.Equal("new", File.ReadAllText(files.Program));
+    }
+
+    [Fact]
     public async Task A_genuine_release_takes_the_programs_place_and_asks_for_a_restart()
     {
         var world = World();

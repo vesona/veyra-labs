@@ -6,7 +6,8 @@ using Microsoft.Data.Sqlite;
 namespace VeyraLabs.Api.Services.Updating;
 
 /// <summary>Stage is "idle", "downloading", "checking", "restarting" or "failed".</summary>
-public sealed record InstallState(string Current, bool Available, string? Why, string Stage, int Percent, string? Message);
+public sealed record InstallState(string Current, bool Available, string? Why, string Stage, int Percent, string? Message,
+    long ProgramBytes = 0, long PreviousBytes = 0);
 public sealed record InstallRequest(string Version, bool Confirmed);
 
 [JsonSerializable(typeof(InstallState))]
@@ -58,8 +59,12 @@ public sealed class Updater(InstallSetup setup, Updates updates, HttpMessageHand
     public InstallState State()
     {
         var why = WhyNot();
-        lock (_gate) return new(Updates.Here().Current, why is null, why, _stage, _percent, _message);
+        var program = setup.Program;
+        var (size, previous) = program is null ? (0L, 0L) : (Size(program), Size(new ProgramFiles(program).Previous));
+        lock (_gate) return new(Updates.Here().Current, why is null, why, _stage, _percent, _message, size, previous);
     }
+
+    private static long Size(string path) => new FileInfo(path) is { Exists: true } file ? file.Length : 0;
 
     private string? WhyNot()
     {

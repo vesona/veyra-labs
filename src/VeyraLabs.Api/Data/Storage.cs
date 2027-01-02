@@ -65,6 +65,7 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
     public string? Program { get; init; }
     /// <summary>True while an update is writing the files that could otherwise be removed.</summary>
     public Func<bool> Updating { get; init; } = () => false;
+    public Func<bool> KeepsPrevious { get; init; } = () => true;
     public Func<IEnumerable<ConnectedMachine>> Connected { get; init; } = () => [];
     public IVmrun? Vmrun { get; init; }
 
@@ -144,7 +145,8 @@ public sealed class StorageView(string dataDirectory, Store store, Provisioner v
         Add_(BeforeUpdate, "Your work as it was before the last update", "A copy of the database, made in case an update goes wrong.",
             "You can no longer go back to your work as it was before the last update. What you have now stays.");
         if (PreviousProgram is { } previous)
-            Add_(previous, "The version before this one", "The program you had before the last update.",
+            Add_(previous, "The version before this one",
+                KeepsPrevious() ? "The program you had before the last update." : "It is removed the next time Veyra Labs starts, as you chose under Updates.",
                 "You can no longer go back to that version without downloading it again.");
         var update = Path.Combine(dataDirectory, "update");
         var left = SizeOf(update);

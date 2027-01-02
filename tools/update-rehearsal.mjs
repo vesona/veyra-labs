@@ -143,6 +143,39 @@ try {
   check(app.exitCode === null, 'the window that started it is still open')
   await stop()
   check(true, 'closing it closes the new program too')
+
+  const previous = join(installed, program.replace(/(\.exe)?$/, '.previous$1'))
+  const startsAs = async (file) => { copyFileSync(file, join(installed, program)); await start() }
+  await startsAs(newProgram)
+  check(hash(previous) === oldHash, 'with the setting on, a later start keeps the previous version')
+  await stop()
+
+  // Off, with an update that fails: the way back must still be there.
+  rmSync(previous, { force: true })
+  await startsAs(oldProgram)
+  const keep = (value) => call('/api/settings/apply', 'POST', { changes: { keepPreviousVersion: value } })
+  await keep(false)
+  await stop()
+  await start({ VEYRALABS_REHEARSAL_BROKEN: newer })
+  await update()
+  await until('the old version to be back again', async () => {
+    const state = await call('/api/updates/install')
+    return state.stage === 'failed' && state.current === older
+  })
+  check(hash(join(installed, program)) === oldHash, 'with the setting off, a failed update still goes back')
+  await stop()
+
+  await start()
+  await update()
+  await until('the new version to answer', async () => (await call('/api/running')).current === newer)
+  await until('the old program to see that the new one is well', () => said.includes(`was updated to ${newer}`), 30)
+  check(hash(previous) === oldHash, 'with the setting off, the previous version is still there during the update')
+  await stop()
+  await start()
+  await until('the previous version to be removed', () => !existsSync(previous), 30)
+  check(hash(join(installed, program)) === newHash, 'with the setting off, the next start removes the previous version only')
+  check(existsSync(join(data, 'before-update.db')), 'the copy of the database is kept')
+  await stop()
   console.log('\nThe rehearsal passed.')
 } finally {
   await stop()

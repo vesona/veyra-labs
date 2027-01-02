@@ -11,6 +11,8 @@ namespace VeyraLabs.Api.Services.Updating;
 public static class Restart
 {
     public const string FailedOption = "update-failed";
+    /// <summary>Given to the new program while this one watches whether it starts, so it keeps what is needed to go back.</summary>
+    public const string CheckOption = "update-check";
     private static readonly TimeSpan StartsWithin = TimeSpan.FromSeconds(90);
 
     public static async Task<int> RunAsync(ProgramFiles files, string version, string address, string[] args,
@@ -56,10 +58,11 @@ public static class Restart
     {
         // The page that asked is still open, so no new tab. The last of two options of one name wins.
         var start = new ProcessStartInfo(program) { UseShellExecute = false };
-        foreach (var arg in args.Where(a => !a.StartsWith($"--{FailedOption}=", StringComparison.Ordinal) && a != "--OpenBrowser=false"))
+        foreach (var arg in args.Where(a => !a.StartsWith($"--{FailedOption}=", StringComparison.Ordinal)
+            && !a.StartsWith($"--{CheckOption}=", StringComparison.Ordinal) && a != "--OpenBrowser=false"))
             start.ArgumentList.Add(arg);
         start.ArgumentList.Add("--OpenBrowser=false");
-        if (failed is not null) start.ArgumentList.Add($"--{FailedOption}={failed}");
+        start.ArgumentList.Add(failed is null ? $"--{CheckOption}=true" : $"--{FailedOption}={failed}");
         try { return Process.Start(start); }
         catch (System.ComponentModel.Win32Exception) { return null; }
     }

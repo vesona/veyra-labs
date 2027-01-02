@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { request } from './api'
 
-export type InstallState = { current: string; available: boolean; why: string | null; stage: 'idle' | 'downloading' | 'checking' | 'restarting' | 'failed'; percent: number; message: string | null }
+export type InstallState = { current: string; available: boolean; why: string | null; stage: 'idle' | 'downloading' | 'checking' | 'restarting' | 'failed'; percent: number; message: string | null; programBytes: number; previousBytes: number }
 
 // The notice and the Settings section show the same install, so it is followed once and shared.
 let latest: { state?: InstallState; failure: string } = { failure: '' }

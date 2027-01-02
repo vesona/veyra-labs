@@ -129,6 +129,7 @@ builder.Services.AddSingleton(p => new StorageView(dataDirectory, p.GetRequiredS
 {
     Program = p.GetRequiredService<InstallSetup>().Program,
     Updating = () => p.GetRequiredService<Updater>().Busy,
+    KeepsPrevious = () => p.GetRequiredService<SettingsService>().KeepsPreviousVersion,
     Connected = () => p.GetRequiredService<RealLabs>().Connected(),
     Vmrun = p.GetRequiredService<IVmrun>(),
 });
@@ -284,6 +285,13 @@ if (app.Configuration.GetValue("OpenBrowser", SingleFile.Active))
     });
 var updater = app.Services.GetRequiredService<Updater>();
 if (app.Services.GetRequiredService<InstallSetup>().Program is { } program) new ProgramFiles(program).Tidy();
+// Not on the start an update is still watching: until that one answers, the previous program is the way back.
+if (app.Services.GetRequiredService<InstallSetup>().Program is { } current && !app.Configuration.GetValue(Restart.CheckOption, false))
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var files = new ProgramFiles(current);
+        if (File.Exists(files.Previous) && !app.Services.GetRequiredService<SettingsService>().KeepsPreviousVersion) files.DropPrevious();
+    });
 var listening = "http://localhost:5180";
 // An address for every interface is reached through this computer's own.
 app.Lifetime.ApplicationStarted.Register(() =>

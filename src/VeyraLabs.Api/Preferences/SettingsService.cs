@@ -60,6 +60,8 @@ public sealed class SettingsService(Store store, Provisioner vms, Updates update
         });
     }
 
+    public bool KeepsPreviousVersion => Values()["keepPreviousVersion"].GetBoolean();
+
     /// <summary>What would change. Strictly, one bad entry refuses them all; leniently, it is left out and named.</summary>
     public SettingsPlan Plan(IReadOnlyDictionary<string, JsonElement> changes, bool lenient = false)
     {

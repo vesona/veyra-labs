@@ -123,6 +123,16 @@ public sealed class ProgramFiles(string program)
         }
     }
 
+    /// <summary>
+    /// Removes the previous program, for someone who does not want it kept. Only call this once this program is known to
+    /// work, because it is what an update goes back to. One still in use stays, and goes at a later start.
+    /// </summary>
+    public void DropPrevious()
+    {
+        try { File.Delete(Previous); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
     /// <summary>Removes what an earlier update left, as far as it can. The previous program is kept.</summary>
     public void Tidy()
     {

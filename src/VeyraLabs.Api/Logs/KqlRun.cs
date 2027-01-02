@@ -168,7 +168,9 @@ public static class Kql
     {
         var calls = step.Aggregates.Select(a => a.Expr is Call call && Aggregates.Contains(call.Name)
             ? call
-            : throw new KqlException($"This practice search takes only {string.Join(", ", Aggregates.Select(n => n + "()"))} before \"by\", each on its own. To work something out from them, use extend after it.")).ToArray();
+            : a.Expr is Column column && Aggregates.Contains(column.Name)
+                ? throw new KqlException($"Write {column.Name}() with its brackets.")
+                : throw new KqlException($"This practice search takes only {string.Join(", ", Aggregates.Select(n => n + "()"))} before \"by\", each on its own. To work something out from them, use extend after it.")).ToArray();
         foreach (var call in calls)
         {
             var wanted = call.Name switch { "count" => 0, "dcountif" => 2, _ => 1 };
@@ -285,7 +287,7 @@ public static class Kql
             if (at >= 0) return at;
             var near = columns.FirstOrDefault(c => c.Equals(name, StringComparison.OrdinalIgnoreCase));
             throw new KqlException(near is null
-                ? $"There is no column called {name} at this step. Columns here: {string.Join(", ", columns)}."
+                ? $"There is no column called {name} at this step. Columns here: {string.Join(", ", columns)}. If you mean the text itself, put it in quotes."
                 : $"Names are case-sensitive in KQL: write {near}.");
         }
 

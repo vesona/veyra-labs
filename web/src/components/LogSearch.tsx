@@ -103,6 +103,7 @@ export function QueryEditor({ task, table, columns, record, available, lines }: 
       }>
         <Title size="lg">{task.title}</Title>
         <p className="reading mt-3">{task.task}</p>
+        {task.id && !lines && <p className="reading mt-2 text-sm text-muted">These are not the lesson’s records. There are many more of them.</p>}
         {task.kind === 'rule' && (
           <p className="reading mt-2 text-sm text-muted">Each row your query returns is one alert. Keep the {task.column ?? 'IpAddress'} column, so an alert says who it is about.</p>
         )}
@@ -170,6 +171,7 @@ function Judged({ rule }: { rule: Rule }) {
       <h3 className="label mt-4">{rule.breakInsOnly ? 'Break-ins' : 'Attacks'}</h3>
       <Episodes list={targets} />
       <h3 className="label mt-4">{rule.breakInsOnly ? 'Other things it flagged' : 'Normal activity it flagged'}</h3>
+      {others.length > 0 && <p className="mt-1 text-sm text-muted">False alarms are counted as alerts. One thing listed here can set off several, and one alert can cover several.</p>}
       {others.length ? <Episodes list={others} /> : <p className="mt-1 text-sm text-muted">None.</p>}
     </Block>
   )

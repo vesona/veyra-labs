@@ -146,7 +146,7 @@
         "A length of time is a number and a unit, such as `30s`, `10m` or `1d`."
       ],
       "list": [
-        "- `bin(TimeGenerated, <length>)`: the start of the stretch a time falls in\n- `min(TimeGenerated)`, `max(TimeGenerated)`: the first and last time in a group\n- `datetime(2027-03-08 11:00)`: one fixed moment\n- `between (<start> .. <end>)`: from one value to another, both included"
+        "- `bin(TimeGenerated, <length>)`: the start of the stretch a time falls in\n- `min(TimeGenerated)`, `max(TimeGenerated)`: the first and last time in a group\n- `datetime(2027-03-08 11:00)`: one fixed moment\n- `extend <name> = <value>`: add a column worked out from the others\n- `between (<start> .. <end>)`: from one value to another, both included"
       ],
       "steps": [
         {

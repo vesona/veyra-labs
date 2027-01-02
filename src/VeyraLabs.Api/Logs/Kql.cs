@@ -157,7 +157,8 @@ internal sealed class KqlParser
                 tokens.Add(new Token(TokenKind.Symbol, c.ToString(), null, start, i));
                 continue;
             }
-            if (c == '.') throw new KqlException("A point is used here only between the two ends of between (low .. high).");
+            if (c == '.') throw new KqlException("A point cannot stand here. Text goes in quotes, such as \"10.\". Without quotes, two points are only used in between (low .. high).");
+            if (c == '&') throw new KqlException("& is not used here. To ask for two things at once, write and.");
             throw new KqlException($"\"{c}\" is not something a query can hold here.");
         }
         tokens.Add(new Token(TokenKind.End, "", null, s.Length, s.Length));
@@ -236,9 +237,13 @@ internal sealed class KqlParser
         while (Accept("|")) steps.Add(Step());
         if (Peek.Kind != TokenKind.End)
         {
+            var after = _tokens[Math.Min(_next + 1, _tokens.Count - 1)].Text;
             throw new KqlException(Peek.Text switch
             {
+                "=" when after is ">" or "<" => $"Write {after}=, with the = second.",
                 "=" => "To compare two values use ==. A single = only names a column.",
+                "AND" or "And" or "OR" or "Or" => $"Words in KQL are lower case: write {Peek.Text.ToLowerInvariant()}.",
+                "(" when _tokens[_next - 1].Text == "count" => "count is a step of its own here, written without brackets: | count",
                 ";" => "This practice search runs one query at a time, without ;.",
                 _ => $"Expected | and the next step{Found()}.",
             });

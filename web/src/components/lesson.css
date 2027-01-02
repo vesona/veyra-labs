@@ -58,6 +58,7 @@
 .example-bar { padding-left: 0.6rem; }
 .code-bar .example-line { display: flex; flex: 1; min-width: 0; align-items: center; gap: 0.5rem; padding-block: 0.5rem; text-align: left; color: #d5e4d9; font-weight: 400; cursor: pointer; }
 .example-line code { min-width: 0; font-family: var(--font-mono); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.example-line > span { min-width: 0; overflow-wrap: anywhere; }
 .example-line svg { flex: none; }
 .example-output { border-top: 1px solid #25322c; }
 .part-more { width: 100%; margin-top: 1.25rem; }
